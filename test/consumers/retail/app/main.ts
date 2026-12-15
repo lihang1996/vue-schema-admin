@@ -7,5 +7,6 @@ createAdminApp({
   config,
   models: import.meta.glob('/model/**/*.ts', { eager: true }),
   providers: import.meta.glob('/app/api/*.ts', { eager: true }),
+  pages: import.meta.glob('/app/pages/*.vue', { eager: true }),
   session,
 }).mount('#app')

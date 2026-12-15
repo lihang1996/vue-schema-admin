@@ -222,6 +222,11 @@ export interface ResourceDef<F extends readonly FieldDef[] = readonly FieldDef[]
   readonly provider: string
   readonly menu: MenuDef
   readonly actions?: readonly ActionDef[]
+  /**
+   * 自定义页面键，即业务项目 app/pages/ 下的 .vue 文件名（不含扩展名）。
+   * 声明后菜单打开该页面，默认列表、筛选与编辑抽屉都不加载。
+   */
+  readonly page?: string
 }
 
 /** 视图中的一列：只写字段 id，或带列表投影的局部覆盖。 */
@@ -273,9 +278,11 @@ export interface ProjectDef {
 export interface CompileOptions {
   /** 选用的项目名；null 或不写表示只用基础定义。 */
   readonly project?: string | null
+  /** 可用的自定义页面键（app/pages/<键>.vue）。不传表示不检查 page 引用。 */
+  readonly pageKeys?: readonly string[]
 }
 
-/** 诊断错误码。每个码在 core/ 中至少有一处产生点，并有对应测试。 */
+/** 诊断错误码。每个码在 core/ 或 server/ 中至少有一处产生点，并有对应测试。 */
 export type DiagnosticCode =
   | 'VSA_E_NOT_OBJECT'
   | 'VSA_E_MISSING_KEY'
@@ -297,6 +304,18 @@ export type DiagnosticCode =
   | 'VSA_E_OVERRIDE_CONFLICT'
   | 'VSA_E_OVERRIDE_RESIDUE'
   | 'VSA_E_CONTROL_NOT_FOUND'
+  | 'VSA_E_PAGE_NOT_FOUND'
+  | 'VSA_E_PAGE_FILE'
+  // 以下由可选服务端（server/）产生
+  | 'VSA_E_SERVER_FILE'
+  | 'VSA_E_DUPLICATE_NAME'
+  | 'VSA_E_ENV_NOT_FOUND'
+  | 'VSA_E_MIDDLEWARE_NOT_FOUND'
+  | 'VSA_E_HANDLER_NOT_FOUND'
+  | 'VSA_E_SCHEMA_NOT_FOUND'
+  | 'VSA_E_SCHEMA_UNUSED'
+  | 'VSA_E_ROUTE_CONFLICT'
+  | 'VSA_E_ROUTE_INVALID'
 
 export interface Diagnostic {
   readonly code: DiagnosticCode
@@ -426,6 +445,8 @@ export interface CompiledResource {
   readonly actions: readonly CompiledAction[]
   /** 主视图在前，其余按 order 再按 id 排序。 */
   readonly views: readonly CompiledView[]
+  /** 自定义页面键；null 表示使用默认资源页。 */
+  readonly page: string | null
 }
 
 export interface CompiledModel {

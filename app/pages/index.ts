@@ -2,14 +2,14 @@
  * ./pages 入口：浏览器侧。依赖 vue、vue-router、element-plus；不得引入任何 Node 或服务端模块。
  */
 import { createApp, defineComponent, h, ref, type App, type Component, type VNode } from 'vue'
-import { createRouter, createWebHistory, type Router, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type Router } from 'vue-router'
 import { localeContextKey } from 'element-plus'
 import en from 'element-plus/es/locale/lang/en'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import './assets/tokens.css'
 import './assets/base.css'
 import { formatDiagnostic } from '../../core/diagnostic'
-import { collectProviders } from '../../core/entries'
+import { collectPages, collectProviders } from '../../core/entries'
 import { prepareApp } from '../../core/prepare'
 import type { Diagnostic } from '../../core/types'
 import { claimElement, claimRouting, Disposer } from './boot'
@@ -22,8 +22,7 @@ import { createQueryClient, type QueryClient } from './common/query'
 import { createRequestClient, type RequestFn } from './common/request'
 import Root from './dashboard/root.vue'
 import DiagnosticsView from './dashboard/views/diagnostics-view.vue'
-import NotFoundView from './dashboard/views/not-found-view.vue'
-import ResourceView from './dashboard/views/resource-view/resource-view.vue'
+import { dashboardRoutes } from './dashboard/entry.dashboard'
 import type { DataProvider } from './provider'
 import { createSessionStore, type SessionStore } from './store/session'
 import { checkWiring } from './common/wiring'
@@ -34,6 +33,8 @@ export type { ControlEmits, ControlProps } from './widgets/controls/contract'
 export type { SessionInfo, SessionSource, WorkspaceInfo } from './common/auth'
 export type { QueryClient, QueryKey, QueryState } from './common/query'
 export { RequestError } from './common/request'
+export { useAdminPage } from './common/use-admin-page'
+export type { AdminPage } from './common/use-admin-page'
 export type { FieldError, RequestErrorKind, RequestFn, RequestOptions } from './common/request'
 export type { SessionStore } from './store/session'
 export { createQueryClient } from './common/query'
@@ -62,6 +63,11 @@ export interface AdminAppOptions {
    * 也可以用内置键（text、money、select…）替换内置控件。
    */
   readonly controls?: Readonly<Record<string, Component>>
+  /**
+   * 自定义页面：import.meta.glob('/app/pages/*.vue', { eager: true }) 的结果，文件名即模型中 page 的值。
+   * 页面里用 useAdminPage() 拿到资源、数据提供器与身份。
+   */
+  readonly pages?: Readonly<Record<string, unknown>>
 }
 
 export interface AdminApp {
@@ -100,11 +106,13 @@ export function createAdminApp(options: AdminAppOptions): AdminApp {
   const appId = createId('app')
   const disposer = new Disposer()
   const collected = collectProviders(options.providers)
+  const custom = collectPages(options.pages ?? {})
   const prepared = prepareApp({
     config: options.config,
     models: options.models,
     providerKeys: [...collected.providers.keys()],
-    diagnostics: collected.diagnostics,
+    pageKeys: [...custom.pages.keys()],
+    diagnostics: [...collected.diagnostics, ...custom.diagnostics],
   })
   const locale = prepared.config.locale.toLowerCase().startsWith('zh') ? zhCn : en
   const controls = createControlRegistry(options.controls ?? {})
@@ -167,22 +175,11 @@ export function createAdminApp(options: AdminAppOptions): AdminApp {
     notifier,
     embedded: urlKey !== null,
     controls,
+    // collectPages 已确认每个值都是默认导出；是否为合法组件由 Vue 渲染时检查。
+    pages: custom.pages as ReadonlyMap<string, Component>,
   }
 
-  const first = model.resources[0]
-  const routes: RouteRecordRaw[] = [
-    { path: '/', redirect: config.homePath ?? first?.menu.path ?? '/404' },
-    ...model.resources.map(
-      (resource): RouteRecordRaw => ({
-        path: resource.menu.path,
-        name: `vsa:${resource.id}`,
-        component: ResourceView,
-        props: { resourceId: resource.id },
-        meta: { title: resource.menu.label, resourceId: resource.id },
-      }),
-    ),
-    { path: '/:pathMatch(.*)*', name: 'vsa:not-found', component: NotFoundView, meta: { title: '没有这个页面' } },
-  ]
+  const routes = dashboardRoutes(model, config)
   const queryHistory = urlKey === null ? null : createQueryParamHistory(urlKey)
   const history = queryHistory ?? createWebHistory(config.base)
   const router = createRouter({ history, routes })

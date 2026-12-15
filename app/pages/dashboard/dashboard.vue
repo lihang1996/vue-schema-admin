@@ -3,6 +3,7 @@ import { computed, inject, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { applyAccess } from '../../../core/access'
 import { ADMIN_CONTEXT } from '../common/context'
+import { visibleMenu } from './entry.dashboard'
 import BrandMark from '../widgets/layout/brand-mark.vue'
 import NavIcon from '../widgets/layout/nav-icon.vue'
 
@@ -16,7 +17,7 @@ const session = ctx.session
 const route = useRoute()
 const router = useRouter()
 
-const resources = computed(() => ctx.model.resources.filter((resource) => applyAccess(resource, session.can).visible))
+const resources = computed(() => visibleMenu(ctx.model, session.can))
 const switching = computed(() => session.state.switching)
 const switchError = computed(() => {
   const error = switching.value?.error

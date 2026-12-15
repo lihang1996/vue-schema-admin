@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { build, createServer, preview } from 'vite'
+import { build, createServer, preview, type ViteDevServer } from 'vite'
 import { formatDiagnostic } from '../core/diagnostic'
 import type { PrepareResult } from '../core/prepare'
 import { checkProject } from './check'
@@ -59,6 +59,54 @@ function assertProject(root: string): void {
   }
 }
 
+/** 会影响模型编译结果的文件：配置、模型、数据提供器、自定义页面。 */
+export function isDefinitionFile(root: string, file: string): boolean {
+  const rel = path.relative(root, file).split(path.sep).join('/')
+  return /^(config\/[^/]+\.ts|model\/.+\.ts|app\/api\/[^/]+\.ts|app\/pages\/[^/]+\.vue)$/.test(rel)
+}
+
+/**
+ * 开发时监视定义文件：增、删、改后重新检查并在终端报告，与浏览器诊断页一致（K04）。
+ * 浏览器侧由 Vite 的 import.meta.glob 重建入口并整页刷新，路由只注册一次。
+ */
+function watchDefinitions(vite: ViteDevServer, root: string, initiallyOk: boolean, update: (result: PrepareResult) => void): void {
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let running = false
+  let again = false
+  let lastOk = initiallyOk
+  const recheck = async (): Promise<void> => {
+    if (running) {
+      again = true
+      return
+    }
+    running = true
+    try {
+      const result = await checkProject(root)
+      update(result)
+      if (result.ok && lastOk) console.log(`[vsa] 定义已更新：${result.model.resources.length} 个资源（${result.model.resources.map((r) => r.label).join('、')}）`)
+      else report(result, result.ok ? '定义已修正' : '定义检查')
+      lastOk = result.ok
+    } catch (error) {
+      console.error('[vsa] 重新检查定义失败：', error)
+    } finally {
+      running = false
+      if (again) {
+        again = false
+        void recheck()
+      }
+    }
+  }
+  vite.watcher.on('all', (event, file) => {
+    if (event !== 'add' && event !== 'change' && event !== 'unlink') return
+    if (!isDefinitionFile(root, file)) return
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => void recheck(), 150)
+  })
+  vite.httpServer?.on('close', () => {
+    if (timer) clearTimeout(timer)
+  })
+}
+
 export async function run(argv: readonly string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: [...argv],
@@ -90,14 +138,15 @@ export async function run(argv: readonly string[]): Promise<number> {
     }
     case 'dev': {
       assertProject(root)
-      const result = await checkProject(root)
+      let current = await checkProject(root)
       // 开发时不中断：浏览器会显示同样的诊断页，修正后热更新。
-      report(result, '启动检查')
+      report(current, '启动检查')
       const inputs = await readHtmlInputs()
       const vite = await createServer({
-        ...createViteConfig({ root, config: result.config, html: () => renderHtml({ ...inputs, config: result.config }) }),
+        ...createViteConfig({ root, config: current.config, html: () => renderHtml({ ...inputs, config: current.config }) }),
         server,
       })
+      watchDefinitions(vite, root, current.ok, (next) => (current = next))
       await vite.listen()
       vite.printUrls()
       return -1

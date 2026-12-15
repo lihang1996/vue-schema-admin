@@ -19,6 +19,8 @@ export function prepareApp(input: {
   config: unknown
   models: Readonly<Record<string, unknown>>
   providerKeys: readonly string[]
+  /** 自定义页面键；不传表示不检查 page 引用。 */
+  pageKeys?: readonly string[]
   /** 调用方在收集 provider 时已发现的问题，并入同一份报告。 */
   diagnostics?: readonly Diagnostic[]
   /** 除了配置选用的项目，再把模型中出现的每个项目都编译一遍（vsa check 用），任何一个失败都报告。 */
@@ -41,13 +43,14 @@ export function prepareApp(input: {
     })
   }
 
-  const compiled = compileModel(entries, input.providerKeys, { project: resolved.ok ? config.project : null })
+  const pages = input.pageKeys ? { pageKeys: input.pageKeys } : {}
+  const compiled = compileModel(entries, input.providerKeys, { project: resolved.ok ? config.project : null, ...pages })
   if (!compiled.ok) diagnostics.push(...compiled.diagnostics)
   if (compiled.ok && input.allProjects) {
     const seen = new Set(compiled.diagnostics.map(key))
     for (const project of compiled.model.projects) {
       if (project === config.project) continue
-      const other = compileModel(entries, input.providerKeys, { project })
+      const other = compileModel(entries, input.providerKeys, { project, ...pages })
       if (other.ok) continue
       for (const d of other.diagnostics) {
         if (seen.has(key(d))) continue

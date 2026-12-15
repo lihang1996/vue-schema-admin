@@ -55,7 +55,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['model/**', 'server/**'],
+    files: ['model/**', 'server/**', 'app/controller/**', 'app/service/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [
         pattern([...UI, 'vite'], 'Node 侧不得引入 Vue、Element Plus 或 Vite'),

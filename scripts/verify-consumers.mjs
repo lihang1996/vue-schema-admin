@@ -1,14 +1,14 @@
 /**
  * 依赖矩阵与消费复核（T2.2、T2.5）：把 artifacts/ 下的同一份 tgz 装进仓库外的空目录，分别验证
  *   E1 纯核心（npm）、E4 纯服务端（npm）、E2 零售前端（npm 与 pnpm）、N02 前端已有不兼容的 Fastify 4（npm）、
- *   E03 缺 element-plus 与 N04 补齐后的单一 Vue 与样式隔离（npm）。
+ *   E03 缺 element-plus 与 N04 补齐后的单一 Vue 与样式隔离（npm）、K04 开发时增删模型与 N11 非根路径深链接（npm）。
  * 每个环境记录：安装命令、锁文件中的包名、禁止出现的包、运行结果。报告写入 artifacts/consumer-report.json。
  *
  * 用法：node scripts/verify-consumers.mjs（先运行 node scripts/pack.mjs）
  */
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -80,7 +80,8 @@ function globalRules(css) {
         stack.push(head.startsWith('@') ? head : 'frame')
         continue
       }
-      const loose = head.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => !/\.vsa|data-vsa|\.el-/.test(s))
+      // 框架的规则都挂在 .vsa / data-vsa / .el- 下；业务 .vue 的 <style scoped> 带 [data-v-…]，只作用于该组件，也不算全局。
+      const loose = head.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => !/\.vsa|data-vsa|\.el-|\[data-v-[0-9a-f]+\]/.test(s))
       current = loose.length > 0 ? { selector: loose.join(', '), props: [] } : null
       stack.push('rule')
     } else if (ch === '}') {
@@ -161,13 +162,104 @@ for (const pm of ['npm', 'pnpm']) {
     }
   }
   if (existsSync(typesDir)) scan(typesDir)
-  record({ name: `E2 零售前端 · ${pm}`, cases: ['P05', 'N09', 'N10', 'E02', 'E04'], steps, installed: lockedNames(dir), forbidden: ['fastify'], extra: { typeLeaks: leaks, passed: leaks.length === 0 } })
+  // 生产包必须是 Vue 生产版：没有开发警告，也不带构建机上的源文件绝对路径。
+  const assetsDir = path.join(dir, 'dist', 'assets')
+  const devLeaks = existsSync(assetsDir)
+    ? readdirSync(assetsDir).filter((f) => f.endsWith('.js')).filter((f) => /\[Vue warn\]|__file`?,\s*`?[^`\]]*\/app\//.test(readFileSync(path.join(assetsDir, f), 'utf8')))
+    : ['dist/assets 不存在']
+  record({ name: `E2 零售前端 · ${pm}`, cases: ['P03', 'P05', 'N09', 'N10', 'E02', 'E04'], steps, installed: lockedNames(dir), forbidden: ['fastify'], extra: { typeLeaks: leaks, devBuildLeaks: devLeaks, passed: leaks.length === 0 && devLeaks.length === 0 } })
 }
 {
   const same = JSON.stringify(builds.npm) === JSON.stringify(builds.pnpm) && Object.keys(builds.npm ?? {}).length > 0
   report.n10 = { identicalDist: same, files: builds.npm }
   console.log(`${same ? '通过' : '失败'}  N10 npm 与 pnpm 构建产物逐文件一致`)
   if (!same) failures.push('N10')
+}
+
+/** 启动 vsa dev / preview 子进程，等到打印出本地地址。返回输出读取与关闭方法。 */
+async function serve(dir, args) {
+  const child = spawn('npx', ['vsa', ...args], { cwd: dir, detached: true, env: { ...process.env, FORCE_COLOR: '0' } })
+  let out = ''
+  child.stdout.on('data', (d) => (out += d))
+  child.stderr.on('data', (d) => (out += d))
+  const started = Date.now()
+  while (!/Local:/.test(out)) {
+    if (child.exitCode !== null || Date.now() - started > 30_000) break
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  return {
+    output: () => out,
+    async close() {
+      try {
+        process.kill(-child.pid, 'SIGTERM')
+      } catch {
+        // 已退出
+      }
+      await new Promise((r) => setTimeout(r, 300))
+    },
+  }
+}
+
+async function until(check, ms = 15_000) {
+  const started = Date.now()
+  for (;;) {
+    const value = await check()
+    if (value || Date.now() - started > ms) return value
+    await new Promise((r) => setTimeout(r, 200))
+  }
+}
+
+const step = (command, ok, out) => ({ command, code: ok ? 0 : 1, ms: 0, out: String(out) })
+const html = (url) => fetch(url, { headers: { accept: 'text/html' } }).then(async (r) => ({ status: r.status, body: await r.text() }))
+
+// N11：部署在 /admin/ 下，直接打开或刷新深链接返回页面，静态资源带部署路径。
+// K04：开发时新增、删除模型文件，入口只收录一次；写错时终端给出文件与字段路径。
+{
+  const dir = path.join(work, 'e2-retail-npm')
+  const steps = []
+  const preview = await serve(dir, ['preview', '--port', '4791'])
+  try {
+    const page = await html('http://localhost:4791/admin/suppliers')
+    const asset = /src="(\/admin\/assets\/[^"]+\.js)"/.exec(page.body)?.[1]
+    const js = asset ? await fetch(`http://localhost:4791${asset}`) : null
+    steps.push(step('N11 GET /admin/suppliers', page.status === 200 && page.body.includes('<div id="app">'), `${page.status} ${page.body.slice(0, 200)}`))
+    steps.push(step(`N11 GET ${asset}`, js?.status === 200, js?.status ?? '页面中没有 /admin/assets/ 脚本'))
+  } finally {
+    await preview.close()
+  }
+
+  const dev = await serve(dir, ['dev', '--port', '4792'])
+  const brandModel = path.join(dir, 'model/brand/model.ts')
+  const brandApi = path.join(dir, 'app/api/brand.ts')
+  const imports = async (file) => {
+    const code = await fetch('http://localhost:4792/admin/app/main.ts').then((r) => r.text())
+    return (code.match(new RegExp(`from "/admin${file.replace(/\//g, '\\/').replace(/\./g, '\\.')}`, 'g')) ?? []).length
+  }
+  try {
+    const page = await html('http://localhost:4792/admin/products')
+    steps.push(step('K04 GET /admin/products（开发服务深链接）', page.status === 200 && page.body.includes('/app/main.ts'), page.status))
+    mkdirSync(path.dirname(brandModel), { recursive: true })
+    writeFileSync(brandApi, "export default { async list() { return { rows: [], total: 0 } } }\n")
+    writeFileSync(brandModel, "import { defineResource } from '@lh199.123/vue-schema-admin'\nexport default defineResource({ id: 'brand', label: '品牌', identity: 'id', provider: 'brand', menu: { path: '/brands' }, fields: [{ id: 'id', kind: 'id', label: '编号' }] })\n")
+    const added = await until(async () => (await imports('/model/brand/model.ts')) === 1)
+    const reported = await until(() => /定义已更新：\d+ 个资源（[^）]*品牌/.test(dev.output()))
+    steps.push(step('K04 新增模型：入口收录一次，终端报告新增的品牌', added && reported, dev.output().slice(-400)))
+
+    writeFileSync(brandModel, "export default { id: 'brand', label: '品牌', identity: 'id', provider: 'brand', menu: { path: '/brands' }, fields: [{ id: 'id', kind: 'id', label: '编号', lsit: false }] }\n")
+    const broken = await until(() => /model\/brand\/model\.ts › fields\[0\]\.lsit/.test(dev.output()))
+    steps.push(step('K04 模型写错：终端给出文件与字段路径', broken, dev.output().slice(-600)))
+
+    unlinkSync(brandModel)
+    unlinkSync(brandApi)
+    const removed = await until(async () => (await imports('/model/brand/model.ts')) === 0)
+    const back = await until(() => /定义已修正：\d+ 个资源（(?![^）]*品牌)[^）]*）/.test(dev.output()))
+    steps.push(step('K04 删除模型：入口不再收录，终端报告的资源里没有品牌', removed && back, dev.output().slice(-400)))
+  } finally {
+    await dev.close()
+    rmSync(path.dirname(brandModel), { recursive: true, force: true })
+    rmSync(brandApi, { force: true })
+  }
+  record({ name: 'K04 开发热更新 · N11 非根路径深链接 · npm', cases: ['K04', 'N11'], steps, installed: [], forbidden: [] })
 }
 
 // N02：前端项目已有不兼容的 Fastify 4，不需要任何调整就能安装与构建。

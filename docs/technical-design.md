@@ -287,6 +287,8 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 
 每次异步操作都绑定实例、会话代次与工作区。销毁只释放框架自有的资源，不关闭宿主的路由、不清空宿主的查询缓存。
 
+实现说明（阶段 4）：`createAdminApp` 返回的实例有 `mount()` 与 `dispose()`。同一元素重复挂载、同一实例重复挂载、同页出现两个独占地址路径的实例，都会抛出带修复建议的错误。挂载后先读取身份，就绪前只显示“正在确认登录状态”。
+
 ### 5.5 工作区切换
 
 1. 检查未保存更改；用户取消则保留原工作区全部状态。
@@ -295,6 +297,8 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 4. 宿主确认新工作区资格，返回能力、页面定义与默认入口。
 5. 重新生成页面；深链接只有在新工作区也允许时才恢复。
 6. 切换失败给出明确状态，提供重试或退回原工作区；任何旧响应都不得填入新界面。
+
+实现说明（阶段 4）：六步实现在 `app/pages/store/session.ts`。会话代次在切换工作区、换账号、登录过期时递增，并与实例、工作区一起作为每个查询键的前缀，所以旧响应写不进新界面。宿主没有提供 `switchWorkspace` 时只切换上下文，能力不变。当前页面在新工作区不可见时，回到第一个可见菜单并说明原因。
 
 <a id="s06"></a>
 ## 06　资源、字段与场景
@@ -466,17 +470,22 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 
 ```ts
 interface DataProvider<T> {
-  list(query, ctx): Promise<{ rows: T[]; total: number | null; cursor?: string }>
+  list(query, ctx): Promise<{ rows: T[]; total: number | null; next?: string | null }>
   getOne(id, ctx): Promise<{ record: T; version?: string }>
-  create(values, ctx): Promise<{ id: string; record?: T }>
-  update(id, patch, ctx): Promise<{ record?: T; version?: string }>
+  create(values, ctx): Promise<{ id: string; record?: T } | void>
+  update(id, patch, ctx): Promise<{ record?: T; version?: string } | void>
   remove(id, ctx): Promise<void>
+  // 首版最小形态（阶段 5），完整能力见第 18 章
+  options?: Record<字段, (依赖值, ctx) => Promise<{ value: string; label: string }[]>>
+  actions?: Record<动作, (id, ctx) => Promise<unknown>>
 }
 ```
 
+`query` 为 `{ page, pageSize, filters, sort, cursor }`。`filters` 是 `{ field, op, value }` 列表：区间值为 `{ from, to }`，缺的一端为 `null`；日期区间是业务时区下的 `[from, to)` 半开区间。`sort` 已追加主键升序。返回值带 `next` 键即为游标模式，`next` 为 `null` 表示没有下一页。`update` 的 `ctx.version` 为编辑开始时读到的版本，冲突时抛出 `conflict` 分类错误（HTTP 409/412 自动归类）。
+
 `ctx` 是只读上下文：应用标识、工作区、会话代次、语言、时区、`signal`、`requestId`、`operation`。凭证由宿主传输层在发送时附加，不进入配置、查询键和偏好。`total` 允许为 `null` 表示服务端不提供总数，此时列表降级为上一页/下一页。
 
-候选值（`options`）、业务命令（`execute`）、结果核实（`status`）登记在第 18 章，首版不实现；需要时用自定义控件或自定义页面完成。
+候选值与动作执行器只提供最小形态：`options` 按字段返回候选，框架按依赖值分键加载并丢弃过期结果；`actions` 只执行行与批量动作，不含参数收集与长任务。完整的业务命令（`execute`）与结果核实（`status`）登记在第 18 章。
 
 首版对"结果未知"的写入只承诺两件事：框架为每次写入生成并传递 `operation`，超时或断网后把该写入标记为"结果未知"且**绝不自动重放**。按 `operation` 查回执、决定是否重试，由业务代码在自定义动作或页面中调用宿主的回执接口完成（示例见 [13.4](#s13)）。
 
@@ -487,6 +496,15 @@ interface DataProvider<T> {
 - `request.ts` 按实例建立客户端：基址、请求标识、超时、取消、HTTP 状态、空响应、错误分类。注入宿主客户端时复用其拦截器，双方只指定一个续期与提示责任方。
 - `auth.ts` 发送前调用宿主读取，退出时调用清理；并发过期共享一次续期；写入结果未知时不重放，交由页面标记"结果未知"，核实方式见 10.1 末段。
 - `query.ts` 负责键去重、取消、失效与迟到结果丢弃。
+
+实现说明（阶段 4）：
+- **接线选项**：`createAdminApp` 新增四个选项。
+  - `session`：宿主的会话来源，包括 `load`、`headers`、`refresh`、`switchWorkspace`、`login`。键名写错时启动即报错。
+  - `request`：宿主自己的请求客户端。传入后，续期和登录过期的提示由宿主负责。
+  - `queryClient`：同页多个实例共享的查询客户端。
+  - `urlKey`：同页多实例时使用，路由状态存进地址参数 `vsa.<键>`，并且只渲染内容区。
+- **provider 上下文**：新增 `workspace`、`generation`、`request`。provider 用 `request({ url, query, signal })` 调用接口，基址与超时来自配置键 `apiBase`、`requestTimeout`。
+- **查询层**：判据见开发计划阶段 4 的完成记录。结论是保留自研，契约测试为 `test/pages/query-contract.test.ts`。
 
 ### 10.3 查询参数
 
@@ -552,6 +570,14 @@ interface DataProvider<T> {
 
 没有查看权限的字段不得通过排序、字典、缓存、错误详情或导出泄露。工作区切换流程见 [5.5](#s05)。
 
+实现说明（阶段 4）：
+- **声明方式**：资源用 `menu.ability` 声明查看所需的能力，字段用 `ability: { read, write }` 声明读和写所需的能力，动作沿用 `ability`。
+- **裁剪规则**：`core/access.ts` 的 `applyAccess` 一次性裁剪菜单、列、筛选、新增与编辑表单、详情、动作和视图。
+  - 不可读的字段从所有场景中移除。
+  - 可读但不可写的字段：编辑中只读，并写明所需能力；新增中不出现。
+  - 提交时用 `pickWritable` 按当前能力重算可写集合（A03）。
+- **能力列表**：宿主返回的能力里有 `'*'` 表示拥有全部能力。
+
 <a id="s12"></a>
 ## 12　扩展点与主题
 
@@ -579,6 +605,12 @@ interface DataProvider<T> {
 - 桌面优先支持高密度数据操作；窄屏保留主标识、关键状态与主要动作。
 - 表单错误能被辅助技术读出；弹层打开焦点进入内容，关闭回到触发点；状态不得只用颜色表达。
 - 文案使用翻译键并提供默认提示；日期、时区、币种与数字格式由实例上下文控制。
+
+实现说明（阶段 5）：
+- **令牌位置**：语义令牌只定义在 `.vsa-app` 上。配置键 `theme`（`auto` / `light` / `dark`）写入实例根节点的 `data-vsa-theme`；宿主写在祖先元素上的同名属性也生效，实例上的优先。品牌色覆盖写在 `.vsa-app` 上。
+- **Element Plus 样式**：只引入 `el-table.css` 与 `el-scrollbar.css`，不引入它的 base 样式，所需 `--el-*` 变量在实例根节点上补齐。验收脚本扫描消费方最终产物，不允许出现全局规则（N04）。
+- **弹层**：抽屉与对话框渲染在实例根节点内，`position: fixed`，不使用 teleport，不改 `body`。手机上抽屉铺满屏幕，对话框从底部弹出。
+- **自定义控件**：通过 `createAdminApp({ controls })` 注册，契约为 `ControlProps` / `ControlEmits`。控件只通过 `update:value` 改草稿，不直接提交。
 
 <a id="s13"></a>
 ## 13　可选服务端
@@ -822,8 +854,8 @@ CRM 已有导航、单点登录、组织树、客户接口。团队在客户路�
 | 定义协议版本与远程定义 | §6.3 旧稿、C05 | 首版定义为本地文件，无远程消费者 | 0.3 |
 | 预设（Preset）与兼容矩阵 | §7.4 旧稿、N07、N08 | 服务于多团队共享运行时，首版只有一个包 | 0.4 |
 | 多实例共享缓存分区 | §5.4 旧稿、N05 | 首版每个实例独立分区即可满足 | 0.3 |
-| 候选值 `options` | §10.1、§8.4 的一部分 | 首版用自定义控件或静态枚举覆盖 | 0.2 |
-| 业务命令 `execute` | §9.3 的一部分 | 首版用自定义页面完成复杂动作 | 0.2 |
+| 候选值 `options` 的完整形态（分页搜索、缓存策略） | §10.1、§8.4 的一部分 | 首版只提供按依赖值加载的最小形态（阶段 5，F03 需要） | 0.2 |
+| 业务命令 `execute` | §9.3 的一部分 | 首版只提供行与批量动作执行器 `actions`（阶段 5，D05 需要）；参数收集与长任务用自定义页面完成 | 0.2 |
 | 结果核实 `status(operation)` | §10.1 | 依赖服务端幂等表。首版框架只传递 `operation`、标记结果未知且不重放；核实由业务代码调用回执接口完成，Demo 只做单机验证 | 0.3 |
 | 灰度、候选发布与回退演练 | §16.3 旧稿、P06、N13–N16 | 尚无线上项目与历史版本 | 发布后 |
 | 多语言切换 | §12.3 的一部分 | 首版中文默认 + 文案字典可替换 | 0.2 |

@@ -25,7 +25,7 @@ describe('compileModel', () => {
     expect(resource?.scenes.list.find((c) => c.id === 'name')?.align).toBe('left')
     expect(resource?.scenes.list.find((c) => c.id === 'name')?.width).toBe(260)
     expect(resource?.scenes.list.find((c) => c.id === 'stock')?.width).toBeNull()
-    expect(resource?.menu).toEqual({ path: '/products', label: '商品', icon: 'box', order: 10, parent: null })
+    expect(resource?.menu).toEqual({ path: '/products', label: '商品', icon: 'box', order: 10, parent: null, ability: null })
   })
 
   it('结果与文件顺序无关：按 order 再按 id 排序', () => {

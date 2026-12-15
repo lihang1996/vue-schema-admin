@@ -21,15 +21,15 @@ const TONES = ['neutral', 'success', 'warning', 'danger'] as const
 
 const RESOURCE_KEYS = ['id', 'label', 'identity', 'fields', 'provider', 'menu', 'actions'] as const
 const RESOURCE_REQUIRED = ['id', 'label', 'identity', 'fields', 'provider', 'menu'] as const
-const MENU_KEYS = ['path', 'label', 'icon', 'order', 'parent'] as const
-const FIELD_BASE_KEYS = ['id', 'kind', 'label', 'emptyText', 'filter', 'list', 'form', 'detail', 'rules'] as const
+const MENU_KEYS = ['path', 'label', 'icon', 'order', 'parent', 'ability'] as const
+const FIELD_BASE_KEYS = ['id', 'kind', 'label', 'emptyText', 'filter', 'list', 'form', 'detail', 'rules', 'ability'] as const
 /** 各类型额外允许的键；default 只对有默认值语义的类型开放。 */
 export const FIELD_EXTRA_KEYS: Readonly<Record<FieldKind, readonly string[]>> = {
   id: ['default'],
   text: ['default'],
   integer: ['default'],
   money: ['currency', 'scale', 'default'],
-  enum: ['options', 'default'],
+  enum: ['options', 'multiple', 'source', 'default'],
   boolean: ['trueText', 'falseText', 'default'],
   datetime: [],
 }
@@ -51,9 +51,10 @@ const RULE_KEYS: Readonly<Record<FieldKind, readonly string[]>> = {
   boolean: [],
   datetime: [],
 }
-const FILTER_KEYS = ['op', 'required'] as const
+const FILTER_KEYS = ['op', 'required', 'sensitive'] as const
 const LIST_KEYS = ['width', 'align', 'sortable'] as const
-const FORM_KEYS = ['span', 'required', 'create', 'edit', 'dependsOn', 'help'] as const
+const FORM_KEYS = ['span', 'required', 'create', 'edit', 'dependsOn', 'help', 'group', 'control'] as const
+const CONTROL_KEY = /^[a-z][a-z0-9-]*$/
 const DETAIL_KEYS = ['group'] as const
 const OPTION_KEYS = ['value', 'label', 'tone'] as const
 const ACTION_KEYS = ['id', 'label', 'scope', 'ability', 'confirm', 'danger'] as const
@@ -61,7 +62,7 @@ const ACTION_REQUIRED = ['id', 'label', 'scope', 'ability'] as const
 const VIEW_KEYS = ['id', 'label', 'columns', 'filters', 'actions', 'order'] as const
 const VIEW_COLUMN_KEYS = ['id', 'width', 'align'] as const
 const PROJECT_KEYS = ['label', 'menu', 'fields', 'actions', 'remove', 'move'] as const
-const PROJECT_MENU_KEYS = ['label', 'icon', 'order'] as const
+const PROJECT_MENU_KEYS = ['label', 'icon', 'order', 'ability'] as const
 /** 项目覆盖不得改动的资源属性。 */
 export const PROJECT_FORBIDDEN = ['id', 'identity', 'provider'] as const
 
@@ -190,9 +191,9 @@ export class Checker {
   }
 }
 
-function checkOptions(c: Checker, raw: unknown, path: string): void {
+function checkOptions(c: Checker, raw: unknown, path: string, allowEmpty: boolean): void {
   if (raw === undefined || raw === null) return
-  if (!Array.isArray(raw) || raw.length === 0) {
+  if (!Array.isArray(raw) || (raw.length === 0 && !allowEmpty)) {
     c.report('VSA_E_TYPE', path, 'options 必须是非空数组', `在 ${path} 中至少写一个 { value, label }`)
     return
   }
@@ -248,6 +249,7 @@ export function checkField(c: Checker, raw: unknown, path: string, mode: 'full' 
     if (filter['op'] === undefined) c.report('VSA_E_MISSING_KEY', join(at, 'op'), '缺少必填键 "op"', kind ? `${kind} 字段的筛选运算符只能是 ${FILTER_OPS[kind].join('、')}` : '写出筛选运算符')
     else if (kind) c.oneOf(filter, 'op', at, FILTER_OPS[kind])
     c.boolean(filter, 'required', at)
+    c.boolean(filter, 'sensitive', at)
   }
   const list = c.section(raw, 'list', path, LIST_KEYS, true)
   if (list) {
@@ -260,11 +262,19 @@ export function checkField(c: Checker, raw: unknown, path: string, mode: 'full' 
   if (form) {
     const at = join(path, 'form')
     c.oneOf(form, 'span', at, [6, 8, 12, 24] as const)
-    c.boolean(form, 'required', at)
+    if (form['required'] !== undefined && form['required'] !== null && typeof form['required'] !== 'boolean') c.oneOf(form, 'required', at, ['create', 'edit'] as const)
     c.oneOf(form, 'create', at, ['editable', 'hidden'] as const)
     c.oneOf(form, 'edit', at, ['editable', 'readonly', 'hidden'] as const)
     c.ids(form, 'dependsOn', at)
     c.string(form, 'help', at)
+    c.string(form, 'group', at)
+    c.string(form, 'control', at, { pattern: CONTROL_KEY, hint: '控件键以小写字母开头，只含小写字母、数字与连字符，例如 org-picker' })
+  }
+  const ability = c.section(raw, 'ability', path, ['read', 'write'], false)
+  if (ability) {
+    const at = join(path, 'ability')
+    c.string(ability, 'read', at, { pattern: ABILITY, hint: '能力键以字母开头，只含字母、数字与 _ . : -，例如 product.cost.read' })
+    c.string(ability, 'write', at, { pattern: ABILITY, hint: '能力键以字母开头，只含字母、数字与 _ . : -，例如 product.price.write' })
   }
   const detail = c.section(raw, 'detail', path, DETAIL_KEYS, true)
   if (detail) c.string(detail, 'group', join(path, 'detail'))
@@ -288,7 +298,11 @@ export function checkField(c: Checker, raw: unknown, path: string, mode: 'full' 
     c.string(raw, 'currency', path, { pattern: CURRENCY, hint: '币种使用 3 位大写 ISO 4217 代码，例如 CNY' })
     c.integer(raw, 'scale', path, 0, 6)
   }
-  if (kind === 'enum') checkOptions(c, raw['options'], join(path, 'options'))
+  if (kind === 'enum') {
+    const source = c.oneOf(raw, 'source', path, ['static', 'provider'] as const)
+    checkOptions(c, raw['options'], join(path, 'options'), source === 'provider')
+    c.boolean(raw, 'multiple', path)
+  }
   if (kind === 'boolean') {
     c.string(raw, 'trueText', path)
     c.string(raw, 'falseText', path)
@@ -378,6 +392,7 @@ export function checkResource(c: Checker, raw: unknown): ResourceDef | null {
     c.oneOf(menu, 'icon', 'menu', MENU_ICONS)
     c.integer(menu, 'order', 'menu', -1000, 1000)
     c.string(menu, 'parent', 'menu', { pattern: RESOURCE_ID, hint: 'parent 写另一个资源的 id' })
+    c.string(menu, 'ability', 'menu', { pattern: ABILITY, hint: '能力键以字母开头，只含字母、数字与 _ . : -，例如 product.view' })
   }
   return c.diagnostics.length === before && checked<ResourceDef>(raw) ? raw : null
 }
@@ -446,6 +461,7 @@ export function checkProject(c: Checker, raw: unknown): ProjectDef | null {
     c.string(menu, 'label', 'menu')
     c.oneOf(menu, 'icon', 'menu', MENU_ICONS)
     c.integer(menu, 'order', 'menu', -1000, 1000)
+    c.string(menu, 'ability', 'menu', { pattern: ABILITY, hint: '能力键以字母开头，只含字母、数字与 _ . : -，例如 product.view' })
   }
   checkList(c, raw['fields'], 'fields', (item, at) => (isObject(item) && typeof item['id'] === 'string' ? item['id'] : (c.report('VSA_E_MISSING_KEY', join(at, 'id'), '字段覆盖缺少 id', '用 id 指明要覆盖或新增的字段'), null)))
   checkList(c, raw['actions'], 'actions', (item, at) => (isObject(item) && typeof item['id'] === 'string' ? item['id'] : (c.report('VSA_E_MISSING_KEY', join(at, 'id'), '动作覆盖缺少 id', '用 id 指明要覆盖或新增的动作'), null)))

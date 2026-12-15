@@ -11,7 +11,7 @@ import type { Diagnostic, FieldDef, ProjectDef, ResourceDef } from './types'
 import { Checker, checkAction, checkField, checked, isObject, join, type Obj } from './validate'
 
 /** 逐层合并（而不是整体替换）的嵌套属性。 */
-const NESTED = new Set(['filter', 'list', 'form', 'detail', 'rules'])
+const NESTED = new Set(['filter', 'list', 'form', 'detail', 'rules', 'ability'])
 
 export interface Location {
   readonly file: string

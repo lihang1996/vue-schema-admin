@@ -12,11 +12,17 @@ export interface AppConfig {
   readonly timeZone: string
   /** 选用的项目覆盖（model/<资源>/project/<项目>.ts 的文件名）；null 表示只用基础定义。 */
   readonly project: string | null
+  /** 实例请求客户端的基址，provider 里 request({ url: 'products' }) 相对它拼接。空字符串表示当前域的根路径。 */
+  readonly apiBase: string
+  /** 请求超时（毫秒）。 */
+  readonly requestTimeout: number
+  /** 主题：auto 跟随系统；light / dark 固定。只作用于实例根节点，不改宿主页面。 */
+  readonly theme: 'auto' | 'light' | 'dark'
 }
 
 export type UserConfig = Partial<AppConfig>
 
-const KEYS: readonly (keyof AppConfig)[] = ['title', 'base', 'homePath', 'pageSize', 'locale', 'timeZone', 'project']
+const KEYS: readonly (keyof AppConfig)[] = ['title', 'base', 'homePath', 'pageSize', 'locale', 'timeZone', 'project', 'apiBase', 'requestTimeout', 'theme']
 
 /** 配置写错时抛出；message 指明键名与修复方式。 */
 export class ConfigError extends Error {
@@ -70,6 +76,14 @@ export function resolveConfig(defaults: AppConfig, user: unknown): AppConfig {
   if (project !== null && (typeof project !== 'string' || !/^[a-z][a-z0-9-]*$/.test(project))) {
     throw new ConfigError('配置 project 必须是项目名（小写字母开头，只含小写字母、数字与连字符），或 null')
   }
+  const apiBase = merged.apiBase
+  if (typeof apiBase !== 'string') throw new ConfigError('配置 apiBase 必须是字符串，例如 /api/ 或 https://api.example.com/v1/')
+  const requestTimeout = merged.requestTimeout
+  if (typeof requestTimeout !== 'number' || !Number.isInteger(requestTimeout) || requestTimeout < 1000 || requestTimeout > 600_000) {
+    throw new ConfigError('配置 requestTimeout 必须是 1000 到 600000 之间的整数（毫秒）')
+  }
+  const theme = merged.theme
+  if (theme !== 'auto' && theme !== 'light' && theme !== 'dark') throw new ConfigError('配置 theme 只能是 auto、light 或 dark')
   const pageSize = merged.pageSize
   if (pageSize !== 20 && pageSize !== 50 && pageSize !== 100) throw new ConfigError('配置 pageSize 只能是 20、50 或 100')
 
@@ -81,6 +95,9 @@ export function resolveConfig(defaults: AppConfig, user: unknown): AppConfig {
     locale: text('locale'),
     timeZone: text('timeZone'),
     project,
+    apiBase,
+    requestTimeout,
+    theme,
   }
 }
 

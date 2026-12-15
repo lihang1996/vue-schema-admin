@@ -8,6 +8,8 @@ import type { AppConfig } from '../core/config'
  * - pageSize：列表默认每页条数（resource-view）
  * - locale、timeZone：数字、金额、时间的格式化（resource-view → core/format.ts）
  * - project：编译时应用的项目覆盖（core/prepare.ts → compileModel）
+ * - apiBase、requestTimeout：实例请求客户端的基址与超时（app/pages/index.ts → common/request.ts）
+ * - theme：实例根节点的明暗主题（app/pages/index.ts 写入 data-vsa-theme）
  */
 const defaults: AppConfig = {
   title: '管理后台',
@@ -17,6 +19,9 @@ const defaults: AppConfig = {
   locale: 'zh-CN',
   timeZone: 'Asia/Shanghai',
   project: null,
+  apiBase: '',
+  requestTimeout: 15_000,
+  theme: 'auto',
 }
 
 export default defaults

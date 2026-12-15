@@ -1,19 +1,46 @@
 <script setup lang="ts">
-import { inject } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { computed, inject, watch } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import { applyAccess } from '../../../core/access'
 import { ADMIN_CONTEXT } from '../common/context'
 import BrandMark from '../widgets/layout/brand-mark.vue'
 import NavIcon from '../widgets/layout/nav-icon.vue'
 
-/** 默认外壳：左侧 64px 图标导航栏 + 内容区；窄屏时导航栏移到底部（ui-design.md §6、§9）。 */
+/**
+ * 默认外壳：左侧 64px 图标导航栏 + 内容区；窄屏时导航栏移到底部（ui-design.md §6、§9）。
+ * 嵌入模式只渲染内容区（ui-design.md §10）。菜单按当前能力过滤；切换工作区的进度与失败在内容区顶部说明。
+ */
 const ctx = inject(ADMIN_CONTEXT)
 if (!ctx) throw new Error('[vsa] dashboard 必须在 createAdminApp 创建的应用中使用')
-const resources = ctx.model.resources
+const session = ctx.session
+const route = useRoute()
+const router = useRouter()
+
+const resources = computed(() => ctx.model.resources.filter((resource) => applyAccess(resource, session.can).visible))
+const switching = computed(() => session.state.switching)
+const switchError = computed(() => {
+  const error = switching.value?.error
+  return error instanceof Error ? error.message : '请稍后重试'
+})
+
+// 切换完成后，当前页面在新工作区不可见时回到第一个可见菜单（深链接只在新工作区也允许时恢复）。
+watch(
+  () => session.state.workspace?.id,
+  (next, previous) => {
+    if (previous === undefined || next === previous) return
+    const id = route.meta['resourceId']
+    const current = ctx.model.resources.find((resource) => resource.id === id)
+    if (!current || applyAccess(current, session.can).visible) return
+    const fallback = resources.value[0]
+    ctx.notifier.info(`「${current.menu.label}」在${session.state.workspace?.label ?? '当前工作区'}中不可用${fallback ? `，已回到「${fallback.menu.label}」` : ''}`, 'warning')
+    void router.replace(fallback?.menu.path ?? '/')
+  },
+)
 </script>
 
 <template>
-  <div class="vsa-shell">
-    <nav class="vsa-rail" aria-label="主导航">
+  <div class="vsa-shell" :class="{ 'is-embedded': ctx.embedded }">
+    <nav v-if="!ctx.embedded" class="vsa-rail" aria-label="主导航">
       <BrandMark class="vsa-rail__brand" :size="36" :label="ctx.config.title" />
       <RouterLink
         v-for="resource in resources"
@@ -37,6 +64,14 @@ const resources = ctx.model.resources
       </RouterLink>
     </nav>
     <main class="vsa-main">
+      <div v-if="switching?.phase === 'running'" class="vsa-notice vsa-notice--info vsa-main__notice" role="status">
+        正在切换到「{{ switching.target.label }}」…
+      </div>
+      <div v-else-if="switching?.phase === 'failed'" class="vsa-notice vsa-notice--danger vsa-main__notice" role="alert">
+        没能切换到「{{ switching.target.label }}」：{{ switchError }}
+        <button type="button" class="vsa-notice__action" @click="session.retrySwitch()">重试</button>
+        <button v-if="switching.from" type="button" class="vsa-notice__action" @click="session.revertSwitch()">退回「{{ switching.from.label }}」</button>
+      </div>
       <RouterView />
     </main>
   </div>
@@ -106,6 +141,18 @@ const resources = ctx.model.resources
   flex: 1 1 auto;
   min-width: 0;
   padding: 32px 40px;
+}
+
+.vsa-shell.is-embedded {
+  min-height: 0;
+}
+
+.is-embedded .vsa-main {
+  padding: 0;
+}
+
+.vsa-main__notice {
+  margin-bottom: 20px;
 }
 
 @media (max-width: 767px) {

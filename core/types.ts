@@ -20,6 +20,11 @@ export interface FilterProjection {
   readonly op: FilterOp
   /** 提交筛选时必须填写。只约束筛选表单，不影响列表首次打开。 */
   readonly required?: boolean
+  /**
+   * 敏感条件（手机号、客户姓名等自由输入）：只保存在页面内存，不写进地址栏，
+   * 刷新或分享链接后不恢复。默认 false，条件写进地址栏，前进后退可恢复。
+   */
+  readonly sensitive?: boolean
 }
 
 /** 列表场景投影：字段在表格中的表现。写 false 表示不出现在列表中。 */
@@ -41,8 +46,8 @@ export type EditMode = 'editable' | 'readonly' | 'hidden'
 export interface FormProjection {
   /** 栅格宽度（24 等分），默认 12。 */
   readonly span?: 6 | 8 | 12 | 24
-  /** 表单中必填。只作用于新增与编辑，不影响筛选。 */
-  readonly required?: boolean
+  /** 表单中必填。true 为新增与编辑都必填；'create' / 'edit' 只在该场景必填。不影响筛选。 */
+  readonly required?: boolean | 'create' | 'edit'
   /** 默认：主键为 hidden，其余为 editable。 */
   readonly create?: CreateMode
   /** 默认：主键为 readonly，其余为 editable。 */
@@ -51,12 +56,24 @@ export interface FormProjection {
   readonly dependsOn?: readonly string[]
   /** 字段下方的说明文字。 */
   readonly help?: string
+  /** 表单区块标题；同一区块的字段排在一起，抽屉顶部生成区块锚点。不写时归入「基本信息」。 */
+  readonly group?: string
+  /** 自定义控件键：在 createAdminApp 的 controls 中注册。不写时按字段类型使用内置控件。 */
+  readonly control?: string
 }
 
 /** 详情场景投影。写 false 表示详情中不出现。 */
 export interface DetailProjection {
   /** 分组标题；不写的字段归入无标题的首组。 */
   readonly group?: string
+}
+
+/** 字段级能力：不可读的字段从筛选、列表、表单、详情中移除；可读不可写的字段在编辑中只读。 */
+export interface FieldAbility {
+  /** 查看该字段所需的能力键，例如 product.cost.read。 */
+  readonly read?: string
+  /** 修改该字段所需的能力键，例如 product.price.write。 */
+  readonly write?: string
 }
 
 /**
@@ -89,6 +106,7 @@ interface FieldBase<Id extends string> {
   readonly form?: FormProjection | false
   readonly detail?: DetailProjection | false
   readonly rules?: FieldRules
+  readonly ability?: FieldAbility
 }
 
 /** 主键等不透明标识：一律按字符串处理，保留前导零。 */
@@ -127,8 +145,16 @@ export interface EnumOption {
 
 export interface EnumField<Id extends string = string> extends FieldBase<Id> {
   readonly kind: 'enum'
+  /**
+   * 静态选项。source 为 'provider' 时可写空数组，选项由数据提供器的 options[字段 id] 按依赖字段加载，
+   * 这里列出的选项只用于列表与详情显示文案。
+   */
   readonly options: readonly EnumOption[]
-  readonly default?: string
+  /** 多选：值为选项值数组，清空时提交空数组。 */
+  readonly multiple?: boolean
+  /** 候选值来源。'provider'：随 form.dependsOn 的取值从数据提供器加载，旧请求的结果被丢弃。 */
+  readonly source?: 'static' | 'provider'
+  readonly default?: string | readonly string[]
 }
 
 export interface BooleanField<Id extends string = string> extends FieldBase<Id> {
@@ -165,6 +191,8 @@ export interface MenuDef {
   readonly order?: number
   /** 上级菜单：另一个资源的 id。不得成环。 */
   readonly parent?: string
+  /** 查看该资源所需的能力键，例如 product.view。不写表示登录即可查看。 */
+  readonly ability?: string
 }
 
 /** 动作出现的位置：行内、批量（作用于选中行）、页面级。 */
@@ -232,7 +260,7 @@ export type FieldMove = { readonly field: string; readonly after: string } | { r
  */
 export interface ProjectDef {
   readonly label?: string
-  readonly menu?: { readonly label?: string; readonly icon?: MenuIcon; readonly order?: number }
+  readonly menu?: { readonly label?: string; readonly icon?: MenuIcon; readonly order?: number; readonly ability?: string }
   readonly fields?: readonly FieldPatch[]
   readonly actions?: readonly ActionPatch[]
   /** 显式移除；不能靠“不写”实现移除。 */
@@ -268,6 +296,7 @@ export type DiagnosticCode =
   | 'VSA_E_OVERRIDE_FORBIDDEN'
   | 'VSA_E_OVERRIDE_CONFLICT'
   | 'VSA_E_OVERRIDE_RESIDUE'
+  | 'VSA_E_CONTROL_NOT_FOUND'
 
 export interface Diagnostic {
   readonly code: DiagnosticCode
@@ -306,6 +335,7 @@ export interface FilterPlanItem {
   readonly label: string
   readonly op: FilterOp
   readonly required: boolean
+  readonly sensitive: boolean
   readonly control: ControlKey
   readonly field: FieldDef
 }
@@ -316,11 +346,16 @@ export interface FormPlanItem {
   readonly mode: 'editable' | 'readonly'
   readonly required: boolean
   readonly span: 6 | 8 | 12 | 24
-  readonly control: ControlKey
+  /** 内置控件键，或 form.control 指定的自定义控件键。 */
+  readonly control: ControlKey | (string & {})
+  /** 区块标题。 */
+  readonly group: string
   /** 新增时的默认值；没有默认值时为 undefined。 */
   readonly default: unknown
   readonly dependsOn: readonly string[]
   readonly help: string | null
+  /** 因缺少能力而只读时为所需能力键，否则为 null。 */
+  readonly lock: string | null
   readonly field: FieldDef
 }
 
@@ -381,6 +416,7 @@ export interface CompiledResource {
     readonly icon: MenuIcon
     readonly order: number
     readonly parent: string | null
+    readonly ability: string | null
   }
   /** 合并项目覆盖后的字段，按最终顺序。 */
   readonly fields: readonly FieldDef[]

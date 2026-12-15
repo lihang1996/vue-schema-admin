@@ -1,0 +1,12 @@
+{
+  "name": "retail-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vsa dev",
+    "check": "vsa check",
+    "build": "vsa build",
+    "preview": "vsa preview",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,389 @@
+[
+ {
+  "id": "P-1001",
+  "name": "有机燕麦片 500g",
+  "category": "谷物早餐",
+  "price": 4990,
+  "stock": 12,
+  "status": "low",
+  "updatedAt": "2026-12-15T01:42:00.000Z"
+ },
+ {
+  "id": "P-1002",
+  "name": "冷萃咖啡液 12 支装",
+  "category": "饮品",
+  "price": 8910,
+  "stock": 86,
+  "status": "active",
+  "updatedAt": "2026-12-14T18:42:00.000Z"
+ },
+ {
+  "id": "P-1003",
+  "name": "北海道风味牛乳吐司（整条装，每日现烤，售罄后次日补货）",
+  "category": "烘焙",
+  "price": 2700,
+  "stock": 0,
+  "status": "out",
+  "updatedAt": "2026-12-14T11:42:00.000Z"
+ },
+ {
+  "id": "P-1004",
+  "name": "无糖气泡水 柠檬味 330ml×24",
+  "category": "饮品",
+  "price": 7230,
+  "stock": 240,
+  "status": "active",
+  "updatedAt": "2026-12-14T04:42:00.000Z"
+ },
+ {
+  "id": "P-1005",
+  "name": "手冲挂耳咖啡 10 片",
+  "category": "饮品",
+  "price": 4030,
+  "stock": 31,
+  "status": "active",
+  "updatedAt": "2026-12-13T21:42:00.000Z"
+ },
+ {
+  "id": "P-1006",
+  "name": "每日坚果 25g×30",
+  "category": null,
+  "price": 12950,
+  "stock": 64,
+  "status": "active",
+  "updatedAt": "2026-12-13T14:42:00.000Z"
+ },
+ {
+  "id": "P-1007",
+  "name": "有机鸡蛋 30 枚",
+  "category": "生鲜",
+  "price": 4640,
+  "stock": 9,
+  "status": "low",
+  "updatedAt": "2026-12-13T07:42:00.000Z"
+ },
+ {
+  "id": "P-1008",
+  "name": "低脂希腊酸奶 100g×6",
+  "category": "乳品",
+  "price": 3360,
+  "stock": 150,
+  "status": "active",
+  "updatedAt": "2026-12-13T00:42:00.000Z"
+ },
+ {
+  "id": "P-1009",
+  "name": "黑芝麻核桃粉 600g",
+  "category": "冲调",
+  "price": 5070,
+  "stock": 20,
+  "status": "active",
+  "updatedAt": "2026-12-12T17:42:00.000Z"
+ },
+ {
+  "id": "P-1010",
+  "name": "冻干草莓脆 40g",
+  "category": "零食",
+  "price": 8990,
+  "stock": 86,
+  "status": "active",
+  "updatedAt": "2026-12-12T10:42:00.000Z"
+ },
+ {
+  "id": "P-1011",
+  "name": "全麦切片面包 400g",
+  "category": "烘焙",
+  "price": 2780,
+  "stock": 10,
+  "status": "low",
+  "updatedAt": "2026-12-12T03:42:00.000Z"
+ },
+ {
+  "id": "P-1012",
+  "name": "椰子水 1L×6",
+  "category": "饮品",
+  "price": 7310,
+  "stock": 251,
+  "status": "active",
+  "updatedAt": "2026-12-11T20:42:00.000Z"
+ },
+ {
+  "id": "P-1013",
+  "name": "云南小粒咖啡豆 454g",
+  "category": "饮品",
+  "price": 4110,
+  "stock": 31,
+  "status": "active",
+  "updatedAt": "2026-12-11T13:42:00.000Z"
+ },
+ {
+  "id": "P-1014",
+  "name": "鲜榨橙汁 1L",
+  "category": "饮品",
+  "price": 13030,
+  "stock": 77,
+  "status": "active",
+  "updatedAt": "2026-12-11T06:42:00.000Z"
+ },
+ {
+  "id": "P-1015",
+  "name": "山药薄片 80g",
+  "category": "零食",
+  "price": 4720,
+  "stock": 23,
+  "status": "active",
+  "updatedAt": "2026-12-10T23:42:00.000Z"
+ },
+ {
+  "id": "P-1016",
+  "name": "原味豆浆粉 500g",
+  "category": "冲调",
+  "price": 3440,
+  "stock": 150,
+  "status": "active",
+  "updatedAt": "2026-12-10T16:42:00.000Z"
+ },
+ {
+  "id": "P-1017",
+  "name": "海盐苏打饼干 400g",
+  "category": "零食",
+  "price": 5150,
+  "stock": 28,
+  "status": "active",
+  "updatedAt": "2026-12-10T09:42:00.000Z"
+ },
+ {
+  "id": "P-1018",
+  "name": "番茄意面酱 680g",
+  "category": "调味",
+  "price": 9070,
+  "stock": 103,
+  "status": "inactive",
+  "updatedAt": "2026-12-10T02:42:00.000Z"
+ },
+ {
+  "id": "P-1019",
+  "name": "意大利直面 500g",
+  "category": "粮油",
+  "price": 2860,
+  "stock": 0,
+  "status": "out",
+  "updatedAt": "2026-12-09T19:42:00.000Z"
+ },
+ {
+  "id": "P-1020",
+  "name": "藜麦三色混合 1kg",
+  "category": "粮油",
+  "price": 7390,
+  "stock": 259,
+  "status": "active",
+  "updatedAt": "2026-12-09T12:42:00.000Z"
+ },
+ {
+  "id": "P-1021",
+  "name": "零添加酱油 500ml",
+  "category": "调味",
+  "price": 4190,
+  "stock": 51,
+  "status": "active",
+  "updatedAt": "2026-12-09T05:42:00.000Z"
+ },
+ {
+  "id": "P-1022",
+  "name": "初榨橄榄油 750ml",
+  "category": "粮油",
+  "price": 13110,
+  "stock": 64,
+  "status": "active",
+  "updatedAt": "2026-12-08T22:42:00.000Z"
+ },
+ {
+  "id": "P-1023",
+  "name": "即食燕窝 6 瓶",
+  "category": "滋补",
+  "price": 4800,
+  "stock": 31,
+  "status": "active",
+  "updatedAt": "2026-12-08T15:42:00.000Z"
+ },
+ {
+  "id": "P-1024",
+  "name": "手撕牛肉干 200g",
+  "category": "零食",
+  "price": 3520,
+  "stock": 173,
+  "status": "active",
+  "updatedAt": "2026-12-08T08:42:00.000Z"
+ },
+ {
+  "id": "P-1025",
+  "name": "有机燕麦片 500g · 加量装",
+  "category": "谷物早餐",
+  "price": 5230,
+  "stock": 12,
+  "status": "low",
+  "updatedAt": "2026-12-08T01:42:00.000Z"
+ },
+ {
+  "id": "P-1026",
+  "name": "冷萃咖啡液 12 支装 · 加量装",
+  "category": "饮品",
+  "price": 9150,
+  "stock": 111,
+  "status": "active",
+  "updatedAt": "2026-12-07T18:42:00.000Z"
+ },
+ {
+  "id": "P-1027",
+  "name": "北海道风味牛乳吐司（整条装，每日现烤，售罄后次日补货） · 加量装",
+  "category": "烘焙",
+  "price": 2940,
+  "stock": 26,
+  "status": "active",
+  "updatedAt": "2026-12-07T11:42:00.000Z"
+ },
+ {
+  "id": "P-1028",
+  "name": "无糖气泡水 柠檬味 330ml×24 · 加量装",
+  "category": "饮品",
+  "price": 7470,
+  "stock": 240,
+  "status": "active",
+  "updatedAt": "2026-12-07T04:42:00.000Z"
+ },
+ {
+  "id": "P-1029",
+  "name": "手冲挂耳咖啡 10 片 · 加量装",
+  "category": "饮品",
+  "price": 4270,
+  "stock": 59,
+  "status": "active",
+  "updatedAt": "2026-12-06T21:42:00.000Z"
+ },
+ {
+  "id": "P-1030",
+  "name": "每日坚果 25g×30 · 加量装",
+  "category": null,
+  "price": 13190,
+  "stock": 93,
+  "status": "active",
+  "updatedAt": "2026-12-06T14:42:00.000Z"
+ },
+ {
+  "id": "P-1031",
+  "name": "有机鸡蛋 30 枚 · 加量装",
+  "category": "生鲜",
+  "price": 4880,
+  "stock": 9,
+  "status": "low",
+  "updatedAt": "2026-12-06T07:42:00.000Z"
+ },
+ {
+  "id": "P-1032",
+  "name": "低脂希腊酸奶 100g×6 · 加量装",
+  "category": "乳品",
+  "price": 3600,
+  "stock": 181,
+  "status": "active",
+  "updatedAt": "2026-12-06T00:42:00.000Z"
+ },
+ {
+  "id": "P-1033",
+  "name": "黑芝麻核桃粉 600g · 加量装",
+  "category": "冲调",
+  "price": 5310,
+  "stock": 44,
+  "status": "active",
+  "updatedAt": "2026-12-05T17:42:00.000Z"
+ },
+ {
+  "id": "P-1034",
+  "name": "冻干草莓脆 40g · 加量装",
+  "category": "零食",
+  "price": 9230,
+  "stock": 86,
+  "status": "active",
+  "updatedAt": "2026-12-05T10:42:00.000Z"
+ },
+ {
+  "id": "P-1035",
+  "name": "全麦切片面包 400g · 加量装",
+  "category": "烘焙",
+  "price": 3020,
+  "stock": 34,
+  "status": "active",
+  "updatedAt": "2026-12-05T03:42:00.000Z"
+ },
+ {
+  "id": "P-1036",
+  "name": "椰子水 1L×6 · 加量装",
+  "category": "饮品",
+  "price": 7550,
+  "stock": 275,
+  "status": "active",
+  "updatedAt": "2026-12-04T20:42:00.000Z"
+ },
+ {
+  "id": "P-1037",
+  "name": "云南小粒咖啡豆 454g · 加量装",
+  "category": "饮品",
+  "price": 4350,
+  "stock": 31,
+  "status": "active",
+  "updatedAt": "2026-12-04T13:42:00.000Z"
+ },
+ {
+  "id": "P-1038",
+  "name": "鲜榨橙汁 1L · 加量装",
+  "category": "饮品",
+  "price": 13270,
+  "stock": 101,
+  "status": "active",
+  "updatedAt": "2026-12-04T06:42:00.000Z"
+ },
+ {
+  "id": "P-1039",
+  "name": "山药薄片 80g · 加量装",
+  "category": "零食",
+  "price": 4960,
+  "stock": 47,
+  "status": "active",
+  "updatedAt": "2026-12-03T23:42:00.000Z"
+ },
+ {
+  "id": "P-1040",
+  "name": "原味豆浆粉 500g · 加量装",
+  "category": "冲调",
+  "price": 3680,
+  "stock": 150,
+  "status": "active",
+  "updatedAt": "2026-12-03T16:42:00.000Z"
+ },
+ {
+  "id": "P-1041",
+  "name": "海盐苏打饼干 400g · 加量装",
+  "category": "零食",
+  "price": 5390,
+  "stock": 52,
+  "status": "active",
+  "updatedAt": "2026-12-03T09:42:00.000Z"
+ },
+ {
+  "id": "P-1042",
+  "name": "番茄意面酱 680g · 加量装",
+  "category": "调味",
+  "price": 9310,
+  "stock": 127,
+  "status": "active",
+  "updatedAt": "2026-12-03T02:42:00.000Z"
+ },
+ {
+  "id": "P-1043",
+  "name": "意大利直面 500g · 加量装",
+  "category": "粮油",
+  "price": 3100,
+  "stock": 0,
+  "status": "out",
+  "updatedAt": "2026-12-02T19:42:00.000Z"
+ }
+]

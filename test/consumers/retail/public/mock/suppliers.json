@@ -1,0 +1,164 @@
+[
+ {
+  "code": "S-0001",
+  "name": "杭州鲜达供应链有限公司",
+  "city": "杭州",
+  "contracted": true
+ },
+ {
+  "code": "S-0002",
+  "name": "上海禾丰供应链有限公司",
+  "city": "上海",
+  "contracted": true
+ },
+ {
+  "code": "S-0003",
+  "name": "苏州森源供应链有限公司",
+  "city": "苏州",
+  "contracted": true
+ },
+ {
+  "code": "S-0004",
+  "name": "宁波嘉品供应链有限公司",
+  "city": "宁波",
+  "contracted": false
+ },
+ {
+  "code": "S-0005",
+  "name": "南京和润供应链有限公司",
+  "city": "南京",
+  "contracted": true
+ },
+ {
+  "code": "S-0006",
+  "name": "合肥鲜达供应链有限公司",
+  "city": "合肥",
+  "contracted": true
+ },
+ {
+  "code": "S-0007",
+  "name": "杭州禾丰供应链有限公司",
+  "city": "杭州",
+  "contracted": true
+ },
+ {
+  "code": "S-0008",
+  "name": "上海森源供应链有限公司",
+  "city": "上海",
+  "contracted": false
+ },
+ {
+  "code": "S-0009",
+  "name": "苏州嘉品供应链有限公司",
+  "city": "苏州",
+  "contracted": true
+ },
+ {
+  "code": "S-0010",
+  "name": "宁波和润供应链有限公司",
+  "city": "宁波",
+  "contracted": true
+ },
+ {
+  "code": "S-0011",
+  "name": "南京鲜达供应链有限公司",
+  "city": "南京",
+  "contracted": true
+ },
+ {
+  "code": "S-0012",
+  "name": "合肥禾丰供应链有限公司",
+  "city": "合肥",
+  "contracted": false
+ },
+ {
+  "code": "S-0013",
+  "name": "杭州森源供应链有限公司",
+  "city": "杭州",
+  "contracted": true
+ },
+ {
+  "code": "S-0014",
+  "name": "上海嘉品供应链有限公司",
+  "city": "上海",
+  "contracted": true
+ },
+ {
+  "code": "S-0015",
+  "name": "苏州和润供应链有限公司",
+  "city": "苏州",
+  "contracted": true
+ },
+ {
+  "code": "S-0016",
+  "name": "宁波鲜达供应链有限公司",
+  "city": "宁波",
+  "contracted": false
+ },
+ {
+  "code": "S-0017",
+  "name": "南京禾丰供应链有限公司",
+  "city": "南京",
+  "contracted": true
+ },
+ {
+  "code": "S-0018",
+  "name": "合肥森源供应链有限公司",
+  "city": "合肥",
+  "contracted": true
+ },
+ {
+  "code": "S-0019",
+  "name": "杭州嘉品供应链有限公司",
+  "city": "杭州",
+  "contracted": true
+ },
+ {
+  "code": "S-0020",
+  "name": "上海和润供应链有限公司",
+  "city": "上海",
+  "contracted": false
+ },
+ {
+  "code": "S-0021",
+  "name": "苏州鲜达供应链有限公司",
+  "city": "苏州",
+  "contracted": true
+ },
+ {
+  "code": "S-0022",
+  "name": "宁波禾丰供应链有限公司",
+  "city": "宁波",
+  "contracted": true
+ },
+ {
+  "code": "S-0023",
+  "name": "南京森源供应链有限公司",
+  "city": "南京",
+  "contracted": true
+ },
+ {
+  "code": "S-0024",
+  "name": "合肥嘉品供应链有限公司",
+  "city": "合肥",
+  "contracted": false
+ },
+ {
+  "code": "S-0025",
+  "name": "杭州和润供应链有限公司",
+  "city": "杭州",
+  "contracted": true
+ },
+ {
+  "code": "S-0026",
+  "name": "上海鲜达供应链有限公司",
+  "city": "上海",
+  "contracted": true
+ },
+ {
+  "code": "S-0027",
+  "name": "苏州禾丰供应链有限公司",
+  "city": "苏州",
+  "contracted": true
+ }
+]

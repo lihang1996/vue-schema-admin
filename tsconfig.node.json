@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "index.ts",
+    "core/**/*.ts",
+    "config/**/*.ts",
+    "model/**/*.ts",
+    "server/**/*.ts",
+    "build/**/*.ts",
+    "test/**/*.ts",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "test/pages/**",
+    "test/fixtures/**",
+    "test/consumers/**"
+  ]
+}

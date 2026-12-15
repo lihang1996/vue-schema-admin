@@ -60,7 +60,7 @@ retail-admin/
 ├── config/config.default.ts        应用名、首页、分页默认
 ├── model/product/model.ts          商品字段、五场景、菜单、动作
 ├── app/
-│   ├── main.ts                     接线入口（7 行）
+│   ├── main.ts                     接线入口，只写一次
 │   └── api/product.ts              接口映射
 └── test/
 ```
@@ -69,8 +69,8 @@ retail-admin/
 
 ### 2.2 从安装到第一张页面
 
-1. **安装**：`npm install --save-exact @lh199.123/vue-schema-admin@<已验版本> vue vue-router element-plus`。
-2. **接线**：写 `app/main.ts`（见 2.3），传入配置、模型、接口映射和身份读取函数。
+1. **安装**：`npm install --save-exact @lh199.123/vue-schema-admin@<已验版本> vue vue-router element-plus`，再装开发工具 `npm install -D vite @vitejs/plugin-vue`（`vsa` 命令使用；缺少时 `vsa` 会列出缺的包并给出安装命令）。
+2. **接线**：写 `app/main.ts`（见 2.3），传入配置、模型和接口映射；身份读取函数写在 `config` 中。
 3. **描述业务**：在 `model/product/model.ts` 声明主键、字段和五场景，在 `menu` 里声明菜单与权限键。
 4. **连接接口**：在 `app/api/product.ts` 提供 `list`、`getOne` 以及确有的写操作。取消、错误提示、分页和刷新由框架负责。
 5. **启动**：`npx vsa dev` 打开首页，检查菜单、一次列表请求、编辑回读和一个无权身份。`npx vsa build` 产出静态资源。
@@ -81,6 +81,7 @@ retail-admin/
 ```ts
 // app/main.ts
 import { createAdminApp } from '@lh199.123/vue-schema-admin/pages'
+import '@lh199.123/vue-schema-admin/style.css'
 import config from '../config/config.default'
 
 createAdminApp({
@@ -125,13 +126,23 @@ createAdminApp({
 
 ### 3.2 运行库策略
 
-`vue`、`vue-router`、`element-plus`、`fastify` 全部声明为 **optional peer**，不使用普通 peer。原因：npm 7 起会自动安装普通 peer，纯服务端项目会因此被迫装上 Element Plus，纯前端项目会被迫装上 Fastify。
+`vue`、`vue-router`、`element-plus` 声明为 **optional peer**，不使用普通 peer。原因：npm 7 起会自动安装普通 peer，纯服务端项目会因此被迫装上 Element Plus。
+
+`fastify` **不声明为任何依赖**：服务端入口不导入 fastify，Fastify 实例（或工厂）由宿主传入，适配器只依赖其结构类型。阶段 2 实测，若声明为 optional peer，前端项目已装的 Fastify 4 会让 npm 以 `ERESOLVE` 拒绝安装，违反 N02。
 
 | 入口 | 需要宿主安装 | 缺失时的行为 |
 | --- | --- | --- |
 | `.` | 无 | 可独立运行，不访问 DOM、文件系统或端口 |
 | `./pages` | vue、vue-router、element-plus | 加载入口时抛出错误，指明入口名与缺少的包 |
-| `./server` | fastify（或宿主自备适配器） | 同上 |
+| `./server` | 无（Fastify 实例由宿主传入） | 不涉及：入口本身不导入 fastify |
+| `vsa` 命令 | vite、@vitejs/plugin-vue（`dev`、`build` 另需 `./pages` 的三个包） | 命令启动前一次列出全部缺少的包、需要它的入口或命令，以及安装命令；不进入 Vite |
+
+`vite` 与 `@vitejs/plugin-vue` 同样是 optional peer：只用根入口或服务端入口的项目不会被装上构建工具。
+
+**实现说明（阶段 2 实测）**：
+- `./pages` 缺包时，`vsa dev/build` 在启动前报出「`element-plus`（`@lh199.123/vue-schema-admin/pages` 需要）」；宿主用自己的 Vite 直接引入时，由打包器报出缺少的包名。
+- `./server` 在阶段 2 只提供模型加载（`loadModel`）；阶段 6 的 Fastify 适配器接收宿主传入的实例，同样不导入 fastify。
+- 框架自身固定 TypeScript 5.9：TypeScript 6 下 Element Plus 2.14 的组件属性类型推导失败。业务项目使用 Element Plus 时同样建议 5.9。
 
 没有能力"部分可用"的中间态：缺少哪个就报哪个。**禁止**用强制安装、关闭 peer 检查或忽略警告来通过验收。
 
@@ -147,11 +158,12 @@ createAdminApp({
 ```text
 vue-schema-admin/
 ├── package.json                  唯一发布清单：exports 三段 + 样式；optional peer
-├── index.ts                      根出口：类型、defineResource、defineView、compileModel
+├── index.ts                      根出口：类型、defineResource、defineView、defineProject、compileModel、规则
 ├── core/                         纯逻辑，不依赖 Vue / Node / Fastify
 │   ├── types.ts                  资源、字段、场景、动作、provider 的全部公开类型
 │   ├── define.ts                 定义函数：类型收窄与浅冻结，不做校验
-│   ├── compile.ts                校验、归一化、生成页面计划、产出诊断
+│   ├── validate.ts               逐文件结构检查：键名、类型、取值
+│   ├── compile.ts                引用索引、生成页面计划、产出诊断
 │   ├── project.ts                项目覆盖合并：按稳定 id 匹配并记录来源
 │   ├── scene.ts                  五场景投影与可写集合计算
 │   ├── rules.ts                  字段规则到校验函数
@@ -197,12 +209,12 @@ vue-schema-admin/
 
 `app/pages/` 是浏览器侧边界：既是框架默认页面的位置，也是业务自定义页面的位置，两侧同名对应。服务端文件平铺在 `app/` 下，不放在 `pages/` 内。
 
-### 4.2 三个公开入口
+### 4.2 公开入口：三个代码入口与一份样式
 
 | 入口 | 内容 | 运行条件 |
 | --- | --- | --- |
-| `.` | 类型、`defineResource`、`defineView`、`compileModel`、错误码 | 零依赖，可在浏览器、Node、测试中运行 |
-| `./pages` | `createAdminApp`、默认后台、五个部件、请求与查询 | Vue、Vue Router、Element Plus |
+| `.` | 类型、`defineResource`、`defineView`、`defineProject`、`compileModel`、`checkValue` / `validateForm`、金额格式化与解析、错误码 | 零依赖，可在浏览器、Node、测试中运行 |
+| `./pages` | `createAdminApp`、默认后台、五个界面部件（`schema-search-bar`、`schema-table`、`schema-form`、`resource-view`、`layout`）、请求与查询 | Vue、Vue Router、Element Plus |
 | `./server` | `createAdminServer`、七类 loader、Fastify 适配器 | Fastify（宿主提供工厂） |
 | `./style.css` | 设计变量与组件样式 | — |
 
@@ -229,7 +241,7 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 | `schema-form` | 场景、字段约束、基准快照、字段错误 | 生成可写差异、定位错误、取消保留原记录 |
 | `resource-view` | 资源、视图、身份、provider | 组装上述三者并管理抽屉、提交锁、冲突与刷新 |
 | `layout` | 品牌、菜单树、当前位置、工作区 | 布局与插槽；切换、折叠与导航意图 |
-| `store` | 应用、会话、工作区 | 菜单与项目选择；草稿留在页面，远端记录留在查询层 |
+| `store`（状态，非界面部件） | 应用、会话、工作区 | 菜单与项目选择；草稿留在页面，远端记录留在查询层 |
 
 <a id="s05"></a>
 ## 05　约定与装配
@@ -246,17 +258,17 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 
 | 序 | loader | 读取 | 注册到 | 覆盖策略 |
 | --- | --- | --- | --- | --- |
-| 1 | `middleware` | `app/middleware/**` | `app.middlewares` | 同名替换 |
-| 2 | `extend` | `app/extend/**` | `app.<name>` | 拒绝覆盖 |
-| 3 | `service` | `app/service/**` | `app.service` | 同名替换 |
-| 4 | `controller` | `app/controller/**` | `app.controller` | 同名替换 |
-| 5 | `router-schema` | `app/router-schema/**` | `app.routerSchema` | 按路径键替换 |
-| 6 | `config` | 框架 default + 业务 default + 环境文件 | `app.config` | 深合并 |
+| 1 | `config` | 框架 default + 业务 default + 环境文件 | `app.config` | 深合并 |
+| 2 | `middleware` | `app/middleware/**` | `app.middlewares` | 同名替换 |
+| 3 | `extend` | `app/extend/**` | `app.<name>` | 拒绝覆盖 |
+| 4 | `service` | `app/service/**` | `app.service` | 同名替换 |
+| 5 | `controller` | `app/controller/**` | `app.controller` | 同名替换 |
+| 6 | `router-schema` | `app/router-schema/**` | `app.routerSchema`（仅供路由按名称引用） | 同名拒绝 |
 | 7 | `router` | `app/router/**` | 直接注册 | 冲突即失败 |
 
 规则：文件名转驼峰作为注册键，目录层级转对象层级；先登记全部名称再解析引用，结果与文件顺序无关；缺可选目录可启动，文件存在但执行失败、同名注册、缺少必需引用、路由重复必须带来源路径失败并回收已注册资源。
 
-`config` 必须先于 `controller` 与 `service` 执行，基类构造时能拿到 `app.config` 与 `app.service`。这是与旧实现的关键差异，需要专门测试。
+`config` 排在第一位，先于其余六类执行；`service` 先于 `controller`。因此基类构造时能拿到 `app.config` 与 `app.service`。这是与旧实现的关键差异，需要专门测试。
 
 ### 5.3 配置加载
 
@@ -308,9 +320,9 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 | 资源 | `provider`、`actions` | 数据页/按需 | 声明的 provider 与动作必须能找到实现 |
 | 资源 | `menu` | 是 | 父节点存在且无环；`path` 与路由不冲突 |
 | 字段 | `id`、`kind`、`label` | 是 | `kind` 取自固定枚举；`label` 为文案或翻译键 |
-| 字段 | `required`、`default`、`options`、`format` | 按需 | 约束与 `kind` 相容；枚举值稳定 |
+| 字段 | `default`、`options`、`rules` | 按需 | 约束与 `kind` 相容；枚举值稳定；必填写在场景投影里（`form.required`、`filter.required`），各场景互不影响 |
 | 字段 | `list`、`filter`、`form`、`detail` | 按需 | 只允许该场景声明的键，未知键报错 |
-| 视图 | `id`、`fields`、`actions` | 是 | 引用的字段必须属于该资源 |
+| 视图 | `id`、`label`、`columns`；`filters`、`actions` 按需 | 是 | 引用的字段与动作必须属于该资源；`main` 保留给默认视图 |
 | 动作 | `id`、`label`、`scope`、`ability` | 是 | `scope` 为行/批量/页面；受控动作必须有权限键 |
 
 未知键、类型不符、引用不存在一律失败，禁止静默忽略。字段名使用稳定业务名；翻译、改文案、列表换序都不得改变 `id`。
@@ -353,6 +365,15 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 ### 7.2 验收场景
 
 基础商品视图有编号、名称、售价、库存、状态五列。华东项目把库存移到名称后、去掉售价、新增"盘点"动作；华南项目保留售价、去掉盘点、增加渠道。分别编译三次、按不同顺序编译，三份结果必须一致，且基础模型不被修改。把基础字段"售价"改名为"销售价"后，所有未覆盖标题的项目自动更新。
+
+### 7.3 实现说明（阶段 3）
+
+- **写法**：`defineProject({ label?, menu?, fields?, actions?, remove?, move? })`。`fields` / `actions` 里按 `id` 写补丁，`null` 删除属性；`remove: { fields, actions }` 显式移除；`move: [{ field, after | before }]` 按书写顺序移动。
+- **不可覆盖**：资源 `id`、`identity`、`provider`、`menu.path`，以及移除主键字段，报 `VSA_E_OVERRIDE_FORBIDDEN`。
+- **冲突**：同一项目两处修改同一属性、既覆盖又移除、重复移动，报 `VSA_E_OVERRIDE_CONFLICT`。不同项目之间互不合并：一次编译只选用一个项目。
+- **残留**：合并结果按完整字段重新校验。例如把 `kind` 从 money 改成 integer 却保留 `currency`，报 `VSA_E_OVERRIDE_RESIDUE`，并提示写 `currency: null`。
+- **选用**：配置键 `project`（默认 `null`，只用基础定义）。`vsa check` / `vsa build` 会把每个项目都编译一遍，未选用的项目出错同样失败。
+- **来源**：编译结果的 `sources` 记录每个字段属性来自哪个文件（`$position` 表示位置被移动过）。引用诊断据此指向真正写错的文件。
 
 <a id="s08"></a>
 ## 08　字段、表单与校验
@@ -457,12 +478,14 @@ interface DataProvider<T> {
 
 候选值（`options`）、业务命令（`execute`）、结果核实（`status`）登记在第 18 章，首版不实现；需要时用自定义控件或自定义页面完成。
 
+首版对"结果未知"的写入只承诺两件事：框架为每次写入生成并传递 `operation`，超时或断网后把该写入标记为"结果未知"且**绝不自动重放**。按 `operation` 查回执、决定是否重试，由业务代码在自定义动作或页面中调用宿主的回执接口完成（示例见 [13.4](#s13)）。
+
 ### 10.2 请求链路
 
 `resource-view` → provider → 业务 `app/api/*.ts` → `common/request.ts` 或宿主客户端 → HTTP。返回时按相反方向归一化。组件只消费结果与错误，接口地址只写在业务映射里。
 
 - `request.ts` 按实例建立客户端：基址、请求标识、超时、取消、HTTP 状态、空响应、错误分类。注入宿主客户端时复用其拦截器，双方只指定一个续期与提示责任方。
-- `auth.ts` 发送前调用宿主读取，退出时调用清理；并发过期共享一次续期；写入结果未知时走"先核实再决定"。
+- `auth.ts` 发送前调用宿主读取，退出时调用清理；并发过期共享一次续期；写入结果未知时不重放，交由页面标记"结果未知"，核实方式见 10.1 末段。
 - `query.ts` 负责键去重、取消、失效与迟到结果丢弃。
 
 ### 10.3 查询参数
@@ -580,17 +603,18 @@ interface DataProvider<T> {
 
 ### 13.3 路由与校验只保留一个机制
 
-路由声明始终是"路径 + 方法 + 处理器 + `schema`"。`schema` 可以内联，也可以指向另一个文件：
+路由声明始终是"路径 + 方法 + 处理器 + `schema`"。`schema` 可以内联，也可以写成 `app/router-schema/` 中某个文件的注册键（与 `handler` 一样按名称引用）：
 
 ```ts
 // app/router/product.ts
 export default {
-  'GET /api/products':      { schema: listSchema, handler: 'product.list' },
-  'PATCH /api/products/:id': { schema: import('./schemas/product-patch.ts'), handler: 'product.update' },
+  'GET /api/v1/products':        { schema: listSchema, handler: 'product.list' },
+  'PATCH /api/v1/products/:id':  { schema: 'productPatch', handler: 'product.update' },
 }
+// 'productPatch' 来自 app/router-schema/product-patch.ts，由第 6 类 loader 登记
 ```
 
-`app/router-schema/` 只存放被引用的规则文件，不参与路由匹配，不存在第二套注册方式。校验默认开启，不允许"加载了但没有接线"的状态。
+`app/router-schema/` 只存放被引用的规则文件：loader 按文件名登记到 `app.routerSchema`，不参与路由匹配，不存在第二套注册方式。路由引用了不存在的键时启动失败；登记了却没有任何路由引用的规则文件同样报错。校验默认开启，不允许"加载了但没有接线"的状态。
 
 ### 13.4 示例接口
 
@@ -602,6 +626,7 @@ export default {
 | `PATCH /api/v1/products/{id}` | 局部更新 | 版本过期、直接改库存 |
 | `POST /api/v1/products/{id}/adjustments` | 库存调整 | 重复操作、缺原因、库存非法 |
 | `DELETE /api/v1/products/{id}` | 删除草稿 | 已启用、版本冲突 |
+| `GET /api/v1/operations/{operation}` | 按操作标识查回执（业务实现，Demo 用于核实） | 越区、标识不存在 |
 
 统一错误体 `{ code, message, fields?, latest?, requestId }`；204 无正文；冲突快照同样受字段权限约束。
 
@@ -619,7 +644,7 @@ export default {
 | 动作 | 新建、修改、启停、删除草稿 | 查看明细、调整库存 |
 | 成功后失效 | 商品列表、详情、相关选项 | 巡检、详情、列表、低库存计数 |
 
-**一次库存调整的验收脚本**：华东工作区、门槛 15、P-1001 库存 12 版本 7 → 点击"调整库存"，输入减少 3 与原因 → 预览剩余 9，确认前不改列表 → 服务端校验版本与权限，写入库存与流水，返回 9/版本 8 → 关闭面板、恢复焦点、失效相关查询 → 另一用户持版本 7 再调整得 409，界面展示最新库存且保留原意图 → 若首次提交后断网，按操作标识核实，已完成的显示结果，不重复扣减。
+**一次库存调整的验收脚本**：华东工作区、门槛 15、P-1001 库存 12 版本 7 → 点击"调整库存"，输入减少 3 与原因 → 预览剩余 9，确认前不改列表 → 服务端校验版本与权限，写入库存与流水，返回 9/版本 8 → 关闭面板、恢复焦点、失效相关查询 → 另一用户持版本 7 再调整得 409，界面展示最新库存且保留原意图 → 若首次提交后断网，框架标记结果未知且不重放；库存调整动作的业务代码按操作标识查回执，已完成的显示结果，不重复扣减。
 
 ### 14.2 CRM 只嵌入一页
 
@@ -799,7 +824,7 @@ CRM 已有导航、单点登录、组织树、客户接口。团队在客户路�
 | 多实例共享缓存分区 | §5.4 旧稿、N05 | 首版每个实例独立分区即可满足 | 0.3 |
 | 候选值 `options` | §10.1、§8.4 的一部分 | 首版用自定义控件或静态枚举覆盖 | 0.2 |
 | 业务命令 `execute` | §9.3 的一部分 | 首版用自定义页面完成复杂动作 | 0.2 |
-| 结果核实 `status(operation)` | §10.1 | 依赖服务端幂等表，首版 Demo 只做单机验证 | 0.3 |
+| 结果核实 `status(operation)` | §10.1 | 依赖服务端幂等表。首版框架只传递 `operation`、标记结果未知且不重放；核实由业务代码调用回执接口完成，Demo 只做单机验证 | 0.3 |
 | 灰度、候选发布与回退演练 | §16.3 旧稿、P06、N13–N16 | 尚无线上项目与历史版本 | 发布后 |
 | 多语言切换 | §12.3 的一部分 | 首版中文默认 + 文案字典可替换 | 0.2 |
 | 可视化设计器 | 旧 `designer/` | 非目标，且无交付物 | 不做 |

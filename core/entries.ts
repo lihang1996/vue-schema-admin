@@ -4,6 +4,9 @@ import type { Diagnostic, ModelEntry } from './types'
 /** 数据提供器文件的位置约定：app/api/<键>.ts，文件名即 provider 键。 */
 const PROVIDER_FILE = /^app\/api\/([a-z][a-z0-9-]*)\.ts$/
 
+/** 自定义页面的位置约定：app/pages/<键>.vue，文件名即模型中 page 的值。 */
+const PAGE_FILE = /^app\/pages\/([a-z][a-z0-9-]*)\.vue$/
+
 /** 把 import.meta.glob 的键（/model/x/model.ts）或相对路径统一为 model/x/model.ts。 */
 export function normalizeFile(file: string): string {
   return file.replace(/\\/g, '/').replace(/^\.?\//, '')
@@ -69,4 +72,49 @@ export function collectProviders(modules: Readonly<Record<string, unknown>>): { 
     providers.set(providerKey, value)
   }
   return { providers, diagnostics }
+}
+
+/** 从文件路径得到自定义页面键；不符合约定时返回 null。 */
+export function pageKeyOf(file: string): string | null {
+  return PAGE_FILE.exec(normalizeFile(file))?.[1] ?? null
+}
+
+function pageFileDiagnostic(file: string): Diagnostic {
+  return createDiagnostic({
+    code: 'VSA_E_PAGE_FILE',
+    file,
+    path: '',
+    message: '无法识别的自定义页面文件位置',
+    hint: '自定义页面放在 app/pages/<键>.vue，文件名使用小写字母、数字与连字符；子目录中的组件由页面自己引入',
+  })
+}
+
+/**
+ * 收集自定义页面：import.meta.glob('/app/pages/*.vue', { eager: true }) 的结果。
+ * 返回页面键 → 组件（默认导出）与诊断；组件的具体类型由页面层断言。
+ */
+export function collectPages(modules: Readonly<Record<string, unknown>>): { pages: Map<string, unknown>; diagnostics: Diagnostic[] } {
+  const pages = new Map<string, unknown>()
+  const diagnostics: Diagnostic[] = []
+  for (const [key, mod] of Object.entries(modules)) {
+    const file = normalizeFile(key)
+    const pageKey = pageKeyOf(file)
+    const value = defaultExport(mod)
+    if (pageKey === null) diagnostics.push(pageFileDiagnostic(file))
+    else if (value === undefined || value === null) diagnostics.push(createDiagnostic({ code: 'VSA_E_PAGE_FILE', file, path: 'default', message: '文件没有默认导出组件', hint: '单文件组件 .vue 会自动默认导出；用 import.meta.glob 时加 { eager: true }' }))
+    else pages.set(pageKey, value)
+  }
+  return { pages, diagnostics }
+}
+
+/** Node 侧按文件名收集页面键（不导入 .vue 文件）。 */
+export function collectPageKeys(files: readonly string[]): { keys: string[]; diagnostics: Diagnostic[] } {
+  const keys: string[] = []
+  const diagnostics: Diagnostic[] = []
+  for (const file of files) {
+    const key = pageKeyOf(file)
+    if (key === null) diagnostics.push(pageFileDiagnostic(normalizeFile(file)))
+    else keys.push(key)
+  }
+  return { keys, diagnostics }
 }

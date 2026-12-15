@@ -41,7 +41,7 @@ export function classifyModelFile(file: string): { kind: 'resource' | 'view' | '
 }
 
 /** 资源内部的引用与语义检查：主键、provider、联动、默认值、规则。 */
-function checkReferences(merge: MergeResult, baseFile: string, providerKeys: readonly string[], out: Diagnostic[]): void {
+function checkReferences(merge: MergeResult, baseFile: string, providerKeys: readonly string[], out: Diagnostic[], pageKeys?: readonly string[]): void {
   const { resource, locate } = merge
   const ids = resource.fields.map((f) => f.id)
   const byId = new Map(resource.fields.map((f) => [f.id, f]))
@@ -57,6 +57,10 @@ function checkReferences(merge: MergeResult, baseFile: string, providerKeys: rea
 
   if (!providerKeys.includes(resource.provider)) {
     report({ file: baseFile, path: 'provider' }, { code: 'VSA_E_PROVIDER_NOT_FOUND', message: `找不到数据提供器 "${resource.provider}"`, hint: `新建 app/api/${resource.provider}.ts，并默认导出包含 list 方法的对象` }, { value: resource.provider, options: providerKeys })
+  }
+
+  if (pageKeys && resource.page !== undefined && !pageKeys.includes(resource.page)) {
+    report({ file: baseFile, path: 'page' }, { code: 'VSA_E_PAGE_NOT_FOUND', message: `找不到自定义页面 "${resource.page}"`, hint: `新建 app/pages/${resource.page}.vue，并在 createAdminApp 的 pages 中收集它` }, { value: resource.page, options: pageKeys })
   }
 
   // 字段语义：默认值、规则区间、正则
@@ -263,7 +267,7 @@ export function compileModel(entries: readonly ModelEntry[], providerKeys: reado
     if (merge.diagnostics.length > 0) continue
 
     const before = diagnostics.length
-    checkReferences(merge, baseFile, providerKeys, diagnostics)
+    checkReferences(merge, baseFile, providerKeys, diagnostics, options.pageKeys)
     const removed = new Set(base.fields.map((f) => f.id).filter((id) => !merge.resource.fields.some((f) => f.id === id)))
     const views = compileViews(merge.resource, baseFile, g.views, project, removed, diagnostics)
     if (diagnostics.length > before) continue
@@ -289,6 +293,7 @@ export function compileModel(entries: readonly ModelEntry[], providerKeys: reado
       scenes: buildScenes(resource),
       actions: (resource.actions ?? []).map(compileAction),
       views,
+      page: resource.page ?? null,
     })
   }
 

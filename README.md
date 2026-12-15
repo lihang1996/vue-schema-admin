@@ -4,7 +4,7 @@
 
 [使用示例](#usage) · [技术设计](docs/technical-design.md) · [开发进度](docs/development-plan.md#overview) · [MIT 许可证](LICENSE)
 
-> **项目进度**　架构评审、UI 设计（视觉方向「工作簿」，见 [UI 设计规范](docs/ui-design.md)）、单包内核、模型编译与前端运行时已完成：仓库外安装 tgz 后，`npx vsa dev` 可显示菜单与列表页；同一份模型可按项目（渠道、租户）覆盖出不同的列与动作；接入宿主身份后，菜单和字段按能力裁剪，可切换工作区。表单、详情与编辑在后续阶段加入；包尚未发布到 npm。
+> **项目进度**　架构评审、UI 设计（视觉方向「工作簿」，见 [UI 设计规范](docs/ui-design.md)）、单包内核、模型编译、前端运行时、列表与表单组件、默认后台与可选服务端已完成：仓库外安装 tgz 后，空白项目只加一个模型文件和一个接口映射文件，就有菜单、筛选、列表和新建 / 编辑表单；同一份模型可按项目（渠道、租户）覆盖出不同的列与动作；接入宿主身份后，菜单和字段按能力裁剪，可切换工作区。Node 服务可按约定目录装配控制器、服务、校验与中间件。独立 Demo 与全量验收在阶段 7 进行；包尚未发布到 npm。
 
 ## 为什么做这个框架？
 
@@ -72,6 +72,8 @@ createAdminApp({
   config,
   models: import.meta.glob('/model/**/*.ts', { eager: true }),
   providers: import.meta.glob('/app/api/*.ts', { eager: true }),
+  // 可选：完全自定义的页面，文件名即模型里 page 的值
+  pages: import.meta.glob('/app/pages/*.vue', { eager: true }),
 }).mount('#app')
 ```
 
@@ -89,6 +91,8 @@ createAdminApp({
 
 如果仓库主管还需要一张“库存巡检”页，可以在 `model/product/view/` 中增加视图，复用商品字段和接口。调整库存时需要填写原因、预览剩余数量，这部分交互可以用业务组件实现。
 
+整页都要自己设计时（如库存预警看板），在模型里写 `page: 'stock-alert'` 并新建 `app/pages/stock-alert.vue`。菜单和权限仍由模型决定，默认列表不再加载；页面里用 `useAdminPage()` 拿到资源、接口映射和当前身份。
+
 ### 4. 检查、启动和构建
 
 框架计划随包提供 `vsa` 命令行工具。安装提供该命令的新版后，可在业务项目根目录运行以下命令。
@@ -98,6 +102,32 @@ npx vsa check   # 检查模型、字段引用和配置
 npx vsa dev     # 启动本地开发服务
 npx vsa build   # 生成生产环境静态资源
 ```
+
+### 5. 可选：Node 服务
+
+同时开发 Node 服务时，按目录放置控制器、服务、校验与中间件，由宿主传入 Fastify：
+
+```ts
+// server.ts
+import Fastify from 'fastify'
+import { createAdminServer } from '@lh199.123/vue-schema-admin/server'
+
+const server = await createAdminServer({ fastify: Fastify, env: process.env.VSA_ENV })
+await server.listen()
+process.once('SIGTERM', () => void server.close())
+```
+
+```ts
+// app/router/product.ts
+import { defineRoutes } from '@lh199.123/vue-schema-admin/server'
+
+export default defineRoutes({
+  'GET /api/v1/products': { handler: 'product.list' },
+  'POST /api/v1/products': { handler: 'product.create', schema: 'productCreate' }, // 规则在 app/router-schema/product-create.ts
+})
+```
+
+框架按固定顺序装配 `config → middleware → extend → service → controller → router-schema → router`。处理器、规则或中间件写错名字、路由重复时，启动即失败并指出文件。未登录先返回 401；写接口拒绝未声明的字段；错误响应统一为 `{ code, message, fields?, latest?, requestId }`。
 
 ## 一个包，按需使用
 
@@ -118,8 +148,8 @@ npx vsa build   # 生成生产环境静态资源
 - **阶段 3 · 已完成**　完善模型校验与项目配置覆盖：一份基础模型可按渠道或租户编译出不同的列与动作。
 - **阶段 4 · 已完成**　实现请求、身份、权限与工作区隔离：并发登录过期只续期一次，切换工作区后旧数据不会出现。
 - **阶段 5 · 已完成**　实现筛选、列表、表单与动作：条件和排序写进地址栏，金额超精度不截断，批量失败只重试失败项，写入结果未知时不自动重放。
-- **阶段 6 · 下一步**　实现默认后台的其余页面（含详情）和可选服务端。
-- **阶段 7**　用独立 Demo 验证零售后台与已有 CRM 两种接入方式，完成全量验收。
+- **阶段 6 · 已完成**　空白项目只加模型与接口即得完整页面，可用自定义页面替换默认页；开发时增删模型即时生效并在终端报错；可选 Node 服务按目录装配，纯前端与纯服务端互不依赖。
+- **阶段 7 · 下一步**　用独立 Demo 验证零售后台与已有 CRM 两种接入方式，完成全量验收。
 
 独立 Demo 将验证页面操作的实际结果。例如，库存从 12 减至 9 后，即使网络中断或重复提交，也应能核实第一次操作的结果，避免再次扣减。详细用例见[业务场景与验收设计](docs/technical-design.md#s14)。
 

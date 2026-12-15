@@ -1,4 +1,4 @@
-import type { InjectionKey } from 'vue'
+import type { Component, InjectionKey } from 'vue'
 import type { AppConfig } from '../../../core/config'
 import type { CompiledModel } from '../../../core/types'
 import type { DataProvider } from '../provider'
@@ -22,6 +22,8 @@ export interface AdminContext {
   readonly embedded: boolean
   /** 控件注册表：内置控件 + 业务注册的自定义控件。 */
   readonly controls: ControlRegistry
+  /** 自定义页面：模型 page 键 → 组件。 */
+  readonly pages: ReadonlyMap<string, Component>
 }
 
 export const ADMIN_CONTEXT: InjectionKey<AdminContext> = Symbol('vsa-admin-context')

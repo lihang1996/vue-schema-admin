@@ -12,6 +12,18 @@ import type { PrepareResult } from '../core/prepare'
  * if (!result.ok) process.exitCode = 1
  */
 export async function checkProject(root: string): Promise<PrepareResult> {
+  // createServer 会在 NODE_ENV 未设置时把它写成 development，并留在整个进程里；
+  // 随后的 vsa build 就会产出开发版（带 Vue 警告与源文件绝对路径）。检查结束后恢复原值。
+  const nodeEnv = process.env['NODE_ENV']
+  try {
+    return await check(root)
+  } finally {
+    if (nodeEnv === undefined) delete process.env['NODE_ENV']
+    else process.env['NODE_ENV'] = nodeEnv
+  }
+}
+
+async function check(root: string): Promise<PrepareResult> {
   const server = await createServer({
     configFile: false,
     root,

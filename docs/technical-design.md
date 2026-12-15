@@ -252,6 +252,12 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 
 必须验证的四件事：新增模型文件后菜单出现且只有一条；删除文件后路由与菜单同步消失；修改模型后表头更新且不产生重复路由；模型写错时终端与浏览器覆盖层同时给出文件路径与字段路径。
 
+实现说明（阶段 6）：
+- 自定义页面同样由业务入口收集：`createAdminApp({ pages: import.meta.glob('/app/pages/*.vue', { eager: true }) })`，文件名即模型里 `page` 的值。只收 `app/pages/` 下一层的 `.vue`；子目录里的组件由页面自己引入。
+- 模型写了 `page` 而找不到对应文件时报 `VSA_E_PAGE_NOT_FOUND`（带相近候选），文件放错位置报 `VSA_E_PAGE_FILE`。`vsa check` 在 Node 侧只按文件名收集页面键，不导入 `.vue`。
+- 写了 `page` 的资源，菜单与权限照常由模型决定，路由渲染页面容器而不是默认资源页，所以默认列表、筛选与编辑抽屉都不会加载（C04）。页面里用 `useAdminPage()` 取资源、provider、会话与带分区前缀的查询。
+- `vsa dev` 监视 `config/`、`model/`、`app/api/`、`app/pages/*.vue` 的增删改，变化后重新检查并在终端报告，与浏览器诊断页一致。浏览器侧由 `import.meta.glob` 重建入口后整页刷新，路由只注册一次（K04）。
+
 ### 5.2 服务端：七类 loader
 
 仅 Node 侧使用。执行顺序固定，与 `require` 顺序无关。
@@ -270,9 +276,18 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 
 `config` 排在第一位，先于其余六类执行；`service` 先于 `controller`。因此基类构造时能拿到 `app.config` 与 `app.service`。这是与旧实现的关键差异，需要专门测试。
 
+实现说明（阶段 6）：
+- 「同名替换」只对框架自带的同名项有意义；业务目录里两个文件转驼峰后得到同一个键（如 `user-role.ts` 与 `user_role.ts`），或文件与同名目录并存，一律失败并给出两个来源（`VSA_E_DUPLICATE_NAME`）。
+- `service` 与 `controller` 在首次访问时构造并缓存，构造函数里可以访问别的服务，不依赖文件顺序。登记完成后逐个访问一遍，构造错误与循环引用（`a → b → a`）在启动时带文件路径报告。
+- 扩展不能占用 `config`、`service`、`controller`、`middlewares`、`routerSchema`、`model` 等保留名。带 `close()`、`dispose()` 或 `Symbol.asyncDispose` 的扩展在关闭时按登记的逆序释放；装配中途失败时，已创建的扩展与 Fastify 实例同样释放。
+- 全局中间件的顺序写在 `app/middleware.ts`（字符串数组），路由级中间件写在路由的 `middleware` 里。
+- 模块按 `.ts`、`.mts`、`.js`、`.mjs` 收集（不含声明文件）。默认用 Node 原生导入，`.ts` 依赖 Node 的类型剥离，相对导入要写扩展名；也可以传 `importModule` 换成别的加载器。
+
 ### 5.3 配置加载
 
 `config.default.ts`（框架）→ `config.default.ts`（业务）→ `config.<env>.ts`（业务）→ 显式运行参数。深合并且逐层记录来源；未知环境名直接失败并列出可用值；安全约束不参与通用覆盖。
+
+实现说明（阶段 6）：`config.default.ts` 会被浏览器入口一起打包，所以服务端读取它时与前端同一套严格校验，只能写前端认识的键。服务端专用的键（`server.host`、`server.port`、`server.bodyLimit`、`server.logger`，以及数据库地址等业务键）写在 `config.<env>.ts` 或 `createAdminServer({ config })` 里。合并结果记在 `app.configSources`（叶子键 → 来源文件）。
 
 ### 5.4 实例生命周期
 
@@ -647,6 +662,15 @@ export default {
 ```
 
 `app/router-schema/` 只存放被引用的规则文件：loader 按文件名登记到 `app.routerSchema`，不参与路由匹配，不存在第二套注册方式。路由引用了不存在的键时启动失败；登记了却没有任何路由引用的规则文件同样报错。校验默认开启，不允许"加载了但没有接线"的状态。
+
+实现说明（阶段 6）：
+- 入口：`createAdminServer({ root?, fastify, env?, config?, importModule? })`。宿主传入 `import Fastify from 'fastify'`，框架用自己的选项调用它（关闭 ajv 的 `removeAdditional`、设置请求标识与体积上限）。返回 `{ app, fastify, routes, listen(), close() }`；`listen()` 才开始监听，`close()` 可重复调用。
+- 中间件在 Fastify 的 `onRequest` 阶段运行，早于请求体解析与校验，所以未登录先得 401。中间件拿不到请求体。
+- 写接口（POST、PUT、PATCH）必须声明 `body` 规则，否则启动失败。对象规则没写 `additionalProperties` 时逐层补上 `false`，未知字段返回 400。
+- 字段错误为 `fields: [{ path, message }]`：请求体字段直接写字段 id，查询与路径参数加 `query.`、`params.` 前缀，与前端 `RequestError` 的字段定位一致。
+- 请求标识：格式合法的 `x-request-id` 原样沿用，否则生成 `req_` 开头的新标识；响应头与错误体都带上它。5xx 只返回通用说明，细节进日志。
+- 控制器方法拿到 `ctx`（`params`、`query`、`body`、`headers`、`state`、`requestId`、`signal`、`status()`、`onCleanup()`）。返回值作为 JSON，返回 `undefined` 时响应 204。客户端断开或服务关闭时 `ctx.signal` 取消，`onCleanup` 登记的清理按逆序执行。
+- 公开类型只按结构描述 Fastify，不引用 `fastify` 的类型声明，纯前端项目没装 Fastify 也能通过类型检查。
 
 ### 13.4 示例接口
 

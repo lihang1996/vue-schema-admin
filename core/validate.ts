@@ -19,7 +19,7 @@ export const FILTER_OPS: Readonly<Record<FieldKind, readonly FilterOp[]>> = {
 }
 const TONES = ['neutral', 'success', 'warning', 'danger'] as const
 
-const RESOURCE_KEYS = ['id', 'label', 'identity', 'fields', 'provider', 'menu', 'actions'] as const
+const RESOURCE_KEYS = ['id', 'label', 'identity', 'fields', 'provider', 'menu', 'actions', 'page'] as const
 const RESOURCE_REQUIRED = ['id', 'label', 'identity', 'fields', 'provider', 'menu'] as const
 const MENU_KEYS = ['path', 'label', 'icon', 'order', 'parent', 'ability'] as const
 const FIELD_BASE_KEYS = ['id', 'kind', 'label', 'emptyText', 'filter', 'list', 'form', 'detail', 'rules', 'ability'] as const
@@ -356,6 +356,7 @@ export function checkResource(c: Checker, raw: unknown): ResourceDef | null {
   c.string(raw, 'label', '')
   c.string(raw, 'provider', '')
   c.string(raw, 'identity', '')
+  c.string(raw, 'page', '', { pattern: RESOURCE_ID, hint: 'page 是 app/pages/ 下的文件名，以小写字母开头，只含小写字母、数字与连字符' })
 
   const fields = raw['fields']
   if (fields !== undefined && (!Array.isArray(fields) || fields.length === 0)) {

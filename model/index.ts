@@ -8,7 +8,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { prepareApp, type PrepareResult } from '../core/prepare'
 import { createDiagnostic } from '../core/diagnostic'
-import { providerKeyOf } from '../core/entries'
+import { collectPageKeys, providerKeyOf } from '../core/entries'
 import type { Diagnostic } from '../core/types'
 
 /** 加载一个模块并返回其命名空间对象。默认使用 Node 原生 import（需支持 TypeScript 类型剥离的 Node 版本）。 */
@@ -96,5 +96,11 @@ export async function loadModel(options: LoadModelOptions): Promise<PrepareResul
       )
   }
 
-  return prepareApp({ config, models, providerKeys, diagnostics, allProjects: options.allProjects ?? false })
+  // 自定义页面只按文件名收集键，不导入（它们是浏览器组件）。子目录里的组件由页面自己引入，不算页面。
+  const pageDir = path.join(root, 'app', 'pages')
+  const pageFiles = existsSync(pageDir) ? (await readdir(pageDir, { withFileTypes: true })).filter((e) => e.isFile() && e.name.endsWith('.vue')).map((e) => `app/pages/${e.name}`).sort() : []
+  const pages = collectPageKeys(pageFiles)
+  diagnostics.push(...pages.diagnostics)
+
+  return prepareApp({ config, models, providerKeys, pageKeys: pages.keys, diagnostics, allProjects: options.allProjects ?? false })
 }

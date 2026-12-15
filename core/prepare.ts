@@ -21,15 +21,16 @@ export function prepareApp(input: {
   providerKeys: readonly string[]
   /** 调用方在收集 provider 时已发现的问题，并入同一份报告。 */
   diagnostics?: readonly Diagnostic[]
+  /** 除了配置选用的项目，再把模型中出现的每个项目都编译一遍（vsa check 用），任何一个失败都报告。 */
+  allProjects?: boolean
 }): PrepareResult {
   const diagnostics: Diagnostic[] = [...(input.diagnostics ?? [])]
   const resolved = resolveConfigDiagnostic(defaults, input.config)
   const config = resolved.ok ? resolved.config : defaults
   if (!resolved.ok) diagnostics.push(resolved.diagnostic)
 
-  const collected = collectModels(input.models)
-  diagnostics.push(...collected.diagnostics)
-  if (collected.entries.length === 0 && collected.diagnostics.length === 0) {
+  const entries = collectModels(input.models)
+  if (entries.length === 0) {
     diagnostics.push({
       code: 'VSA_E_MISSING_KEY',
       file: 'model/',
@@ -40,12 +41,29 @@ export function prepareApp(input: {
     })
   }
 
-  const compiled = compileModel(collected.entries, input.providerKeys)
+  const compiled = compileModel(entries, input.providerKeys, { project: resolved.ok ? config.project : null })
   if (!compiled.ok) diagnostics.push(...compiled.diagnostics)
+  if (compiled.ok && input.allProjects) {
+    const seen = new Set(compiled.diagnostics.map(key))
+    for (const project of compiled.model.projects) {
+      if (project === config.project) continue
+      const other = compileModel(entries, input.providerKeys, { project })
+      if (other.ok) continue
+      for (const d of other.diagnostics) {
+        if (seen.has(key(d))) continue
+        seen.add(key(d))
+        diagnostics.push({ ...d, message: `[项目 ${project}] ${d.message}` })
+      }
+    }
+  }
   if (diagnostics.length > 0 || !compiled.ok) {
     return { ok: false, diagnostics: sortDiagnostics(diagnostics), config }
   }
   return { ok: true, config, model: compiled.model }
+}
+
+function key(d: Diagnostic): string {
+  return `${d.code}|${d.file}|${d.path}`
 }
 
 function sortDiagnostics(list: Diagnostic[]): Diagnostic[] {

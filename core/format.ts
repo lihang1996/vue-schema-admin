@@ -85,3 +85,24 @@ export function formatCell(field: FieldDef, value: unknown, ctx: FormatContext):
     }
   }
 }
+
+export type ParsedMinorUnits = { readonly ok: true; readonly value: number } | { readonly ok: false; readonly reason: 'format' | 'precision' | 'range' }
+
+/**
+ * 把用户输入的金额文本转成最小单位整数，全程字符串运算。超过精度时报错，不截断（technical-design §8.2）。
+ *
+ * @example
+ * parseMinorUnits('49.90', 2) // { ok: true, value: 4990 }
+ * parseMinorUnits('1,234.5', 2) // { ok: true, value: 123450 }
+ * parseMinorUnits('49.905', 2) // { ok: false, reason: 'precision' }
+ */
+export function parseMinorUnits(text: string, scale: number): ParsedMinorUnits {
+  const match = /^(-?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/.exec(text.trim())
+  if (!match) return { ok: false, reason: 'format' }
+  const [, sign = '', whole = '', fraction = ''] = match
+  if (fraction.length > scale) return { ok: false, reason: 'precision' }
+  const digits = `${whole.replace(/,/g, '')}${fraction.padEnd(scale, '0')}`.replace(/^0+(?=\d)/, '')
+  const value = Number(`${sign}${digits}`)
+  if (!Number.isSafeInteger(value)) return { ok: false, reason: 'range' }
+  return { ok: true, value: Object.is(value, -0) ? 0 : value }
+}

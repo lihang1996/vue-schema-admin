@@ -139,7 +139,7 @@ function goTo(target: number): void {
     <template v-else>
       <SchemaTable
         :caption="`${resource.label}列表`"
-        :columns="resource.columns"
+        :columns="resource.scenes.list"
         :rows="rows"
         :identity="resource.identity"
         :format="{ locale: admin.config.locale, timeZone: admin.config.timeZone }"

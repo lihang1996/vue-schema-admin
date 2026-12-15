@@ -34,4 +34,10 @@ describe('resolveConfig', () => {
     if (result.ok) return
     expect(result.diagnostic).toMatchObject({ code: 'VSA_E_CONFIG', file: 'config/config.default.ts' })
   })
+
+  it('project 默认 null，只接受项目名', () => {
+    expect(defaults.project).toBeNull()
+    expect(resolveConfig(defaults, { project: 'east' }).project).toBe('east')
+    expect(() => resolveConfig(defaults, { project: 'East China' })).toThrow(ConfigError)
+  })
 })

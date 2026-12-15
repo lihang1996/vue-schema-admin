@@ -42,7 +42,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "pack:tgz": "node scripts/pack.mjs",
-    "verify:consumers": "node scripts/verify-consumers.mjs"
+    "verify:consumers": "node scripts/verify-consumers.mjs",
+    "bench:compile": "node scripts/bench-compile.mjs"
   },
   "peerDependencies": {
     "@vitejs/plugin-vue": "^6.0.0",

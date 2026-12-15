@@ -18,6 +18,8 @@ export interface LoadModelOptions {
   /** 业务项目根目录。 */
   readonly root: string
   readonly importModule?: ModuleImporter
+  /** 把模型中出现的每个项目覆盖都编译检查一遍（vsa check / build 使用）。默认只编译配置选用的项目。 */
+  readonly allProjects?: boolean
 }
 
 const nativeImport: ModuleImporter = (file) => import(pathToFileURL(file).href)
@@ -94,5 +96,5 @@ export async function loadModel(options: LoadModelOptions): Promise<PrepareResul
       )
   }
 
-  return prepareApp({ config, models, providerKeys, diagnostics })
+  return prepareApp({ config, models, providerKeys, diagnostics, allProjects: options.allProjects ?? false })
 }

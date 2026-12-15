@@ -40,7 +40,9 @@ async function readHtmlInputs(): Promise<{ template: string; favicon: string }> 
 function report(result: PrepareResult, label: string): void {
   if (result.ok) {
     const names = result.model.resources.map((r) => r.label).join('、')
-    console.log(`[vsa] ${label}：${result.model.resources.length} 个资源（${names}），未发现定义错误`)
+    const using = result.config.project ? `，当前项目 ${result.config.project}` : ''
+    const projects = result.model.projects.length ? `；项目覆盖 ${result.model.projects.join('、')} 均已检查` : ''
+    console.log(`[vsa] ${label}：${result.model.resources.length} 个资源（${names}）${using}${projects}，未发现定义错误`)
     return
   }
   console.error(`[vsa] ${label}：发现 ${result.diagnostics.length} 处定义错误\n`)

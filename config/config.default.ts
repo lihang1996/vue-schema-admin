@@ -7,6 +7,7 @@ import type { AppConfig } from '../core/config'
  * - homePath：访问 / 时跳转的页面，null 表示第一个菜单（app/pages/index.ts）
  * - pageSize：列表默认每页条数（resource-view）
  * - locale、timeZone：数字、金额、时间的格式化（resource-view → core/format.ts）
+ * - project：编译时应用的项目覆盖（core/prepare.ts → compileModel）
  */
 const defaults: AppConfig = {
   title: '管理后台',
@@ -15,6 +16,7 @@ const defaults: AppConfig = {
   pageSize: 20,
   locale: 'zh-CN',
   timeZone: 'Asia/Shanghai',
+  project: null,
 }
 
 export default defaults

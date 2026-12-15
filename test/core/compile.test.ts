@@ -20,12 +20,12 @@ describe('compileModel', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const [resource] = result.model.resources
-    expect(resource?.columns.map((c) => c.id)).toEqual(['id', 'name', 'price', 'stock', 'status', 'featured', 'updatedAt'])
-    expect(resource?.columns.find((c) => c.id === 'price')?.align).toBe('right')
-    expect(resource?.columns.find((c) => c.id === 'name')?.align).toBe('left')
-    expect(resource?.columns.find((c) => c.id === 'name')?.width).toBe(260)
-    expect(resource?.columns.find((c) => c.id === 'stock')?.width).toBeNull()
-    expect(resource?.menu).toEqual({ path: '/products', label: '商品', icon: 'box', order: 10 })
+    expect(resource?.scenes.list.map((c) => c.id)).toEqual(['id', 'name', 'price', 'stock', 'status', 'featured', 'updatedAt'])
+    expect(resource?.scenes.list.find((c) => c.id === 'price')?.align).toBe('right')
+    expect(resource?.scenes.list.find((c) => c.id === 'name')?.align).toBe('left')
+    expect(resource?.scenes.list.find((c) => c.id === 'name')?.width).toBe(260)
+    expect(resource?.scenes.list.find((c) => c.id === 'stock')?.width).toBeNull()
+    expect(resource?.menu).toEqual({ path: '/products', label: '商品', icon: 'box', order: 10, parent: null })
   })
 
   it('结果与文件顺序无关：按 order 再按 id 排序', () => {

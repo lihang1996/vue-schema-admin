@@ -158,11 +158,12 @@ createAdminApp({
 ```text
 vue-schema-admin/
 ├── package.json                  唯一发布清单：exports 三段 + 样式；optional peer
-├── index.ts                      根出口：类型、defineResource、defineView、compileModel
+├── index.ts                      根出口：类型、defineResource、defineView、defineProject、compileModel、规则
 ├── core/                         纯逻辑，不依赖 Vue / Node / Fastify
 │   ├── types.ts                  资源、字段、场景、动作、provider 的全部公开类型
 │   ├── define.ts                 定义函数：类型收窄与浅冻结，不做校验
-│   ├── compile.ts                校验、归一化、生成页面计划、产出诊断
+│   ├── validate.ts               逐文件结构检查：键名、类型、取值
+│   ├── compile.ts                引用索引、生成页面计划、产出诊断
 │   ├── project.ts                项目覆盖合并：按稳定 id 匹配并记录来源
 │   ├── scene.ts                  五场景投影与可写集合计算
 │   ├── rules.ts                  字段规则到校验函数
@@ -212,7 +213,7 @@ vue-schema-admin/
 
 | 入口 | 内容 | 运行条件 |
 | --- | --- | --- |
-| `.` | 类型、`defineResource`、`defineView`、`compileModel`、错误码 | 零依赖，可在浏览器、Node、测试中运行 |
+| `.` | 类型、`defineResource`、`defineView`、`defineProject`、`compileModel`、`checkValue` / `validateForm`、金额格式化与解析、错误码 | 零依赖，可在浏览器、Node、测试中运行 |
 | `./pages` | `createAdminApp`、默认后台、五个界面部件（`schema-search-bar`、`schema-table`、`schema-form`、`resource-view`、`layout`）、请求与查询 | Vue、Vue Router、Element Plus |
 | `./server` | `createAdminServer`、七类 loader、Fastify 适配器 | Fastify（宿主提供工厂） |
 | `./style.css` | 设计变量与组件样式 | — |
@@ -319,9 +320,9 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 | 资源 | `provider`、`actions` | 数据页/按需 | 声明的 provider 与动作必须能找到实现 |
 | 资源 | `menu` | 是 | 父节点存在且无环；`path` 与路由不冲突 |
 | 字段 | `id`、`kind`、`label` | 是 | `kind` 取自固定枚举；`label` 为文案或翻译键 |
-| 字段 | `required`、`default`、`options`、`format` | 按需 | 约束与 `kind` 相容；枚举值稳定 |
+| 字段 | `default`、`options`、`rules` | 按需 | 约束与 `kind` 相容；枚举值稳定；必填写在场景投影里（`form.required`、`filter.required`），各场景互不影响 |
 | 字段 | `list`、`filter`、`form`、`detail` | 按需 | 只允许该场景声明的键，未知键报错 |
-| 视图 | `id`、`fields`、`actions` | 是 | 引用的字段必须属于该资源 |
+| 视图 | `id`、`label`、`columns`；`filters`、`actions` 按需 | 是 | 引用的字段与动作必须属于该资源；`main` 保留给默认视图 |
 | 动作 | `id`、`label`、`scope`、`ability` | 是 | `scope` 为行/批量/页面；受控动作必须有权限键 |
 
 未知键、类型不符、引用不存在一律失败，禁止静默忽略。字段名使用稳定业务名；翻译、改文案、列表换序都不得改变 `id`。
@@ -364,6 +365,15 @@ build/    → 只依赖 core/ 与 model/；禁止 app/pages/**
 ### 7.2 验收场景
 
 基础商品视图有编号、名称、售价、库存、状态五列。华东项目把库存移到名称后、去掉售价、新增"盘点"动作；华南项目保留售价、去掉盘点、增加渠道。分别编译三次、按不同顺序编译，三份结果必须一致，且基础模型不被修改。把基础字段"售价"改名为"销售价"后，所有未覆盖标题的项目自动更新。
+
+### 7.3 实现说明（阶段 3）
+
+- **写法**：`defineProject({ label?, menu?, fields?, actions?, remove?, move? })`。`fields` / `actions` 里按 `id` 写补丁，`null` 删除属性；`remove: { fields, actions }` 显式移除；`move: [{ field, after | before }]` 按书写顺序移动。
+- **不可覆盖**：资源 `id`、`identity`、`provider`、`menu.path`，以及移除主键字段，报 `VSA_E_OVERRIDE_FORBIDDEN`。
+- **冲突**：同一项目两处修改同一属性、既覆盖又移除、重复移动，报 `VSA_E_OVERRIDE_CONFLICT`。不同项目之间互不合并：一次编译只选用一个项目。
+- **残留**：合并结果按完整字段重新校验。例如把 `kind` 从 money 改成 integer 却保留 `currency`，报 `VSA_E_OVERRIDE_RESIDUE`，并提示写 `currency: null`。
+- **选用**：配置键 `project`（默认 `null`，只用基础定义）。`vsa check` / `vsa build` 会把每个项目都编译一遍，未选用的项目出错同样失败。
+- **来源**：编译结果的 `sources` 记录每个字段属性来自哪个文件（`$position` 表示位置被移动过）。引用诊断据此指向真正写错的文件。
 
 <a id="s08"></a>
 ## 08　字段、表单与校验

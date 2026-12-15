@@ -1,312 +1,324 @@
+/**
+ * 编译（technical-design §6.4）：读取定义 → 检查结构与引用 → 建立索引（先登记后解析，结果与文件顺序无关）
+ * → 生成静态计划（五场景有序字段、控件键、默认值、可用动作、视图）。
+ */
 import { createDiagnostic } from './diagnostic'
+import { applyProject, baseMerge, type MergeResult } from './project'
+import { checkValue, compilePattern } from './rules'
+import { buildScenes, compileAction, filterItem, listColumn } from './scene'
 import type {
+  CompileOptions,
   CompileResult,
-  CompiledColumn,
   CompiledResource,
+  CompiledView,
   Diagnostic,
-  DiagnosticCode,
-  FieldDef,
-  FieldKind,
-  MenuIcon,
   ModelEntry,
+  ProjectDef,
+  ResourceDef,
+  ViewDef,
 } from './types'
+import { Checker, checkProject, checkResource, checkView, isObject, join } from './validate'
 
-const FIELD_KINDS: readonly FieldKind[] = ['id', 'text', 'integer', 'money', 'enum', 'boolean', 'datetime']
-const MENU_ICONS: readonly MenuIcon[] = ['home', 'box', 'truck', 'users', 'chart', 'list']
-const TONES = ['neutral', 'success', 'warning', 'danger'] as const
+const RESOURCE_FILE = /^model\/([a-z][a-z0-9-]*)\/model\.ts$/
+const VIEW_FILE = /^model\/([a-z][a-z0-9-]*)\/view\/([a-z][a-z0-9-]*)\.ts$/
+const PROJECT_FILE = /^model\/([a-z][a-z0-9-]*)\/project\/([a-z][a-z0-9-]*)\.ts$/
 
-const RESOURCE_KEYS = ['id', 'label', 'identity', 'fields', 'provider', 'menu'] as const
-const MENU_KEYS = ['path', 'label', 'icon', 'order'] as const
-const FIELD_BASE_KEYS = ['id', 'kind', 'label', 'emptyText', 'list'] as const
-const FIELD_EXTRA_KEYS: Record<FieldKind, readonly string[]> = {
-  id: [],
-  text: [],
-  integer: [],
-  money: ['currency', 'scale'],
-  enum: ['options'],
-  boolean: ['trueText', 'falseText'],
-  datetime: [],
-}
-const FIELD_REQUIRED_EXTRA: Record<FieldKind, readonly string[]> = {
-  id: [],
-  text: [],
-  integer: [],
-  money: ['currency', 'scale'],
-  enum: ['options'],
-  boolean: [],
-  datetime: [],
-}
-const LIST_KEYS = ['width', 'align'] as const
-const OPTION_KEYS = ['value', 'label', 'tone'] as const
-
-const RESOURCE_ID = /^[a-z][a-z0-9-]*$/
-const FIELD_ID = /^[A-Za-z_][A-Za-z0-9_]*$/
-const CURRENCY = /^[A-Z]{3}$/
-
-type Obj = Record<string, unknown>
-
-function isObject(value: unknown): value is Obj {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+interface Group {
+  resource?: { file: string; def: ResourceDef }
+  views: { file: string; def: ViewDef }[]
+  projects: Map<string, { file: string; def: ProjectDef }>
 }
 
-function join(path: string, key: string | number): string {
-  if (typeof key === 'number') return `${path}[${key}]`
-  return path ? `${path}.${key}` : key
+/** 模型文件的三种位置约定。不符合时返回 null。 */
+export function classifyModelFile(file: string): { kind: 'resource' | 'view' | 'project'; dir: string; name: string } | null {
+  const r = RESOURCE_FILE.exec(file)
+  if (r?.[1]) return { kind: 'resource', dir: r[1], name: r[1] }
+  const v = VIEW_FILE.exec(file)
+  if (v?.[1] && v[2]) return { kind: 'view', dir: v[1], name: v[2] }
+  const p = PROJECT_FILE.exec(file)
+  if (p?.[1] && p[2]) return { kind: 'project', dir: p[1], name: p[2] }
+  return null
 }
 
-/** 单个文件的校验上下文：收集诊断，并提供带类型收窄的读取方法。 */
-class Checker {
-  readonly diagnostics: Diagnostic[] = []
+/** 资源内部的引用与语义检查：主键、provider、联动、默认值、规则。 */
+function checkReferences(merge: MergeResult, baseFile: string, providerKeys: readonly string[], out: Diagnostic[]): void {
+  const { resource, locate } = merge
+  const ids = resource.fields.map((f) => f.id)
+  const byId = new Map(resource.fields.map((f) => [f.id, f]))
+  const report = (at: { file: string; path: string }, d: Omit<Diagnostic, 'file' | 'path' | 'candidates'>, near?: { value: string; options: readonly string[] }) =>
+    out.push(createDiagnostic({ ...d, file: at.file, path: at.path, ...(near ? { near } : {}) }))
 
-  constructor(readonly file: string) {}
-
-  report(code: DiagnosticCode, path: string, message: string, hint: string, near?: { value: string; options: readonly string[] }): void {
-    this.diagnostics.push(createDiagnostic({ code, file: this.file, path, message, hint, ...(near ? { near } : {}) }))
+  const identity = byId.get(resource.identity)
+  if (!identity) {
+    report({ file: baseFile, path: 'identity' }, { code: 'VSA_E_IDENTITY', message: `identity 指向不存在的字段 "${resource.identity}"`, hint: 'identity 必须是 fields 中某个字段的 id' }, { value: resource.identity, options: ids })
+  } else if (identity.kind !== 'id') {
+    report({ file: baseFile, path: 'identity' }, { code: 'VSA_E_IDENTITY', message: `主键字段 "${identity.id}" 的 kind 是 ${identity.kind}`, hint: `把字段 ${identity.id} 的 kind 改成 'id'，主键一律按不透明字符串处理` })
   }
 
-  /** 检查未知键与缺失的必填键。未知键一律报错，不静默忽略。 */
-  keys(obj: Obj, path: string, allowed: readonly string[], required: readonly string[]): void {
-    const where = path || '资源定义'
-    for (const key of Object.keys(obj)) {
-      if (!allowed.includes(key)) {
-        this.report('VSA_E_UNKNOWN_KEY', join(path, key), `未知键 "${key}"`, `${where} 只允许 ${allowed.join('、')}`, { value: key, options: allowed })
-      }
+  if (!providerKeys.includes(resource.provider)) {
+    report({ file: baseFile, path: 'provider' }, { code: 'VSA_E_PROVIDER_NOT_FOUND', message: `找不到数据提供器 "${resource.provider}"`, hint: `新建 app/api/${resource.provider}.ts，并默认导出包含 list 方法的对象` }, { value: resource.provider, options: providerKeys })
+  }
+
+  // 字段语义：默认值、规则区间、正则
+  for (const field of resource.fields) {
+    if ('default' in field && field.default !== undefined) {
+      const error = checkValue(field, field.default, { required: false })
+      if (error) report(locate(field.id, 'default'), { code: 'VSA_E_INVALID_VALUE', message: `默认值不合法：${error.message}`, hint: '改成符合字段类型与规则的值，或删除 default' })
     }
-    for (const key of required) {
-      if (obj[key] === undefined) {
-        this.report('VSA_E_MISSING_KEY', join(path, key), `缺少必填键 "${key}"`, `在 ${where} 中补上 ${key}`)
+    const rules = field.rules
+    if (rules) {
+      if (rules.min !== undefined && rules.max !== undefined && rules.min > rules.max) {
+        report(locate(field.id, 'rules'), { code: 'VSA_E_INVALID_VALUE', message: `rules.min（${rules.min}）大于 rules.max（${rules.max}）`, hint: '交换两者或改正其中一个' })
+      }
+      if (rules.minLength !== undefined && rules.maxLength !== undefined && rules.minLength > rules.maxLength) {
+        report(locate(field.id, 'rules'), { code: 'VSA_E_INVALID_VALUE', message: `rules.minLength（${rules.minLength}）大于 rules.maxLength（${rules.maxLength}）`, hint: '交换两者或改正其中一个' })
+      }
+      if (rules.pattern !== undefined && compilePattern(rules.pattern) === null) {
+        report(locate(field.id, 'rules'), { code: 'VSA_E_INVALID_VALUE', message: `rules.pattern 不是合法的正则：${rules.pattern}`, hint: '修正正则源码；不需要写首尾的 ^ 与 $' })
       }
     }
   }
 
-  string(obj: Obj, key: string, path: string, rule?: { pattern: RegExp; hint: string }): string | null {
-    const value = obj[key]
-    if (value === undefined) return null
-    const at = join(path, key)
-    if (typeof value !== 'string' || value.trim() === '') {
-      this.report('VSA_E_TYPE', at, `${key} 必须是非空字符串`, `把 ${at} 改成非空字符串`)
-      return null
-    }
-    if (rule && !rule.pattern.test(value)) {
-      this.report('VSA_E_INVALID_VALUE', at, `${key} 的值 "${value}" 不符合格式`, rule.hint)
-      return null
-    }
-    return value
-  }
-
-  integer(obj: Obj, key: string, path: string, min: number, max: number): number | null {
-    const value = obj[key]
-    if (value === undefined) return null
-    const at = join(path, key)
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
-      this.report('VSA_E_INVALID_VALUE', at, `${key} 必须是 ${min} 到 ${max} 之间的整数`, `把 ${at} 改成 ${min}–${max} 的整数`)
-      return null
-    }
-    return value
-  }
-
-  oneOf<T extends string>(obj: Obj, key: string, path: string, options: readonly T[]): T | null {
-    const value = obj[key]
-    if (value === undefined) return null
-    const at = join(path, key)
-    if (typeof value !== 'string' || !(options as readonly string[]).includes(value)) {
-      const shown = typeof value === 'string' ? value : JSON.stringify(value)
-      this.report('VSA_E_INVALID_VALUE', at, `${key} 不支持取值 "${shown}"`, `${at} 只能是 ${options.join('、')}`, { value: String(value), options })
-      return null
-    }
-    return value as T
-  }
-}
-
-function checkList(c: Checker, raw: unknown, path: string): void {
-  if (raw === undefined) return
-  if (!isObject(raw)) {
-    c.report('VSA_E_TYPE', path, 'list 必须是对象', `把 ${path} 改成 { width?, align? }`)
-    return
-  }
-  c.keys(raw, path, LIST_KEYS, [])
-  c.integer(raw, 'width', path, 40, 1200)
-  c.oneOf(raw, 'align', path, ['left', 'right'] as const)
-}
-
-function checkOptions(c: Checker, raw: unknown, path: string): void {
-  if (!Array.isArray(raw) || raw.length === 0) {
-    c.report('VSA_E_TYPE', path, 'options 必须是非空数组', `在 ${path} 中至少写一个 { value, label }`)
-    return
-  }
-  const seen = new Set<string>()
-  raw.forEach((option, index) => {
-    const at = join(path, index)
-    if (!isObject(option)) {
-      c.report('VSA_E_TYPE', at, '选项必须是对象', `把 ${at} 改成 { value, label, tone? }`)
-      return
-    }
-    c.keys(option, at, OPTION_KEYS, ['value', 'label'])
-    const value = c.string(option, 'value', at)
-    c.string(option, 'label', at)
-    c.oneOf(option, 'tone', at, TONES)
-    if (value !== null) {
-      if (seen.has(value)) c.report('VSA_E_DUPLICATE_ID', join(at, 'value'), `选项值 "${value}" 重复`, '同一字段的选项值必须唯一')
-      seen.add(value)
-    }
-  })
-}
-
-function checkField(c: Checker, raw: unknown, path: string): FieldDef | null {
-  if (!isObject(raw)) {
-    c.report('VSA_E_TYPE', path, '字段必须是对象', `把 ${path} 改成 { id, kind, label }`)
-    return null
-  }
-  const kind = c.oneOf(raw, 'kind', path, FIELD_KINDS)
-  if (raw['kind'] === undefined) c.report('VSA_E_MISSING_KEY', join(path, 'kind'), '缺少必填键 "kind"', `kind 只能是 ${FIELD_KINDS.join('、')}`)
-  const allowed = [...FIELD_BASE_KEYS, ...(kind ? FIELD_EXTRA_KEYS[kind] : [])]
-  c.keys(raw, path, allowed, ['id', 'label', ...(kind ? FIELD_REQUIRED_EXTRA[kind] : [])])
-  const id = c.string(raw, 'id', path, { pattern: FIELD_ID, hint: '字段 id 以字母或下划线开头，只含字母、数字、下划线' })
-  c.string(raw, 'label', path)
-  c.string(raw, 'emptyText', path)
-  checkList(c, raw['list'], join(path, 'list'))
-
-  if (kind === 'money') {
-    c.string(raw, 'currency', path, { pattern: CURRENCY, hint: '币种使用 3 位大写 ISO 4217 代码，例如 CNY' })
-    c.integer(raw, 'scale', path, 0, 6)
-  }
-  if (kind === 'enum') checkOptions(c, raw['options'], join(path, 'options'))
-  if (kind === 'boolean') {
-    c.string(raw, 'trueText', path)
-    c.string(raw, 'falseText', path)
-  }
-  if (id === null || kind === null) return null
-  // 以上已逐键校验，此处的结构与 FieldDef 一致。
-  return raw as unknown as FieldDef
-}
-
-function columnOf(field: FieldDef): CompiledColumn {
-  const numeric = field.kind === 'integer' || field.kind === 'money'
-  return {
-    id: field.id,
-    label: field.label,
-    align: field.list?.align ?? (numeric ? 'right' : 'left'),
-    width: field.list?.width ?? null,
-    field,
-  }
-}
-
-function compileEntry(entry: ModelEntry, providerKeys: readonly string[]): { resource: CompiledResource | null; diagnostics: Diagnostic[] } {
-  const file = entry.file.replace(/^\.?\//, '')
-  const c = new Checker(file)
-  const raw = entry.value
-  if (!isObject(raw)) {
-    c.report('VSA_E_NOT_OBJECT', '', '文件的默认导出不是资源定义', '用 export default defineResource({ ... }) 导出资源')
-    return { resource: null, diagnostics: c.diagnostics }
-  }
-
-  c.keys(raw, '', RESOURCE_KEYS, RESOURCE_KEYS)
-  const id = c.string(raw, 'id', '', { pattern: RESOURCE_ID, hint: '资源 id 以小写字母开头，只含小写字母、数字与连字符' })
-  const label = c.string(raw, 'label', '')
-  const provider = c.string(raw, 'provider', '')
-  const identity = c.string(raw, 'identity', '')
-
-  const fields: FieldDef[] = []
-  const rawFields = raw['fields']
-  if (rawFields !== undefined && (!Array.isArray(rawFields) || rawFields.length === 0)) {
-    c.report('VSA_E_TYPE', 'fields', 'fields 必须是非空数组', '至少声明一个字段')
-  } else if (Array.isArray(rawFields)) {
-    const seen = new Set<string>()
-    rawFields.forEach((rawField, index) => {
-      const field = checkField(c, rawField, join('fields', index))
-      if (!field) return
-      if (seen.has(field.id)) {
-        c.report('VSA_E_DUPLICATE_ID', join(join('fields', index), 'id'), `字段 id "${field.id}" 重复`, '同一资源内字段 id 必须唯一')
-        return
-      }
-      seen.add(field.id)
-      fields.push(field)
+  // 联动：引用必须存在、不能引用自己、不能成环
+  const edges = new Map<string, string[]>()
+  for (const field of resource.fields) {
+    const deps = field.form === false || field.form === undefined ? [] : (field.form.dependsOn ?? [])
+    const valid: string[] = []
+    deps.forEach((dep, index) => {
+      const at = locate(field.id, 'form')
+      const path = join(join(at.path, 'dependsOn'), index)
+      if (dep === field.id) report({ file: at.file, path }, { code: 'VSA_E_CYCLE', message: `字段 "${field.id}" 依赖了自己`, hint: '从 dependsOn 中删除自身' })
+      else if (!byId.has(dep)) report({ file: at.file, path }, { code: 'VSA_E_UNKNOWN_REF', message: `联动引用了不存在的字段 "${dep}"`, hint: 'dependsOn 只能引用同一资源中声明过的字段' }, { value: dep, options: ids })
+      else valid.push(dep)
     })
+    edges.set(field.id, valid)
   }
+  for (const cycle of findCycles(edges)) {
+    const first = cycle[0] ?? ''
+    const at = locate(first, 'form')
+    report(
+      { file: at.file, path: join(at.path, 'dependsOn') },
+      { code: 'VSA_E_CYCLE', message: `字段联动成环：${[...cycle, first].join(' → ')}`, hint: '去掉环上任意一条依赖；联动只能单向传递' },
+    )
+  }
+}
 
-  if (identity !== null && fields.length > 0) {
-    const target = fields.find((field) => field.id === identity)
-    if (!target) {
-      c.report('VSA_E_IDENTITY', 'identity', `identity 指向不存在的字段 "${identity}"`, 'identity 必须是 fields 中某个字段的 id', {
-        value: identity,
-        options: fields.map((field) => field.id),
-      })
-    } else if (target.kind !== 'id') {
-      c.report('VSA_E_IDENTITY', 'identity', `主键字段 "${identity}" 的 kind 是 ${target.kind}`, `把字段 ${identity} 的 kind 改成 'id'，主键一律按不透明字符串处理`)
+/** 找出依赖图中的全部环。每个环从字典序最小的节点开始输出，结果稳定。 */
+export function findCycles(edges: ReadonlyMap<string, readonly string[]>): string[][] {
+  const cycles = new Map<string, string[]>()
+  const state = new Map<string, 'visiting' | 'done'>()
+  const stack: string[] = []
+  const visit = (node: string): void => {
+    state.set(node, 'visiting')
+    stack.push(node)
+    for (const next of [...(edges.get(node) ?? [])].sort()) {
+      if (state.get(next) === 'visiting') {
+        const cycle = stack.slice(stack.indexOf(next))
+        const start = cycle.indexOf([...cycle].sort()[0] ?? '')
+        const rotated = [...cycle.slice(start), ...cycle.slice(0, start)]
+        cycles.set(rotated.join('>'), rotated)
+      } else if (!state.has(next)) visit(next)
     }
+    stack.pop()
+    state.set(node, 'done')
   }
+  for (const node of [...edges.keys()].sort()) if (!state.has(node)) visit(node)
+  return [...cycles.values()]
+}
 
-  if (provider !== null && !providerKeys.includes(provider)) {
-    c.report('VSA_E_PROVIDER_NOT_FOUND', 'provider', `找不到数据提供器 "${provider}"`, `新建 app/api/${provider}.ts，并默认导出包含 list 方法的对象`, {
-      value: provider,
-      options: providerKeys,
+function compileViews(resource: ResourceDef, baseFile: string, views: Group['views'], project: string | null, removed: ReadonlySet<string>, out: Diagnostic[]): CompiledView[] {
+  const byId = new Map(resource.fields.map((f) => [f.id, f]))
+  const ids = resource.fields.map((f) => f.id)
+  const actions = (resource.actions ?? []).map(compileAction)
+  const scenes = buildScenes(resource)
+  const result: CompiledView[] = [{ id: 'main', label: resource.label, main: true, order: 0, file: baseFile, columns: scenes.list, filters: scenes.filter, actions }]
+  const seen = new Map<string, string>()
+  for (const { file, def } of views) {
+    const c = new Checker(file)
+    const first = seen.get(def.id)
+    if (first) c.report('VSA_E_DUPLICATE_ID', 'id', `视图 id "${def.id}" 已在 ${first} 中声明`, '同一资源内视图 id 必须唯一')
+    seen.set(def.id, file)
+    const missing = (id: string): string => (removed.has(id) && project ? `（已被项目 ${project} 移除）` : '')
+    const columns = def.columns.flatMap((column, index) => {
+      const id = typeof column === 'string' ? column : column.id
+      const field = byId.get(id)
+      if (!field) {
+        c.report('VSA_E_UNKNOWN_REF', join('columns', index), `第 ${index + 1} 列引用了不存在的字段 "${id}"${missing(id)}`, `改成资源 ${resource.id} 中的字段 id`, { value: id, options: ids })
+        return []
+      }
+      return [listColumn(field, typeof column === 'string' ? undefined : column)]
     })
+    const filters = (def.filters ?? scenes.filter.map((f) => f.id)).flatMap((id, index) => {
+      const field = byId.get(id)
+      if (!field) {
+        c.report('VSA_E_UNKNOWN_REF', join('filters', index), `筛选引用了不存在的字段 "${id}"${missing(id)}`, `改成资源 ${resource.id} 中的字段 id`, { value: id, options: ids })
+        return []
+      }
+      const item = filterItem(field)
+      if (!item) {
+        c.report('VSA_E_UNKNOWN_REF', join('filters', index), `字段 "${id}" 没有声明筛选投影`, `在字段 ${id} 上写 filter: { op: ... }，或从视图的 filters 中删除`)
+        return []
+      }
+      return [item]
+    })
+    const actionIds = actions.map((a) => a.id)
+    const viewActions = (def.actions ?? actionIds).flatMap((id, index) => {
+      const action = actions.find((a) => a.id === id)
+      if (!action) {
+        c.report('VSA_E_UNKNOWN_REF', join('actions', index), `视图引用了不存在的动作 "${id}"`, `改成资源 ${resource.id} 中的动作 id`, { value: id, options: actionIds })
+        return []
+      }
+      return [action]
+    })
+    out.push(...c.diagnostics)
+    result.push({ id: def.id, label: def.label, main: false, order: def.order ?? 100, file, columns, filters, actions: viewActions })
   }
+  const [main, ...rest] = result
+  rest.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+  return main ? [main, ...rest] : rest
+}
 
-  let menu: CompiledResource['menu'] | null = null
-  const rawMenu = raw['menu']
-  if (rawMenu !== undefined && !isObject(rawMenu)) {
-    c.report('VSA_E_TYPE', 'menu', 'menu 必须是对象', '把 menu 改成 { path, label?, icon?, order? }')
-  } else if (isObject(rawMenu)) {
-    c.keys(rawMenu, 'menu', MENU_KEYS, ['path'])
-    const path = c.string(rawMenu, 'path', 'menu', { pattern: /^\/[a-z0-9][a-z0-9/_-]*$/, hint: '菜单路径以 / 开头，只含小写字母、数字、/、_、-，且不能只有 /' })
-    const menuLabel = c.string(rawMenu, 'label', 'menu')
-    const icon = c.oneOf(rawMenu, 'icon', 'menu', MENU_ICONS)
-    const order = rawMenu['order'] === undefined ? 0 : c.integer(rawMenu, 'order', 'menu', -1000, 1000)
-    if (path !== null && order !== null && label !== null) {
-      menu = { path, label: menuLabel ?? label, icon: icon ?? 'list', order }
-    }
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value)
+    for (const child of Object.values(value)) deepFreeze(child)
   }
-
-  if (c.diagnostics.length > 0 || id === null || label === null || provider === null || identity === null || menu === null) {
-    return { resource: null, diagnostics: c.diagnostics }
-  }
-  return {
-    resource: { id, label, identity, provider, file, menu, columns: fields.map(columnOf) },
-    diagnostics: [],
-  }
+  return value
 }
 
 /**
  * 校验并编译全部模型文件，生成页面计划。
  *
  * 结果与 entries 的顺序无关：资源按菜单 order、再按 id 排序，诊断按文件与路径排序。
+ * options.project 选择要应用的项目覆盖；全部项目文件无论是否选用都做结构校验。
  *
  * @example
- * const result = compileModel([{ file: 'model/product/model.ts', value: product }], ['product'])
+ * const result = compileModel([{ file: 'model/product/model.ts', value: product }], ['product'], { project: 'east' })
  * if (!result.ok) console.error(result.diagnostics.map(formatDiagnostic).join('\n\n'))
  */
-export function compileModel(entries: readonly ModelEntry[], providerKeys: readonly string[]): CompileResult {
+export function compileModel(entries: readonly ModelEntry[], providerKeys: readonly string[], options: CompileOptions = {}): CompileResult {
+  const project = options.project ?? null
   const diagnostics: Diagnostic[] = []
-  const resources: CompiledResource[] = []
-  for (const entry of entries) {
-    const result = compileEntry(entry, providerKeys)
-    diagnostics.push(...result.diagnostics)
-    if (result.resource) resources.push(result.resource)
+  const groups = new Map<string, Group>()
+  const group = (dir: string): Group => {
+    const existing = groups.get(dir)
+    if (existing) return existing
+    const created: Group = { views: [], projects: new Map() }
+    groups.set(dir, created)
+    return created
   }
 
-  const byFile = [...resources].sort((a, b) => a.file.localeCompare(b.file))
+  const sorted = entries.map((e) => ({ file: e.file.replace(/\\/g, '/').replace(/^\.?\//, ''), value: e.value })).sort((a, b) => a.file.localeCompare(b.file))
+  for (const { file, value } of sorted) {
+    const kind = classifyModelFile(file)
+    const c = new Checker(file)
+    if (!kind) {
+      c.report('VSA_E_MODEL_FILE', '', '无法识别的模型文件位置', '资源放在 model/<资源目录>/model.ts，视图放在 model/<资源目录>/view/<名称>.ts，项目覆盖放在 model/<资源目录>/project/<项目>.ts；名称使用小写字母、数字与连字符')
+    } else if (kind.kind === 'resource') {
+      const def = checkResource(c, value)
+      if (def) group(kind.dir).resource = { file, def }
+      else if (isObject(value) && typeof value['provider'] === 'string' && !providerKeys.includes(value['provider'])) {
+        // 结构有错时仍报告 provider 缺失，一次给出全部问题。
+        const provider = value['provider']
+        c.report('VSA_E_PROVIDER_NOT_FOUND', 'provider', `找不到数据提供器 "${provider}"`, `新建 app/api/${provider}.ts，并默认导出包含 list 方法的对象`, { value: provider, options: providerKeys })
+      }
+    } else if (kind.kind === 'view') {
+      const def = checkView(c, value)
+      if (def) group(kind.dir).views.push({ file, def })
+    } else {
+      const def = checkProject(c, value)
+      if (def) group(kind.dir).projects.set(kind.name, { file, def })
+      else group(kind.dir).projects.set(kind.name, { file, def: {} })
+    }
+    diagnostics.push(...c.diagnostics)
+  }
+
+  const projects = [...new Set([...groups.values()].flatMap((g) => [...g.projects.keys()]))].sort()
+  if (project !== null && !projects.includes(project)) {
+    diagnostics.push(
+      createDiagnostic({
+        code: 'VSA_E_PROJECT_NOT_FOUND',
+        file: 'config/config.default.ts',
+        path: 'project',
+        message: `没有任何资源声明项目 "${project}" 的覆盖`,
+        hint: projects.length ? `可用的项目：${projects.join('、')}；或把 project 设为 null 只用基础定义` : '新建 model/<资源>/project/<项目>.ts，或把 project 设为 null',
+        near: { value: project, options: projects },
+      }),
+    )
+  }
+
+  const resources: CompiledResource[] = []
+  for (const [dir, g] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!g.resource) {
+      const orphan = g.views[0]?.file ?? [...g.projects.values()][0]?.file
+      if (orphan && !diagnostics.some((d) => d.file === `model/${dir}/model.ts`)) {
+        diagnostics.push(createDiagnostic({ code: 'VSA_E_UNKNOWN_REF', file: orphan, path: '', message: `目录 model/${dir}/ 下没有资源定义 model.ts`, hint: `新建 model/${dir}/model.ts，或把文件移到对应资源的目录下` }))
+      }
+      continue
+    }
+    const { file: baseFile, def: base } = g.resource
+    const override = project ? g.projects.get(project) : undefined
+    const merge = override ? applyProject(base, baseFile, override.def, override.file) : baseMerge(base, baseFile)
+    diagnostics.push(...merge.diagnostics)
+    if (merge.diagnostics.length > 0) continue
+
+    const before = diagnostics.length
+    checkReferences(merge, baseFile, providerKeys, diagnostics)
+    const removed = new Set(base.fields.map((f) => f.id).filter((id) => !merge.resource.fields.some((f) => f.id === id)))
+    const views = compileViews(merge.resource, baseFile, g.views, project, removed, diagnostics)
+    if (diagnostics.length > before) continue
+
+    const resource = merge.resource
+    resources.push({
+      id: resource.id,
+      label: resource.label,
+      identity: resource.identity,
+      provider: resource.provider,
+      file: baseFile,
+      project: override ? project : null,
+      menu: {
+        path: resource.menu.path,
+        label: resource.menu.label ?? resource.label,
+        icon: resource.menu.icon ?? 'list',
+        order: resource.menu.order ?? 0,
+        parent: resource.menu.parent ?? null,
+      },
+      fields: resource.fields,
+      sources: merge.sources,
+      scenes: buildScenes(resource),
+      actions: (resource.actions ?? []).map(compileAction),
+      views,
+    })
+  }
+
+  // 跨资源：id、菜单路径唯一；菜单上级存在且无环
   const ids = new Map<string, string>()
   const paths = new Map<string, string>()
-  for (const resource of byFile) {
+  for (const resource of [...resources].sort((a, b) => a.file.localeCompare(b.file))) {
     const firstId = ids.get(resource.id)
-    if (firstId) {
-      diagnostics.push(createDiagnostic({ code: 'VSA_E_DUPLICATE_ID', file: resource.file, path: 'id', message: `资源 id "${resource.id}" 已在 ${firstId} 中声明`, hint: '资源 id 必须全局唯一' }))
-    } else {
-      ids.set(resource.id, resource.file)
-    }
+    if (firstId) diagnostics.push(createDiagnostic({ code: 'VSA_E_DUPLICATE_ID', file: resource.file, path: 'id', message: `资源 id "${resource.id}" 已在 ${firstId} 中声明`, hint: '资源 id 必须全局唯一' }))
+    else ids.set(resource.id, resource.file)
     const firstPath = paths.get(resource.menu.path)
-    if (firstPath) {
-      diagnostics.push(createDiagnostic({ code: 'VSA_E_MENU_PATH', file: resource.file, path: 'menu.path', message: `菜单路径 "${resource.menu.path}" 已被 ${firstPath} 使用`, hint: '每个资源的菜单路径必须唯一' }))
-    } else {
-      paths.set(resource.menu.path, resource.file)
-    }
+    if (firstPath) diagnostics.push(createDiagnostic({ code: 'VSA_E_MENU_PATH', file: resource.file, path: 'menu.path', message: `菜单路径 "${resource.menu.path}" 已被 ${firstPath} 使用`, hint: '每个资源的菜单路径必须唯一' }))
+    else paths.set(resource.menu.path, resource.file)
+  }
+  const parents = new Map<string, string[]>()
+  for (const resource of resources) {
+    const parent = resource.menu.parent
+    if (parent === null) continue
+    if (!ids.has(parent)) {
+      diagnostics.push(createDiagnostic({ code: 'VSA_E_UNKNOWN_REF', file: resource.file, path: 'menu.parent', message: `上级菜单 "${parent}" 不是已声明的资源`, hint: 'parent 写另一个资源的 id', near: { value: parent, options: [...ids.keys()] } }))
+    } else parents.set(resource.id, [parent])
+  }
+  for (const cycle of findCycles(parents)) {
+    const first = resources.find((r) => r.id === cycle[0])
+    diagnostics.push(createDiagnostic({ code: 'VSA_E_CYCLE', file: first?.file ?? '', path: 'menu.parent', message: `菜单上级成环：${[...cycle, cycle[0]].join(' → ')}`, hint: '去掉环上任意一个 parent' }))
   }
 
   if (diagnostics.length > 0) {
-    diagnostics.sort((a, b) => a.file.localeCompare(b.file) || a.path.localeCompare(b.path) || a.code.localeCompare(b.code))
+    diagnostics.sort((a, b) => a.file.localeCompare(b.file) || a.path.localeCompare(b.path, 'en', { numeric: true }) || a.code.localeCompare(b.code))
     return { ok: false, diagnostics }
   }
   resources.sort((a, b) => a.menu.order - b.menu.order || a.id.localeCompare(b.id))
-  return { ok: true, model: { resources }, diagnostics: [] }
+  return { ok: true, model: deepFreeze({ resources, projects }), diagnostics: [] }
 }

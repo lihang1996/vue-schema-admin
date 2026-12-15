@@ -1,8 +1,6 @@
 import { createDiagnostic } from './diagnostic'
 import type { Diagnostic, ModelEntry } from './types'
 
-/** 资源模型文件的位置约定：model/<资源目录>/model.ts。 */
-const MODEL_FILE = /^model\/[a-z][a-z0-9-]*\/model\.ts$/
 /** 数据提供器文件的位置约定：app/api/<键>.ts，文件名即 provider 键。 */
 const PROVIDER_FILE = /^app\/api\/([a-z][a-z0-9-]*)\.ts$/
 
@@ -18,32 +16,14 @@ function defaultExport(mod: unknown): unknown {
 
 /**
  * 从模块表（import.meta.glob 的结果，或 Node 侧逐个 import 的结果）中取出待编译的模型。
- * 不符合位置约定的文件产生诊断，而不是被静默跳过。
+ * 文件位置约定（资源、视图、项目覆盖）由 compileModel 检查，不符合的文件产生诊断而不是被静默跳过。
  *
  * @example
  * collectModels({ '/model/product/model.ts': { default: product } })
- * // { entries: [{ file: 'model/product/model.ts', value: product }], diagnostics: [] }
+ * // [{ file: 'model/product/model.ts', value: product }]
  */
-export function collectModels(modules: Readonly<Record<string, unknown>>): { entries: ModelEntry[]; diagnostics: Diagnostic[] } {
-  const entries: ModelEntry[] = []
-  const diagnostics: Diagnostic[] = []
-  for (const [key, mod] of Object.entries(modules)) {
-    const file = normalizeFile(key)
-    if (!MODEL_FILE.test(file)) {
-      diagnostics.push(
-        createDiagnostic({
-          code: 'VSA_E_MODEL_FILE',
-          file,
-          path: '',
-          message: '无法识别的模型文件位置',
-          hint: '资源模型放在 model/<资源目录>/model.ts，目录名使用小写字母、数字与连字符',
-        }),
-      )
-      continue
-    }
-    entries.push({ file, value: defaultExport(mod) })
-  }
-  return { entries, diagnostics }
+export function collectModels(modules: Readonly<Record<string, unknown>>): ModelEntry[] {
+  return Object.entries(modules).map(([key, mod]) => ({ file: normalizeFile(key), value: defaultExport(mod) }))
 }
 
 /** 从文件路径得到 provider 键；不符合约定时返回 null。 */

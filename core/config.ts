@@ -10,11 +10,13 @@ export interface AppConfig {
   readonly pageSize: 20 | 50 | 100
   readonly locale: string
   readonly timeZone: string
+  /** 选用的项目覆盖（model/<资源>/project/<项目>.ts 的文件名）；null 表示只用基础定义。 */
+  readonly project: string | null
 }
 
 export type UserConfig = Partial<AppConfig>
 
-const KEYS: readonly (keyof AppConfig)[] = ['title', 'base', 'homePath', 'pageSize', 'locale', 'timeZone']
+const KEYS: readonly (keyof AppConfig)[] = ['title', 'base', 'homePath', 'pageSize', 'locale', 'timeZone', 'project']
 
 /** 配置写错时抛出；message 指明键名与修复方式。 */
 export class ConfigError extends Error {
@@ -64,6 +66,10 @@ export function resolveConfig(defaults: AppConfig, user: unknown): AppConfig {
   if (homePath !== null && (typeof homePath !== 'string' || !homePath.startsWith('/'))) {
     throw new ConfigError('配置 homePath 必须是以 / 开头的路径，或 null')
   }
+  const project = merged.project
+  if (project !== null && (typeof project !== 'string' || !/^[a-z][a-z0-9-]*$/.test(project))) {
+    throw new ConfigError('配置 project 必须是项目名（小写字母开头，只含小写字母、数字与连字符），或 null')
+  }
   const pageSize = merged.pageSize
   if (pageSize !== 20 && pageSize !== 50 && pageSize !== 100) throw new ConfigError('配置 pageSize 只能是 20、50 或 100')
 
@@ -74,6 +80,7 @@ export function resolveConfig(defaults: AppConfig, user: unknown): AppConfig {
     pageSize,
     locale: text('locale'),
     timeZone: text('timeZone'),
+    project,
   }
 }
 

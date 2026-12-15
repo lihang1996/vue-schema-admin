@@ -29,7 +29,7 @@ function setup(list: DataProvider['list']) {
 
 let current: ReturnType<typeof setup> | null = null
 afterEach(() => {
-  current?.unmount()
+  current?.dispose()
   current = null
   vi.restoreAllMocks()
 })
@@ -54,7 +54,7 @@ describe('createAdminApp + resource-view', () => {
     expect(document.title).toBe('商品 · 零售后台')
 
     const [query, ctx] = list.mock.calls[0] ?? []
-    expect(query).toEqual({ page: 1, pageSize: 20 })
+    expect(query).toEqual({ page: 1, pageSize: 20, filters: [], sort: [{ field: 'id', dir: 'asc' }], cursor: null })
     expect(ctx?.requestId).toMatch(/^req_/)
     expect(ctx?.signal).toBeInstanceOf(AbortSignal)
   })
@@ -68,7 +68,7 @@ describe('createAdminApp + resource-view', () => {
     next?.click()
     await flushPromises()
     expect(window.location.search).toBe('?page=2')
-    expect(list).toHaveBeenLastCalledWith({ page: 2, pageSize: 20 }, expect.anything())
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, pageSize: 20, cursor: null }), expect.anything())
     expect(document.body.textContent).toContain('第 21–23 条，共 23 条')
     expect([...document.querySelectorAll('button')].find((b) => b.textContent?.includes('下一页'))?.disabled).toBe(true)
   })

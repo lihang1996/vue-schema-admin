@@ -282,6 +282,7 @@ export function compileModel(entries: readonly ModelEntry[], providerKeys: reado
         icon: resource.menu.icon ?? 'list',
         order: resource.menu.order ?? 0,
         parent: resource.menu.parent ?? null,
+        ability: resource.menu.ability ?? null,
       },
       fields: resource.fields,
       sources: merge.sources,

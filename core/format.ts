@@ -61,6 +61,10 @@ export function formatCell(field: FieldDef, value: unknown, ctx: FormatContext):
       return text === null ? cell('无效金额', { invalid: true, tone: 'danger' }) : cell(text)
     }
     case 'enum': {
+      if (Array.isArray(value)) {
+        if (value.length === 0) return cell(field.emptyText ?? '未填写', { empty: true })
+        return cell(value.map((item) => field.options.find((option) => option.value === item)?.label ?? String(item)).join('、'))
+      }
       const option = field.options.find((item) => item.value === value)
       // 已下线的枚举值在旧记录中仍可读：显示原始值，色调为中性。
       return option ? cell(option.label, { tone: option.tone ?? 'neutral' }) : cell(String(value), { tone: 'neutral' })
@@ -105,4 +109,25 @@ export function parseMinorUnits(text: string, scale: number): ParsedMinorUnits {
   const value = Number(`${sign}${digits}`)
   if (!Number.isSafeInteger(value)) return { ok: false, reason: 'range' }
   return { ok: true, value: Object.is(value, -0) ? 0 : value }
+}
+
+/**
+ * 最小单位整数 → 输入框文本（无币种符号、无千分位），字符串运算。
+ *
+ * @example
+ * minorToText(4990, 2) // '49.90'
+ * minorToText(-5, 2) // '-0.05'
+ */
+export function minorToText(value: number, scale: number): string {
+  if (!Number.isSafeInteger(value)) return ''
+  const negative = value < 0
+  const digits = String(Math.abs(value)).padStart(scale + 1, '0')
+  const whole = digits.slice(0, digits.length - scale)
+  const fraction = scale > 0 ? `.${digits.slice(digits.length - scale)}` : ''
+  return `${negative ? '-' : ''}${whole}${fraction}`
+}
+
+/** 币种符号；未知币种返回代码本身。 */
+export function currencySymbol(currency: string): string {
+  return CURRENCY_SYMBOL[currency] ?? currency
 }

@@ -1,6 +1,7 @@
 /**
  * 依赖矩阵与消费复核（T2.2、T2.5）：把 artifacts/ 下的同一份 tgz 装进仓库外的空目录，分别验证
- *   E1 纯核心（npm）、E4 纯服务端（npm）、E2 零售前端（npm 与 pnpm）、N02 前端已有不兼容的 Fastify 4（npm）。
+ *   E1 纯核心（npm）、E4 纯服务端（npm）、E2 零售前端（npm 与 pnpm）、N02 前端已有不兼容的 Fastify 4（npm）、
+ *   E03 缺 element-plus 与 N04 补齐后的单一 Vue 与样式隔离（npm）。
  * 每个环境记录：安装命令、锁文件中的包名、禁止出现的包、运行结果。报告写入 artifacts/consumer-report.json。
  *
  * 用法：node scripts/verify-consumers.mjs（先运行 node scripts/pack.mjs）
@@ -58,6 +59,43 @@ function lockedNames(dir) {
     for (const m of section.matchAll(/^ {2}'?((?:@[^@/\s]+\/)?[^@\s']+)@/gm)) names.add(m[1])
   }
   return [...names].sort()
+}
+
+/**
+ * 找出不限定在实例根节点内的规则：选择器里既没有 .vsa / data-vsa，也不是 .el-*（Element Plus 组件自身）。
+ * 关键帧与 @font-face 不算。返回选择器与它声明的属性名。
+ */
+function globalRules(css) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const out = []
+  const stack = []
+  let buf = ''
+  let current = null
+  for (const ch of text) {
+    if (ch === '{') {
+      const head = buf.trim()
+      buf = ''
+      const inFrames = stack.some((s) => s.startsWith('@keyframes') || s.startsWith('@font-face'))
+      if (head.startsWith('@') || inFrames) {
+        stack.push(head.startsWith('@') ? head : 'frame')
+        continue
+      }
+      const loose = head.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => !/\.vsa|data-vsa|\.el-/.test(s))
+      current = loose.length > 0 ? { selector: loose.join(', '), props: [] } : null
+      stack.push('rule')
+    } else if (ch === '}') {
+      const top = stack.pop()
+      if (top === 'rule' && current) {
+        current.props.push(...buf.split(';').map((d) => d.split(':')[0].trim()).filter(Boolean))
+        out.push(current)
+        current = null
+      }
+      buf = ''
+    } else {
+      buf += ch
+    }
+  }
+  return out
 }
 
 function distHashes(dir) {
@@ -152,6 +190,26 @@ for (const pm of ['npm', 'pnpm']) {
   const build = sh(dir, 'npx', ['vsa', 'build'])
   const named = build.code === 1 && build.out.includes('element-plus') && build.out.includes(`${PKG}/pages`)
   record({ name: 'E03 缺少 element-plus · npm', cases: ['E03'], steps: [install, dev, { ...build, code: named ? 0 : 1, expected: '以 1 退出并指明入口与包名' }], installed: lockedNames(dir), forbidden: ['element-plus'] })
+
+  // N04：在同一个项目里补齐 element-plus 后能构建；只装一份 Vue；样式不越出实例根节点。
+  const fix = sh(dir, 'npm', ['install', '--save-exact', 'element-plus@2.14.9'])
+  const rebuild = sh(dir, 'npx', ['vsa', 'build'])
+  const lock = JSON.parse(readFileSync(path.join(dir, 'package-lock.json'), 'utf8')).packages ?? {}
+  const vueCopies = Object.keys(lock).filter((key) => /(^|\/)node_modules\/vue$/.test(key))
+  const own = globalRules(readFileSync(path.join(dir, 'node_modules', PKG, 'dist/style.css'), 'utf8'))
+  const assets = rebuild.code === 0 ? readdirSync(path.join(dir, 'dist/assets')).filter((f) => f.endsWith('.css')) : []
+  const bundled = assets.flatMap((f) => globalRules(readFileSync(path.join(dir, 'dist/assets', f), 'utf8')))
+  // 最终产物（含 Element Plus 表格样式）里不能有任何全局规则：不写 :root、html、body、通配符。
+  const foreign = bundled
+  const scoped = { code: own.length === 0 && foreign.length === 0 ? 0 : 1, command: '检查样式选择器', ms: 0, out: JSON.stringify({ own, foreign }).slice(0, 2000) }
+  record({
+    name: 'N04 补齐后构建 · 一份 Vue · 样式限定在实例内 · npm',
+    cases: ['N04'],
+    steps: [fix, rebuild, { code: vueCopies.length === 1 ? 0 : 1, command: '统计锁文件中的 vue', ms: 0, out: vueCopies.join('\n') }, scoped],
+    installed: lockedNames(dir),
+    forbidden: [],
+    extra: { vueCopies, ownGlobalRules: own.length, foreignGlobalRules: foreign },
+  })
 }
 
 writeFileSync(path.join(artifacts, 'consumer-report.json'), `${JSON.stringify(report, null, 2)}\n`)

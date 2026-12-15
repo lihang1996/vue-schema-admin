@@ -32,8 +32,16 @@ const FORM_CONTROL: Readonly<Record<FieldDef['kind'], ControlKey>> = {
 export function filterControl(field: FieldDef, op: FilterOp): ControlKey {
   if (op === 'between') return 'range'
   if (op === 'in') return field.kind === 'enum' ? 'multi-select' : 'text'
-  return FORM_CONTROL[field.kind]
+  return formControl(field)
 }
+
+/** 表单控件：多选枚举用 multi-select，其余按类型分配。 */
+export function formControl(field: FieldDef): ControlKey {
+  return field.kind === 'enum' && field.multiple === true ? 'multi-select' : FORM_CONTROL[field.kind]
+}
+
+/** 默认区块标题。 */
+export const DEFAULT_GROUP = '基本信息'
 
 export function listColumn(field: FieldDef, override?: { readonly width?: number; readonly align?: 'left' | 'right' }): CompiledColumn {
   const list = field.list === false || field.list === undefined ? {} : field.list
@@ -50,7 +58,15 @@ export function listColumn(field: FieldDef, override?: { readonly width?: number
 
 export function filterItem(field: FieldDef): FilterPlanItem | null {
   if (!field.filter) return null
-  return { id: field.id, label: field.label, op: field.filter.op, required: field.filter.required ?? false, control: filterControl(field, field.filter.op), field }
+  return {
+    id: field.id,
+    label: field.label,
+    op: field.filter.op,
+    required: field.filter.required ?? false,
+    sensitive: field.filter.sensitive ?? false,
+    control: filterControl(field, field.filter.op),
+    field,
+  }
 }
 
 function formPlan(resource: ResourceDef, scene: 'create' | 'edit'): FormPlan {
@@ -64,9 +80,10 @@ function formPlan(resource: ResourceDef, scene: 'create' | 'edit'): FormPlan {
     const mode = scene === 'create' ? (form?.create ?? (isIdentity ? 'hidden' : 'editable')) : (form?.edit ?? (isIdentity ? 'readonly' : 'editable'))
     if (mode === 'hidden') continue
     // 3. 控件分配
-    const control = FORM_CONTROL[field.kind]
-    // 4. 约束绑定：只读字段不要求必填；默认值只用于新增
-    const required = mode === 'editable' && (form?.required ?? false)
+    const control = form?.control ?? formControl(field)
+    // 4. 约束绑定：只读字段不要求必填；required 可只作用于一个场景；默认值只用于新增
+    const declared = form?.required ?? false
+    const required = mode === 'editable' && (declared === true || declared === scene)
     const defaultValue = scene === 'create' && 'default' in field ? field.default : undefined
     items.push({
       id: field.id,
@@ -78,6 +95,8 @@ function formPlan(resource: ResourceDef, scene: 'create' | 'edit'): FormPlan {
       default: defaultValue,
       dependsOn: form?.dependsOn ?? [],
       help: form?.help ?? null,
+      group: form?.group ?? DEFAULT_GROUP,
+      lock: null,
       field,
     })
   }

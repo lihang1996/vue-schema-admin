@@ -1,10 +1,13 @@
 /*
  * 语义令牌（docs/ui-design.md §3）。组件只引用这些变量，不写死颜色。
- * 浅色为默认；系统为暗色时自动切换；宿主可在任意祖先元素上写 data-vsa-theme="light|dark" 固定主题。
- * 品牌色替换只覆盖 primary、primary-hover、primary-subtle、on-primary、link 五个令牌。
+ * 令牌只定义在实例根节点 .vsa-app 上，不写 :root、html、body，不改宿主页面（N04）。
+ * 浅色为默认；系统为暗色时自动切换；config.theme 或宿主在实例根节点、任意祖先上写 data-vsa-theme="light|dark" 可固定主题，
+ * 写在实例根节点上的优先于祖先上的。
+ * 品牌色替换只覆盖 primary、primary-hover、primary-subtle、on-primary、link 五个令牌，写在 .vsa-app 上，例如：
+ *   .vsa-app { --vsa-primary: #1f6f78; --vsa-primary-hover: #185a62; --vsa-primary-subtle: #e3f0f1; --vsa-on-primary: #fff; --vsa-link: #1f6f78; }
+ * 下面的主题规则都用 :where() 压到与 .vsa-app 相同的优先级，所以宿主写在后面的覆盖在明暗两种主题下都生效。
  */
-:root,
-[data-vsa-theme='light'] {
+.vsa-app {
   --vsa-bg: #f6f4ef;
   --vsa-surface: #ffffff;
   --vsa-sunken: #f0ece5;
@@ -45,7 +48,40 @@
   color-scheme: light;
 }
 
-[data-vsa-theme='dark'] {
+@media (prefers-color-scheme: dark) {
+  .vsa-app:where(:not([data-vsa-theme='light']):not([data-vsa-theme='light'] *)) {
+    --vsa-bg: #161412;
+    --vsa-surface: #1f1c19;
+    --vsa-sunken: #2c2824;
+    --vsa-text: #f2eee8;
+    --vsa-text-2: #b3aa9d;
+    --vsa-border: #3a3530;
+    --vsa-divider: #3a3530;
+    --vsa-primary: #f07a45;
+    --vsa-primary-hover: #f48e60;
+    --vsa-primary-subtle: #3a2318;
+    --vsa-on-primary: #1a1210;
+    --vsa-link: #f59a6e;
+    --vsa-row-selected: #2b211a;
+    --vsa-success: #b5d68a;
+    --vsa-success-bg: #26301b;
+    --vsa-warning: #f0b35a;
+    --vsa-warning-bar: #e39b3a;
+    --vsa-warning-bg: #3a2c16;
+    --vsa-danger: #ff8a7a;
+    --vsa-disabled: #6e665c;
+    --vsa-rail: #0f0e0c;
+    --vsa-rail-active: #2a2622;
+    --vsa-rail-text: #a39b8f;
+    --vsa-scrim: rgba(0, 0, 0, 0.5);
+    --vsa-shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.5);
+
+    color-scheme: dark;
+  }
+}
+
+:where([data-vsa-theme='dark']) .vsa-app,
+.vsa-app:where([data-vsa-theme='dark']) {
   --vsa-bg: #161412;
   --vsa-surface: #1f1c19;
   --vsa-sunken: #2c2824;
@@ -75,34 +111,32 @@
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-vsa-theme='light']) {
-    --vsa-bg: #161412;
-    --vsa-surface: #1f1c19;
-    --vsa-sunken: #2c2824;
-    --vsa-text: #f2eee8;
-    --vsa-text-2: #b3aa9d;
-    --vsa-border: #3a3530;
-    --vsa-divider: #3a3530;
-    --vsa-primary: #f07a45;
-    --vsa-primary-hover: #f48e60;
-    --vsa-primary-subtle: #3a2318;
-    --vsa-on-primary: #1a1210;
-    --vsa-link: #f59a6e;
-    --vsa-row-selected: #2b211a;
-    --vsa-success: #b5d68a;
-    --vsa-success-bg: #26301b;
-    --vsa-warning: #f0b35a;
-    --vsa-warning-bar: #e39b3a;
-    --vsa-warning-bg: #3a2c16;
-    --vsa-danger: #ff8a7a;
-    --vsa-disabled: #6e665c;
-    --vsa-rail: #0f0e0c;
-    --vsa-rail-active: #2a2622;
-    --vsa-rail-text: #a39b8f;
-    --vsa-scrim: rgba(0, 0, 0, 0.5);
-    --vsa-shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.5);
+.vsa-app:where([data-vsa-theme='light']) {
+  --vsa-bg: #f6f4ef;
+  --vsa-surface: #ffffff;
+  --vsa-sunken: #f0ece5;
+  --vsa-text: #22201c;
+  --vsa-text-2: #6b655c;
+  --vsa-border: #dcd6cc;
+  --vsa-divider: #e7e2d9;
+  --vsa-primary: #c2410c;
+  --vsa-primary-hover: #a8380a;
+  --vsa-primary-subtle: #fbede4;
+  --vsa-on-primary: #ffffff;
+  --vsa-link: #b03a0a;
+  --vsa-row-selected: #fbf3ec;
+  --vsa-success: #3f6212;
+  --vsa-success-bg: #eef4e2;
+  --vsa-warning: #b45309;
+  --vsa-warning-bar: #e39b3a;
+  --vsa-warning-bg: #fdf0dc;
+  --vsa-danger: #b42318;
+  --vsa-disabled: #8f877b;
+  --vsa-rail: #22201c;
+  --vsa-rail-active: #3a3631;
+  --vsa-rail-text: #bdb6aa;
+  --vsa-scrim: rgba(34, 32, 28, 0.34);
+  --vsa-shadow-overlay: 0 24px 60px rgba(34, 32, 28, 0.22);
 
-    color-scheme: dark;
-  }
+  color-scheme: light;
 }

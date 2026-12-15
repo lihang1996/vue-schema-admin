@@ -39,6 +39,7 @@ function typeError(field: FieldDef, value: unknown): string | null {
     case 'money':
       return typeof value === 'number' && Number.isSafeInteger(value) ? null : `${field.label}必须是金额（最小单位的整数）`
     case 'enum':
+      if (field.multiple === true) return Array.isArray(value) && value.every((item) => typeof item === 'string') ? null : `${field.label}必须是选项值的列表`
       return typeof value === 'string' ? null : `${field.label}必须是选项值`
     case 'boolean':
       return typeof value === 'boolean' ? null : `${field.label}必须是“是”或“否”`
@@ -60,14 +61,25 @@ function amount(field: FieldDef, minor: number): string {
  * checkValue(priceField, 4990, { required: true }) // null
  * checkValue(priceField, undefined, { required: true }) // { code: 'required', message: '售价必填' }
  */
-export function checkValue(field: FieldDef, value: unknown, options: { readonly required: boolean }): RuleError | null {
-  if (isEmpty(value)) return options.required ? { code: 'required', message: `${field.label}必填` } : null
+export function checkValue(
+  field: FieldDef,
+  value: unknown,
+  options: { readonly required: boolean; readonly choices?: readonly { readonly value: string }[] | undefined },
+): RuleError | null {
+  // 多选的空数组是合法数据（清空已选），只在必填时报错。
+  const emptyList = Array.isArray(value) && value.length === 0
+  if (isEmpty(value) || emptyList) return options.required ? { code: 'required', message: `${field.label}必填` } : null
 
   const wrongType = typeError(field, value)
   if (wrongType) return { code: 'type', message: wrongType }
 
-  if (field.kind === 'enum' && !field.options.some((option) => option.value === value)) {
-    return { code: 'oneOf', message: `${field.label}不是可选的值` }
+  if (field.kind === 'enum') {
+    // 远程候选：调用方传入当前加载到的候选；没有传入时只做类型检查，由服务端兜底。
+    const choices = options.choices ?? (field.source === 'provider' ? null : field.options)
+    const values = Array.isArray(value) ? (value as readonly string[]) : [value as string]
+    if (choices && !values.every((item) => choices.some((option) => option.value === item))) {
+      return { code: 'oneOf', message: `${field.label}不是可选的值` }
+    }
   }
 
   const rules = field.rules

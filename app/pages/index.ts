@@ -1,7 +1,7 @@
 /**
  * ./pages 入口：浏览器侧。依赖 vue、vue-router、element-plus；不得引入任何 Node 或服务端模块。
  */
-import { createApp, defineComponent, h, ref, type App, type VNode } from 'vue'
+import { createApp, defineComponent, h, ref, type App, type Component, type VNode } from 'vue'
 import { createRouter, createWebHistory, type Router, type RouteRecordRaw } from 'vue-router'
 import { localeContextKey } from 'element-plus'
 import en from 'element-plus/es/locale/lang/en'
@@ -12,14 +12,32 @@ import { formatDiagnostic } from '../../core/diagnostic'
 import { collectProviders } from '../../core/entries'
 import { prepareApp } from '../../core/prepare'
 import type { Diagnostic } from '../../core/types'
+import { claimElement, claimRouting, Disposer } from './boot'
+import { assertSessionSource, type SessionSource } from './common/auth'
 import { ADMIN_CONTEXT, createId, type AdminContext } from './common/context'
-import Dashboard from './dashboard/dashboard.vue'
+import { brandWarning } from './common/contrast'
+import { createQueryParamHistory } from './common/history'
+import { createNotifier } from './common/notify'
+import { createQueryClient, type QueryClient } from './common/query'
+import { createRequestClient, type RequestFn } from './common/request'
+import Root from './dashboard/root.vue'
 import DiagnosticsView from './dashboard/views/diagnostics-view.vue'
 import NotFoundView from './dashboard/views/not-found-view.vue'
 import ResourceView from './dashboard/views/resource-view/resource-view.vue'
 import type { DataProvider } from './provider'
+import { createSessionStore, type SessionStore } from './store/session'
+import { checkWiring } from './common/wiring'
+import { createControlRegistry } from './widgets/controls/registry'
 
-export type { DataProvider, ListQuery, ListResult, ProviderContext } from './provider'
+export type { Condition, DataProvider, ListQuery, ListResult, ProviderContext, Receipt, RecordResult, SortSpec, UpdateContext, WriteContext } from './provider'
+export type { ControlEmits, ControlProps } from './widgets/controls/contract'
+export type { SessionInfo, SessionSource, WorkspaceInfo } from './common/auth'
+export type { QueryClient, QueryKey, QueryState } from './common/query'
+export { RequestError } from './common/request'
+export type { FieldError, RequestErrorKind, RequestFn, RequestOptions } from './common/request'
+export type { SessionStore } from './store/session'
+export { createQueryClient } from './common/query'
+export { classifyError, createRequestClient } from './common/request'
 
 export interface AdminAppOptions {
   /** config/config.default.ts 的默认导出；不传时全部使用框架默认值。 */
@@ -28,15 +46,36 @@ export interface AdminAppOptions {
   readonly models: Readonly<Record<string, unknown>>
   /** import.meta.glob('/app/api/*.ts', { eager: true }) 的结果；文件名即 provider 键。 */
   readonly providers: Readonly<Record<string, unknown>>
+  /** 宿主的会话来源。不传时不做前端权限裁剪（数据范围仍由服务端决定）。 */
+  readonly session?: SessionSource
+  /** 宿主自己的请求客户端。传入后续期与登录过期提示由宿主负责，框架只做错误分类与展示。 */
+  readonly request?: RequestFn
+  /** 宿主共享的查询客户端（同页多个实例共用）。实例销毁只移除自己的缓存。 */
+  readonly queryClient?: QueryClient
+  /**
+   * 同页放多个实例时，每个实例一个键：路由状态存进地址栏参数 vsa.<键>，前进后退互不干扰，
+   * 并且只渲染内容区（不渲染导航栏）。不传时独占地址路径，渲染完整外壳。
+   */
+  readonly urlKey?: string
+  /**
+   * 自定义控件：键为 form.control 中写的控件键，值为 Vue 组件（契约见 ControlProps）。
+   * 也可以用内置键（text、money、select…）替换内置控件。
+   */
+  readonly controls?: Readonly<Record<string, Component>>
 }
 
 export interface AdminApp {
+  readonly id: string
   readonly app: App
   /** 定义有错时为 null，此时挂载的是诊断页。 */
   readonly router: Router | null
+  /** 定义有错时为 null。 */
+  readonly session: SessionStore | null
   readonly diagnostics: readonly Diagnostic[]
+  /** 挂载并开始读取身份；身份就绪前不请求任何业务数据。同一元素或同一实例重复挂载会抛错。 */
   mount(target: string | Element): AdminApp
-  unmount(): void
+  /** 取消在途请求、释放订阅与计时器、卸载界面。不关闭宿主路由，不清空宿主查询客户端里的其他缓存。可重复调用。 */
+  dispose(): void
 }
 
 /**
@@ -53,9 +92,13 @@ export interface AdminApp {
  *   config,
  *   models: import.meta.glob('/model/**\/*.ts', { eager: true }),
  *   providers: import.meta.glob('/app/api/*.ts', { eager: true }),
+ *   session: { load: () => fetch('/api/session').then((r) => (r.ok ? r.json() : null)) },
  * }).mount('#app')
  */
 export function createAdminApp(options: AdminAppOptions): AdminApp {
+  if (options.session !== undefined) assertSessionSource(options.session)
+  const appId = createId('app')
+  const disposer = new Disposer()
   const collected = collectProviders(options.providers)
   const prepared = prepareApp({
     config: options.config,
@@ -64,28 +107,66 @@ export function createAdminApp(options: AdminAppOptions): AdminApp {
     diagnostics: collected.diagnostics,
   })
   const locale = prepared.config.locale.toLowerCase().startsWith('zh') ? zhCn : en
+  const controls = createControlRegistry(options.controls ?? {})
+  const wiring = prepared.ok ? checkWiring(prepared.model, controls, collected.providers as ReadonlyMap<string, DataProvider>) : []
+  const diagnostics = prepared.ok ? wiring : prepared.diagnostics
+  const theme = prepared.config.theme
 
   const wrap = (child: () => VNode) =>
     defineComponent({
       name: 'VsaRoot',
-      setup: () => () => h('div', { class: 'vsa-app' }, [child()]),
+      setup: () => () => h('div', { class: 'vsa-app', 'data-vsa-app': appId, ...(theme === 'auto' ? {} : { 'data-vsa-theme': theme }) }, [child()]),
     })
 
-  if (!prepared.ok) {
-    const report = prepared.diagnostics.map(formatDiagnostic).join('\n\n')
-    console.error(`[vsa] 后台没有启动，发现 ${prepared.diagnostics.length} 处定义错误：\n\n${report}`)
-    const app = createApp(wrap(() => h(DiagnosticsView, { diagnostics: prepared.diagnostics, title: prepared.config.title })))
+  if (!prepared.ok || diagnostics.length > 0) {
+    const report = diagnostics.map(formatDiagnostic).join('\n\n')
+    console.error(`[vsa] 后台没有启动，发现 ${diagnostics.length} 处定义错误：\n\n${report}`)
+    const app = createApp(wrap(() => h(DiagnosticsView, { diagnostics, title: prepared.config.title })))
     app.provide(localeContextKey, ref(locale))
-    return handle(app, null, prepared.diagnostics)
+    return handle({ id: appId, app, router: null, session: null, diagnostics, disposer, start: () => undefined })
   }
 
   const { config, model } = prepared
+  const urlKey = options.urlKey ?? null
+  disposer.add(claimRouting(appId, urlKey))
+
+  const ownQueries = options.queryClient === undefined
+  const queries = options.queryClient ?? createQueryClient()
+  // 共享客户端只移除本实例的缓存；自有客户端整体释放。
+  disposer.add(() => (ownQueries ? queries.dispose() : queries.remove([appId])))
+
+  const session = createSessionStore({ appId, source: options.session ?? null, queries })
+  disposer.add(() => session.dispose())
+
+  const hostRequest = options.request
+  const notifier = createNotifier(hostRequest ? { hostOwned: ['unauthorized'] } : {})
+  disposer.add(() => notifier.dispose())
+
+  const source = options.session
+  const request =
+    hostRequest ??
+    createRequestClient({
+      baseURL: config.apiBase,
+      timeout: config.requestTimeout,
+      auth: {
+        ...(source?.headers ? { headers: () => source.headers?.() ?? {} } : {}),
+        ...(source?.refresh ? { refresh: () => source.refresh?.() ?? Promise.resolve(false) } : {}),
+        onExpired: () => session.expire(),
+      },
+    })
+
   const context: AdminContext = {
-    appId: createId('app'),
+    appId,
     config,
     model,
     // collectProviders 已确认每个值都带 list 方法。
     providers: collected.providers as ReadonlyMap<string, DataProvider>,
+    session,
+    queries,
+    request,
+    notifier,
+    embedded: urlKey !== null,
+    controls,
   }
 
   const first = model.resources[0]
@@ -97,42 +178,68 @@ export function createAdminApp(options: AdminAppOptions): AdminApp {
         name: `vsa:${resource.id}`,
         component: ResourceView,
         props: { resourceId: resource.id },
-        meta: { title: resource.menu.label },
+        meta: { title: resource.menu.label, resourceId: resource.id },
       }),
     ),
     { path: '/:pathMatch(.*)*', name: 'vsa:not-found', component: NotFoundView, meta: { title: '没有这个页面' } },
   ]
-  const router = createRouter({ history: createWebHistory(config.base), routes })
-  router.afterEach((to) => {
-    if (typeof document === 'undefined') return
-    const title = typeof to.meta['title'] === 'string' ? to.meta['title'] : ''
-    document.title = title ? `${title} · ${config.title}` : config.title
-  })
+  const queryHistory = urlKey === null ? null : createQueryParamHistory(urlKey)
+  const history = queryHistory ?? createWebHistory(config.base)
+  const router = createRouter({ history, routes })
+  queryHistory?.attach(router)
+  disposer.add(() => history.destroy())
+  if (urlKey === null) {
+    router.afterEach((to) => {
+      if (typeof document === 'undefined') return
+      const title = typeof to.meta['title'] === 'string' ? to.meta['title'] : ''
+      document.title = title ? `${title} · ${config.title}` : config.title
+    })
+  }
 
-  const app = createApp(wrap(() => h(Dashboard)))
+  const app = createApp(wrap(() => h(Root)))
   app.provide(localeContextKey, ref(locale))
   app.provide(ADMIN_CONTEXT, context)
   app.use(router)
-  return handle(app, router, [])
+  return handle({ id: appId, app, router, session, diagnostics: [], disposer, start: () => void session.start() })
 }
 
-function handle(app: App, router: Router | null, diagnostics: readonly Diagnostic[]): AdminApp {
+function handle(input: {
+  id: string
+  app: App
+  router: Router | null
+  session: SessionStore | null
+  diagnostics: readonly Diagnostic[]
+  disposer: Disposer
+  start: () => void
+}): AdminApp {
+  const { id, app, disposer } = input
   let mounted = false
   const self: AdminApp = {
+    id,
     app,
-    router,
-    diagnostics,
+    router: input.router,
+    session: input.session,
+    diagnostics: input.diagnostics,
     mount(target) {
+      if (disposer.disposed) throw new Error(`[vsa] 实例 ${id} 已释放，不能再挂载`)
+      if (mounted) throw new Error(`[vsa] 实例 ${id} 已经挂载，不能重复挂载`)
       const el = typeof target === 'string' ? document.querySelector(target) : target
       if (!el) throw new Error(`[vsa] 找不到挂载点 "${String(target)}"，请确认页面中存在该元素`)
+      disposer.add(claimElement(el, id))
       app.mount(el)
       mounted = true
+      disposer.add(() => {
+        app.unmount()
+        mounted = false
+      })
+      const root = el.querySelector('.vsa-app')
+      const warning = root ? brandWarning(root) : null
+      if (warning) console.warn(warning)
+      input.start()
       return self
     },
-    unmount() {
-      if (!mounted) return
-      app.unmount()
-      mounted = false
+    dispose() {
+      disposer.run()
     },
   }
   return self

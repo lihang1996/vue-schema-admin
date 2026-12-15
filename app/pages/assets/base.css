@@ -40,6 +40,19 @@
   --el-border-radius-base: var(--vsa-radius-input);
   --el-font-family: var(--vsa-font);
   --el-mask-color: var(--vsa-scrim);
+  /*
+   * 不加载 Element Plus 的 base 样式（它在 :root 上写变量与 color-scheme，会改到宿主页面），
+   * 表格与滚动条用到的其余基础变量在这里补齐，只作用于实例内。
+   */
+  --el-color-info: var(--vsa-text-2);
+  --el-disabled-text-color: var(--vsa-disabled);
+  --el-box-shadow-light: 0 0 12px rgba(0, 0, 0, 0.12);
+  --el-font-size-base: 14px;
+  --el-font-size-small: 13px;
+  --el-font-size-extra-small: 12px;
+  --el-index-normal: 1;
+  --el-transition-duration: 0.3s;
+  --el-transition-duration-fast: 0.2s;
 
   min-height: 100vh;
   background: var(--vsa-bg);
@@ -161,4 +174,395 @@
 .vsa-tag--danger {
   background: color-mix(in srgb, var(--vsa-danger) 12%, var(--vsa-surface));
   color: var(--vsa-danger);
+}
+
+/* 状态块与提示块：列表、身份、切换工作区共用（ui-design.md §7「提示块」）。 */
+.vsa-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 72px 24px;
+  border-radius: var(--vsa-radius-card);
+  background: var(--vsa-surface);
+  text-align: center;
+}
+
+.vsa-state__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vsa-state__text {
+  margin: 0 0 8px;
+  max-width: 460px;
+  font-size: 13px;
+  color: var(--vsa-text-2);
+}
+
+.vsa-state__id {
+  font-size: 12px;
+  color: var(--vsa-text-2);
+}
+
+.vsa-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--vsa-radius-input);
+  font-size: 13px;
+}
+
+.vsa-notice--warning {
+  background: var(--vsa-warning-bg);
+  color: var(--vsa-text);
+}
+
+.vsa-notice__action {
+  border: 0;
+  background: transparent;
+  color: var(--vsa-link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.vsa-notice__id {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--vsa-text-2);
+}
+
+.vsa-notice--danger {
+  background: color-mix(in srgb, var(--vsa-danger) 10%, var(--vsa-surface));
+  color: var(--vsa-text);
+}
+
+.vsa-notice--success {
+  background: var(--vsa-success-bg);
+  color: var(--vsa-text);
+}
+
+.vsa-notice--info {
+  background: var(--vsa-sunken);
+  color: var(--vsa-text);
+}
+
+/* 次要按钮（取消）：下沉色底。危险按钮：危险色。 */
+.vsa-btn--quiet {
+  background: var(--vsa-bg);
+  font-weight: 500;
+}
+
+.vsa-btn--quiet:hover {
+  background: var(--vsa-sunken);
+}
+
+.vsa-btn--danger {
+  background: var(--vsa-danger);
+  color: var(--vsa-surface);
+}
+
+.vsa-btn--small {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.vsa-btn.is-busy {
+  cursor: progress;
+}
+
+.vsa-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: vsa-spin 0.7s linear infinite;
+}
+
+@keyframes vsa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsa-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* 表单项与输入框（ui-design.md §7 输入框）。 */
+.vsa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.vsa-field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vsa-text);
+}
+
+.vsa-field__required {
+  color: var(--vsa-danger);
+  font-weight: 500;
+}
+
+.vsa-field__help,
+.vsa-field__lock {
+  font-size: 12px;
+  color: var(--vsa-text-2);
+}
+
+.vsa-field__lock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vsa-field__error {
+  font-size: 13px;
+  color: var(--vsa-danger);
+}
+
+.vsa-input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--vsa-border);
+  border-radius: var(--vsa-radius-input);
+  background: var(--vsa-surface);
+  color: var(--vsa-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.vsa-input::placeholder {
+  color: var(--vsa-text-2);
+  opacity: 1;
+}
+
+.vsa-app .vsa-input:focus-visible,
+.vsa-app .vsa-input:focus,
+.vsa-app .vsa-affix:focus-within {
+  outline: none;
+  border-color: var(--vsa-primary);
+  box-shadow: 0 0 0 1px var(--vsa-primary), 0 0 0 4px var(--vsa-primary-subtle);
+}
+
+.vsa-input[aria-invalid='true'],
+.vsa-affix.is-invalid {
+  border: 1.5px solid var(--vsa-danger);
+}
+
+.vsa-input:disabled {
+  background: var(--vsa-sunken);
+  color: var(--vsa-disabled);
+  cursor: not-allowed;
+}
+
+.vsa-input[readonly],
+.vsa-affix.is-readonly {
+  background: var(--vsa-bg);
+}
+
+select.vsa-input {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B655C' stroke-width='2'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* 带前缀（币种符号）的输入框 */
+.vsa-affix {
+  display: flex;
+  align-items: stretch;
+  height: 42px;
+  border: 1px solid var(--vsa-border);
+  border-radius: var(--vsa-radius-input);
+  background: var(--vsa-surface);
+  overflow: hidden;
+}
+
+.vsa-affix__text {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--vsa-bg);
+  color: var(--vsa-text-2);
+  font-size: 14px;
+}
+
+.vsa-affix .vsa-input {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.vsa-app .vsa-affix .vsa-input:focus {
+  box-shadow: none;
+}
+
+/* 多选胶囊与分段控件 */
+.vsa-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 42px;
+  align-items: center;
+}
+
+.vsa-choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--vsa-border);
+  border-radius: 16px;
+  background: var(--vsa-surface);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.vsa-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vsa-choice.is-on {
+  border-color: var(--vsa-text);
+  background: var(--vsa-text);
+  color: var(--vsa-surface);
+}
+
+.vsa-choice:focus-within {
+  outline: 2px solid var(--vsa-primary);
+  outline-offset: 2px;
+}
+
+.vsa-choice.is-disabled {
+  cursor: not-allowed;
+  color: var(--vsa-disabled);
+}
+
+.vsa-segment {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 21px;
+  background: var(--vsa-sunken);
+  height: 42px;
+}
+
+.vsa-segment .vsa-choice {
+  border: 0;
+  background: transparent;
+  min-height: 36px;
+  border-radius: 18px;
+}
+
+.vsa-segment .vsa-choice.is-on {
+  background: var(--vsa-surface);
+  color: var(--vsa-text);
+  font-weight: 600;
+}
+
+/* 开关 */
+.vsa-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  cursor: pointer;
+}
+
+.vsa-switch__track {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--vsa-border);
+  transition: background 160ms;
+}
+
+.vsa-switch__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--vsa-surface);
+  transition: transform 160ms;
+}
+
+.vsa-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.vsa-switch input:checked + .vsa-switch__track {
+  background: var(--vsa-success);
+}
+
+.vsa-switch input:checked + .vsa-switch__track::after {
+  transform: translateX(16px);
+}
+
+.vsa-switch input:focus-visible + .vsa-switch__track {
+  outline: 2px solid var(--vsa-primary);
+  outline-offset: 2px;
+}
+
+.vsa-switch input:disabled + .vsa-switch__track {
+  opacity: 0.5;
+}
+
+.vsa-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vsa-range__sep {
+  color: var(--vsa-text-2);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsa-switch__track,
+  .vsa-switch__track::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .vsa-input,
+  .vsa-affix {
+    height: 44px;
+  }
+
+  .vsa-choice {
+    min-height: 44px;
+  }
 }

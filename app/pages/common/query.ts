@@ -77,7 +77,6 @@ interface Entry {
   readonly key: QueryKey
   readonly hash: string
   state: QueryState<unknown>
-  fn: QueryFn<unknown>
   inflight: Inflight | null
   readonly observers: Set<Observer>
   /** 直接调用 fetch 且尚未拿到结果的调用方数量。 */
@@ -86,6 +85,7 @@ interface Entry {
 }
 
 interface Observer {
+  readonly fn: QueryFn<unknown>
   enabled: boolean
   active: boolean
   readonly listener: (state: QueryState<unknown>) => void
@@ -187,15 +187,14 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
     return state.updatedAt !== null ? 'success' : 'idle'
   }
 
-  function ensure(key: QueryKey, fn: QueryFn<unknown>): Entry {
+  function ensure(key: QueryKey): Entry {
     if (disposed) throw new Error('[vsa] 查询客户端已释放')
     const hash = hashKey(key)
     let entry = entries.get(hash)
     if (!entry) {
-      entry = { key, hash, state: IDLE, fn, inflight: null, observers: new Set(), waiters: 0, gcTimer: null }
+      entry = { key, hash, state: IDLE, inflight: null, observers: new Set(), waiters: 0, gcTimer: null }
       entries.set(hash, entry)
     }
-    entry.fn = fn
     if (entry.gcTimer) {
       clearTimeout(entry.gcTimer)
       entry.gcTimer = null
@@ -218,12 +217,11 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
     inflight.controller.abort()
   }
 
-  function start(entry: Entry): Promise<unknown> {
+  function start(entry: Entry, fn: QueryFn<unknown>): Promise<unknown> {
     if (entry.inflight) return entry.inflight.promise
     const id = (seq += 1)
     const controller = new AbortController()
     const { signal } = controller
-    const fn = entry.fn
     const run = async (): Promise<unknown> => {
       for (let failures = 0; ; failures += 1) {
         try {
@@ -274,26 +272,26 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
 
   return {
     fetch<T>(key: QueryKey, fn: QueryFn<T>): Promise<T> {
-      const entry = ensure(key, fn as QueryFn<unknown>)
+      const entry = ensure(key)
       entry.waiters += 1
       const done = () => {
         entry.waiters -= 1
         scheduleGc(entry)
       }
-      const promise = start(entry) as Promise<T>
+      const promise = start(entry, fn) as Promise<T>
       promise.then(done, done)
       return promise
     },
 
     observe<T>(key: QueryKey, fn: QueryFn<T>, listener: (state: QueryState<T>) => void, opts: ObserveOptions = {}): QueryObserver<T> {
-      const entry = ensure(key, fn as QueryFn<unknown>)
+      const entry = ensure(key)
       const staleTime = opts.staleTime ?? 0
-      const observer: Observer = { enabled: opts.enabled ?? true, active: true, listener: listener as (state: QueryState<unknown>) => void }
+      const observer: Observer = { fn, enabled: opts.enabled ?? true, active: true, listener: listener as (state: QueryState<unknown>) => void }
       entry.observers.add(observer)
       const maybeFetch = () => {
         if (!observer.enabled || entry.inflight || !live(entry)) return
         const { updatedAt, stale } = entry.state
-        if (updatedAt === null || stale || Date.now() - updatedAt >= staleTime) void start(entry)
+        if (updatedAt === null || stale || Date.now() - updatedAt >= staleTime) void start(entry, fn)
       }
       maybeFetch()
       return {
@@ -301,8 +299,8 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
           return entry.state as QueryState<T>
         },
         async refetch() {
-          if (!live(entry)) return
-          await start(entry).catch(() => undefined)
+          if (!observer.active || !live(entry)) return
+          await start(entry, fn).catch(() => undefined)
         },
         setEnabled(enabled) {
           if (observer.enabled === enabled) return
@@ -323,7 +321,9 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
       each(filter, (entry) => {
         abortInflight(entry)
         entry.state = { ...entry.state, stale: true, fetching: false }
-        if ([...entry.observers].some((o) => o.enabled)) void start(entry)
+        // 同一键可能同时被详情和面板订阅，关闭面板后不能再调用它的闭包。
+        const observer = [...entry.observers].find((o) => o.enabled)
+        if (observer) void start(entry, observer.fn)
         else update(entry, {})
       })
     },

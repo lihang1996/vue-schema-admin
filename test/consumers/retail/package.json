@@ -8,5 +8,17 @@
     "build": "vsa build",
     "preview": "vsa preview",
     "typecheck": "tsc --noEmit"
+  },
+  "overrides": {
+    "@floating-ui/core": "1.8.0",
+    "@floating-ui/dom": "1.8.0",
+    "@floating-ui/utils": "0.2.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "@floating-ui/core": "1.8.0",
+      "@floating-ui/dom": "1.8.0",
+      "@floating-ui/utils": "0.2.12"
+    }
   }
 }

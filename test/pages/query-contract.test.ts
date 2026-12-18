@@ -332,3 +332,16 @@ describe('启用条件与资源释放', () => {
     expect(b.last().data).toBe('x')
   })
 })
+
+it('共享详情键的面板关闭后，失效只调用仍启用的详情查询', async () => {
+  const key = ['east', 'product', 'one', 'P-1001']
+  const detail = track(client, key, async () => '最新详情')
+  await flush()
+  const panel = track(client, key, async () => '面板')
+  await flush()
+  panel.observer.unsubscribe()
+  track(client, key, async () => '已禁用', { enabled: false })
+  client.invalidate(['east', 'product'])
+  await flush()
+  expect(detail.last().data).toBe('最新详情')
+})

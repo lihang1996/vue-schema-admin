@@ -24,6 +24,8 @@ export interface AdminContext {
   readonly controls: ControlRegistry
   /** 自定义页面：模型 page 键 → 组件。 */
   readonly pages: ReadonlyMap<string, Component>
+  /** 动作面板与详情侧列：面板键 → 组件。 */
+  readonly panels: ReadonlyMap<string, Component>
 }
 
 export const ADMIN_CONTEXT: InjectionKey<AdminContext> = Symbol('vsa-admin-context')

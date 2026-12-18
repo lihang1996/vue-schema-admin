@@ -266,6 +266,45 @@
   color: var(--vsa-surface);
 }
 
+/* 危险描边：详情页头的删除、停用等次要危险动作。 */
+.vsa-btn--danger-outline {
+  border: 1px solid var(--vsa-danger);
+  background: transparent;
+  color: var(--vsa-danger);
+}
+
+.vsa-btn--danger-outline:hover {
+  background: color-mix(in srgb, var(--vsa-danger) 8%, transparent);
+}
+
+/* 骨架条：与真实内容同位置，避免加载完成时布局跳动。 */
+.vsa-skeleton {
+  display: inline-block;
+  width: 120px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--vsa-sunken) 0%, color-mix(in srgb, var(--vsa-sunken) 50%, var(--vsa-surface)) 50%, var(--vsa-sunken) 100%);
+  background-size: 200% 100%;
+  animation: vsa-skeleton 1.4s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+@keyframes vsa-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsa-skeleton {
+    animation: none;
+  }
+}
+
 .vsa-btn--small {
   height: 32px;
   padding: 0 12px;

@@ -19,7 +19,7 @@ export const FILTER_OPS: Readonly<Record<FieldKind, readonly FilterOp[]>> = {
 }
 const TONES = ['neutral', 'success', 'warning', 'danger'] as const
 
-const RESOURCE_KEYS = ['id', 'label', 'identity', 'fields', 'provider', 'menu', 'actions', 'page'] as const
+const RESOURCE_KEYS = ['id', 'label', 'identity', 'fields', 'provider', 'menu', 'actions', 'page', 'aside'] as const
 const RESOURCE_REQUIRED = ['id', 'label', 'identity', 'fields', 'provider', 'menu'] as const
 const MENU_KEYS = ['path', 'label', 'icon', 'order', 'parent', 'ability'] as const
 const FIELD_BASE_KEYS = ['id', 'kind', 'label', 'emptyText', 'filter', 'list', 'form', 'detail', 'rules', 'ability'] as const
@@ -57,7 +57,7 @@ const FORM_KEYS = ['span', 'required', 'create', 'edit', 'dependsOn', 'help', 'g
 const CONTROL_KEY = /^[a-z][a-z0-9-]*$/
 const DETAIL_KEYS = ['group'] as const
 const OPTION_KEYS = ['value', 'label', 'tone'] as const
-const ACTION_KEYS = ['id', 'label', 'scope', 'ability', 'confirm', 'danger'] as const
+const ACTION_KEYS = ['id', 'label', 'scope', 'ability', 'confirm', 'danger', 'panel'] as const
 const ACTION_REQUIRED = ['id', 'label', 'scope', 'ability'] as const
 const VIEW_KEYS = ['id', 'label', 'columns', 'filters', 'actions', 'order'] as const
 const VIEW_COLUMN_KEYS = ['id', 'width', 'align'] as const
@@ -327,6 +327,8 @@ export function checkAction(c: Checker, raw: unknown, path: string, mode: 'full'
   c.string(raw, 'ability', path, { pattern: ABILITY, hint: '权限键以字母开头，只含字母、数字与 _ . : -，例如 product.adjustStock' })
   c.string(raw, 'confirm', path)
   c.boolean(raw, 'danger', path)
+  const panel = c.string(raw, 'panel', path, { pattern: /^[a-z][a-z0-9-]*$/, hint: '面板键以小写字母开头，只含小写字母、数字与连字符' })
+  if (panel !== null && raw['scope'] === 'batch') c.report('VSA_E_INVALID_VALUE', join(path, 'panel'), '批量动作不能使用面板', '面板一次只处理一条记录；把 scope 改成 row，或去掉 panel')
   return id
 }
 
@@ -357,6 +359,7 @@ export function checkResource(c: Checker, raw: unknown): ResourceDef | null {
   c.string(raw, 'provider', '')
   c.string(raw, 'identity', '')
   c.string(raw, 'page', '', { pattern: RESOURCE_ID, hint: 'page 是 app/pages/ 下的文件名，以小写字母开头，只含小写字母、数字与连字符' })
+  c.string(raw, 'aside', '', { pattern: RESOURCE_ID, hint: 'aside 是面板键，以小写字母开头，只含小写字母、数字与连字符' })
 
   const fields = raw['fields']
   if (fields !== undefined && (!Array.isArray(fields) || fields.length === 0)) {

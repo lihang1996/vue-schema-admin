@@ -10,6 +10,7 @@ import { build, createServer, preview, type ViteDevServer } from 'vite'
 import { formatDiagnostic } from '../core/diagnostic'
 import type { PrepareResult } from '../core/prepare'
 import { checkProject } from './check'
+import type { AppConfig } from '../core/config'
 import { createViteConfig, renderHtml } from './config'
 
 const HELP = `用法：vsa <命令> [选项]
@@ -24,6 +25,7 @@ const HELP = `用法：vsa <命令> [选项]
   --port <端口>   dev 与 preview 的端口
   --host          dev 与 preview 监听所有网卡
   --root <目录>   业务项目根目录，默认当前目录
+  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
   -h, --help      显示帮助`
 
 /** 框架自带的文件（模板、图标）与 dist/cli.js 同在 dist/ 下。 */
@@ -107,6 +109,20 @@ function watchDefinitions(vite: ViteDevServer, root: string, initiallyOk: boolea
   })
 }
 
+export function apiProxy(target: string, apiBase: string): Record<string, { target: string; changeOrigin: boolean }> {
+  let url: URL
+  try {
+    url = new URL(target)
+  } catch {
+    throw new Error(`[vsa] --api 必须是完整地址，例如 http://127.0.0.1:7001，当前为 "${target}"`)
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error(`[vsa] --api 只支持 http 与 https，当前为 "${target}"`)
+  if (/^[a-z]+:\/\//i.test(apiBase)) throw new Error(`[vsa] apiBase 已是完整地址（${apiBase}），请求直接发往该地址，不需要 --api`)
+  const prefix = apiBase.startsWith('/') ? apiBase : `/${apiBase}`
+  if (prefix === '/') throw new Error('[vsa] apiBase 是 /，无法区分页面与接口请求；把接口放在独立前缀下，例如 apiBase: \'/api/\'')
+  return { [prefix]: { target: url.origin, changeOrigin: false } }
+}
+
 export async function run(argv: readonly string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: [...argv],
@@ -115,6 +131,7 @@ export async function run(argv: readonly string[]): Promise<number> {
       port: { type: 'string' },
       host: { type: 'boolean', default: false },
       root: { type: 'string' },
+      api: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   })
@@ -129,6 +146,8 @@ export async function run(argv: readonly string[]): Promise<number> {
     throw new Error(`[vsa] --port 必须是 1–65535 的整数，当前为 "${values.port}"`)
   }
   const server = { host: values.host, ...(port === undefined ? {} : { port, strictPort: true }) }
+  /** --api：开发与预览时把 apiBase 路径下的请求转发给独立的接口服务（同源，凭证与 Cookie 不跨域）。 */
+  const withApi = (config: AppConfig) => (values.api === undefined ? server : { ...server, proxy: apiProxy(values.api, config.apiBase) })
 
   switch (command) {
     case 'check': {
@@ -144,7 +163,7 @@ export async function run(argv: readonly string[]): Promise<number> {
       const inputs = await readHtmlInputs()
       const vite = await createServer({
         ...createViteConfig({ root, config: current.config, html: () => renderHtml({ ...inputs, config: current.config }) }),
-        server,
+        server: withApi(current.config),
       })
       watchDefinitions(vite, root, current.ok, (next) => (current = next))
       await vite.listen()
@@ -171,7 +190,7 @@ export async function run(argv: readonly string[]): Promise<number> {
       const vite = await preview({
         ...createViteConfig({ root, config: result.config, html: () => renderHtml({ ...inputs, config: result.config }) }),
         appType: 'spa',
-        preview: server,
+        preview: withApi(result.config),
       })
       vite.printUrls()
       return -1

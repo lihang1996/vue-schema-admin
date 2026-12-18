@@ -24,6 +24,8 @@ export interface ActionItem {
   readonly ability: string | null
   readonly confirm: string | null
   readonly danger: boolean
+  /** 由业务面板承载的动作（参数、预览、提交都在面板里）。 */
+  readonly panel: string | null
 }
 
 export interface BatchResult {
@@ -51,7 +53,11 @@ export function useActions(options: {
   confirm: Confirm
   openCreate: () => void
   openEdit: (id: string) => void
+  /** 打开动作面板；页面动作时 id 为 null。 */
+  openPanel: (action: ActionItem & { panel: string }, id: string | null) => void
   titleOf: (id: string) => string
+  /** 当前视图允许框架自动提供的动作（CompiledView.implicit）。 */
+  implicit: ComputedRef<readonly string[]>
 }) {
   const { admin, provider, access } = options
   const session = admin.session
@@ -60,12 +66,15 @@ export function useActions(options: {
   const canEdit = computed(() => typeof provider.value.getOne === 'function' && typeof provider.value.update === 'function' && access.value.edit.fields.length > 0)
   const canCreate = computed(() => typeof provider.value.create === 'function' && access.value.create.writable.length > 0)
 
-  /** 模型没有声明 create / edit 时，provider 实现了对应方法就自动提供（只受字段级权限约束）。 */
+  /**
+   * 模型没有声明 create / edit 时，provider 实现了对应方法就自动提供（只受字段级权限与视图约束）。
+   * 声明了就以声明为准：当前身份没有它的能力时，按钮不出现，也不会被自动补回来。
+   */
   const all = computed<ActionItem[]>(() => {
     const items = [...declared.value]
-    const has = (id: string) => items.some((a) => a.id === id)
-    if (!has('edit') && canEdit.value) items.unshift({ id: 'edit', label: '编辑', scope: 'row', ability: null, confirm: null, danger: false })
-    if (!has('create') && canCreate.value) items.unshift({ id: 'create', label: `新建${options.resource.value.label}`, scope: 'page', ability: null, confirm: null, danger: false })
+    const has = (id: string) => options.resource.value.actions.some((a) => a.id === id) || !options.implicit.value.includes(id)
+    if (!has('edit') && canEdit.value) items.unshift({ id: 'edit', label: '编辑', scope: 'row', ability: null, confirm: null, danger: false, panel: null })
+    if (!has('create') && canCreate.value) items.unshift({ id: 'create', label: `新建${options.resource.value.label}`, scope: 'page', ability: null, confirm: null, danger: false, panel: null })
     return items.filter((a) => (a.id === 'edit' ? canEdit.value : a.id === 'create' ? canCreate.value : true))
   })
   const rowActions = computed(() => all.value.filter((a) => a.scope === 'row'))
@@ -161,6 +170,11 @@ export function useActions(options: {
     }
     if (action.id === 'edit') {
       if (allowed(action) && ids[0]) options.openEdit(ids[0])
+      return []
+    }
+    if (action.panel !== null) {
+      // 面板自己收集参数、确认与提交；这里只做身份复核。
+      if (allowed(action)) options.openPanel(action as ActionItem & { panel: string }, ids[0] ?? null)
       return []
     }
     const keys = ids.map((id) => lockKey(action, id))

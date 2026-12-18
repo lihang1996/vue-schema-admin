@@ -12,6 +12,7 @@ import type {
   CompiledResource,
   CompiledView,
   Diagnostic,
+  ImplicitAction,
   ModelEntry,
   ProjectDef,
   ResourceDef,
@@ -130,12 +131,14 @@ export function findCycles(edges: ReadonlyMap<string, readonly string[]>): strin
   return [...cycles.values()]
 }
 
+const IMPLICIT_ACTIONS: readonly ImplicitAction[] = ['create', 'edit']
+
 function compileViews(resource: ResourceDef, baseFile: string, views: Group['views'], project: string | null, removed: ReadonlySet<string>, out: Diagnostic[]): CompiledView[] {
   const byId = new Map(resource.fields.map((f) => [f.id, f]))
   const ids = resource.fields.map((f) => f.id)
   const actions = (resource.actions ?? []).map(compileAction)
   const scenes = buildScenes(resource)
-  const result: CompiledView[] = [{ id: 'main', label: resource.label, main: true, order: 0, file: baseFile, columns: scenes.list, filters: scenes.filter, actions }]
+  const result: CompiledView[] = [{ id: 'main', label: resource.label, main: true, order: 0, file: baseFile, columns: scenes.list, filters: scenes.filter, actions, implicit: IMPLICIT_ACTIONS }]
   const seen = new Map<string, string>()
   for (const { file, def } of views) {
     const c = new Checker(file)
@@ -169,13 +172,16 @@ function compileViews(resource: ResourceDef, baseFile: string, views: Group['vie
     const viewActions = (def.actions ?? actionIds).flatMap((id, index) => {
       const action = actions.find((a) => a.id === id)
       if (!action) {
-        c.report('VSA_E_UNKNOWN_REF', join('actions', index), `视图引用了不存在的动作 "${id}"`, `改成资源 ${resource.id} 中的动作 id`, { value: id, options: actionIds })
+        // create / edit 没有声明时由框架提供，视图可以直接列出它们。
+        if ((IMPLICIT_ACTIONS as readonly string[]).includes(id)) return []
+        c.report('VSA_E_UNKNOWN_REF', join('actions', index), `视图引用了不存在的动作 "${id}"`, `改成资源 ${resource.id} 中的动作 id，或框架提供的 create、edit`, { value: id, options: [...actionIds, ...IMPLICIT_ACTIONS] })
         return []
       }
       return [action]
     })
     out.push(...c.diagnostics)
-    result.push({ id: def.id, label: def.label, main: false, order: def.order ?? 100, file, columns, filters, actions: viewActions })
+    const implicit = def.actions ? IMPLICIT_ACTIONS.filter((id) => def.actions?.includes(id)) : IMPLICIT_ACTIONS
+    result.push({ id: def.id, label: def.label, main: false, order: def.order ?? 100, file, columns, filters, actions: viewActions, implicit })
   }
   const [main, ...rest] = result
   rest.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
@@ -294,6 +300,7 @@ export function compileModel(entries: readonly ModelEntry[], providerKeys: reado
       actions: (resource.actions ?? []).map(compileAction),
       views,
       page: resource.page ?? null,
+      aside: resource.aside ?? null,
     })
   }
 

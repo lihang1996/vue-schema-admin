@@ -1,6 +1,6 @@
 {
   "name": "@lh199.123/vue-schema-admin",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "用一份字段定义生成筛选、列表、表单与详情的 Vue 3 管理后台框架",
   "license": "MIT",
   "author": "lihang1996",

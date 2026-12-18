@@ -54,7 +54,7 @@ describe('createAdminApp + resource-view', () => {
     expect(document.title).toBe('商品 · 零售后台')
 
     const [query, ctx] = list.mock.calls[0] ?? []
-    expect(query).toEqual({ page: 1, pageSize: 20, filters: [], sort: [{ field: 'id', dir: 'asc' }], cursor: null })
+    expect(query).toEqual({ view: 'main', page: 1, pageSize: 20, filters: [], sort: [{ field: 'id', dir: 'asc' }], cursor: null })
     expect(ctx?.requestId).toMatch(/^req_/)
     expect(ctx?.signal).toBeInstanceOf(AbortSignal)
   })

@@ -209,6 +209,12 @@ export interface ActionDef {
   readonly confirm?: string
   /** 危险操作（删除、停用），按钮使用危险色。 */
   readonly danger?: boolean
+  /**
+   * 动作面板键：需要填写参数、先预览再确认的动作（如调整库存）由业务组件实现，
+   * 框架打开对话框承载它，负责焦点、失效查询与回执提示。组件在 createAdminApp({ panels }) 中注册。
+   * 只用于 row 与 page 动作。
+   */
+  readonly panel?: string
 }
 
 export interface ResourceDef<F extends readonly FieldDef[] = readonly FieldDef[]> {
@@ -227,6 +233,8 @@ export interface ResourceDef<F extends readonly FieldDef[] = readonly FieldDef[]
    * 声明后菜单打开该页面，默认列表、筛选与编辑抽屉都不加载。
    */
   readonly page?: string
+  /** 详情页侧列的面板键（如库存流水与回执），组件在 createAdminApp({ panels }) 中注册。 */
+  readonly aside?: string
 }
 
 /** 视图中的一列：只写字段 id，或带列表投影的局部覆盖。 */
@@ -306,6 +314,7 @@ export type DiagnosticCode =
   | 'VSA_E_CONTROL_NOT_FOUND'
   | 'VSA_E_PAGE_NOT_FOUND'
   | 'VSA_E_PAGE_FILE'
+  | 'VSA_E_PANEL_NOT_FOUND'
   // 以下由可选服务端（server/）产生
   | 'VSA_E_SERVER_FILE'
   | 'VSA_E_DUPLICATE_NAME'
@@ -406,6 +415,7 @@ export interface CompiledAction {
   readonly ability: string
   readonly confirm: string | null
   readonly danger: boolean
+  readonly panel: string | null
 }
 
 export interface CompiledView {
@@ -419,7 +429,15 @@ export interface CompiledView {
   readonly columns: readonly CompiledColumn[]
   readonly filters: readonly FilterPlanItem[]
   readonly actions: readonly CompiledAction[]
+  /**
+   * 本视图允许框架自动提供的动作（资源没有声明 create / edit、provider 实现了对应方法时）。
+   * 主视图与没写 actions 的视图两者都有；写了 actions 的视图只有其中列出的。
+   */
+  readonly implicit: readonly ImplicitAction[]
 }
+
+/** 框架可以自动提供的动作。 */
+export type ImplicitAction = 'create' | 'edit'
 
 export interface CompiledResource {
   readonly id: string
@@ -447,6 +465,8 @@ export interface CompiledResource {
   readonly views: readonly CompiledView[]
   /** 自定义页面键；null 表示使用默认资源页。 */
   readonly page: string | null
+  /** 详情页侧列的面板键；没有侧列时为 null。 */
+  readonly aside: string | null
 }
 
 export interface CompiledModel {

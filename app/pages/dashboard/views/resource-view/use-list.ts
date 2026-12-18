@@ -86,7 +86,7 @@ export function useList(admin: AdminContext, resource: ComputedRef<CompiledResou
       const id = queryId.value
       const at = page.value
       const next = await provider.value.list(
-        { page: at, pageSize, filters: conditions.value, sort: stableSort(sort.value, resource.value.identity), cursor: cursor.value ?? null },
+        { view: view.value?.id ?? 'main', page: at, pageSize, filters: conditions.value, sort: stableSort(sort.value, resource.value.identity), cursor: cursor.value ?? null },
         {
           appId: admin.appId,
           workspace: session.state.workspace?.id ?? null,

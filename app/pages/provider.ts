@@ -11,6 +11,11 @@ import type { RequestFn } from './common/request'
 export type { Condition, SortSpec }
 
 export interface ListQuery {
+  /**
+   * 发起请求的视图 id，默认视图为 main。多个视图共用一个 provider 时，视图的默认条件
+   * （如「低库存且启用」）由 provider 按它映射成服务端参数。自定义页面直接调用时可以不写。
+   */
+  readonly view?: string
   /** 从 1 开始的页码。游标模式下仍递增，仅用于显示。 */
   readonly page: number
   readonly pageSize: number

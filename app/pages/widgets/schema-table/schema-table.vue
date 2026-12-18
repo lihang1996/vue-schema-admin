@@ -35,8 +35,10 @@ const props = withDefaults(
     /** 正在处理的行：整行降低不透明度并标记忙碌。 */
     busyIds?: readonly string[]
     compact?: boolean
+    /** 操作列宽度：按行内动作的文字算出，动作不折行。 */
+    actionsWidth?: number
   }>(),
-  { loading: false, skeletonRows: 8, sort: () => [], selectable: false, selected: () => [], openable: false, busyIds: () => [], compact: false },
+  { loading: false, skeletonRows: 8, sort: () => [], selectable: false, selected: () => [], openable: false, busyIds: () => [], compact: false, actionsWidth: 140 },
 )
 const emit = defineEmits<{
   sort: [sort: SortSpec[]]
@@ -219,7 +221,7 @@ function toggleAll(on: boolean): void {
           </template>
         </template>
       </ElTableColumn>
-      <ElTableColumn v-if="slots.actions" label="操作" :min-width="140" fixed="right" align="right" header-align="right">
+      <ElTableColumn v-if="slots.actions" label="操作" :width="props.actionsWidth" fixed="right" align="right" header-align="right">
         <template #default="{ row }">
           <div v-if="!(row as Row)[SKELETON]" class="vsa-table__actions">
             <slot :id="idOf(row as Row)" name="actions" :row="row as Record<string, unknown>" />
@@ -379,7 +381,8 @@ function toggleAll(on: boolean): void {
 
 .vsa-table__actions {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   justify-content: flex-end;
   gap: 4px 12px;
 }

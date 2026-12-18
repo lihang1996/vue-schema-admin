@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, ref, shallowRef, watch } from 'vue'
-import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink } from 'vue-router'
+import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRouter } from 'vue-router'
 import { applyAccess } from '../../../../../core/access'
 import { ADMIN_CONTEXT } from '../../../common/context'
 import { isCanceled } from '../../../common/query'
@@ -13,6 +13,7 @@ import WorkspaceSwitch from '../../../widgets/layout/workspace-switch.vue'
 import { describeFilter } from '../../../widgets/schema-search-bar/describe'
 import SchemaSearchBar from '../../../widgets/schema-search-bar/schema-search-bar.vue'
 import SchemaTable from '../../../widgets/schema-table/schema-table.vue'
+import PanelDialog, { type PanelTarget } from '../panel-dialog.vue'
 import EditDrawer, { type EditTarget } from './edit-drawer.vue'
 import ListPager from './list-pager.vue'
 import { useActions, type ActionItem } from './use-actions'
@@ -48,6 +49,14 @@ const confirm = useConfirm()
 const compact = useMedia('(max-width: 767px)')
 
 const target = shallowRef<EditTarget | null>(null)
+const panelTarget = shallowRef<PanelTarget | null>(null)
+const router = useRouter()
+/** 有 getOne 时点名称进入详情页（ui-design §8 第 3 条）；否则直接打开编辑。 */
+const hasDetail = computed(() => typeof provider.value.getOne === 'function')
+function openRecord(id: string): void {
+  if (hasDetail.value) void router.push(`${resource.value.menu.path.replace(/\/$/, '')}/${encodeURIComponent(id)}`)
+  else void actions.run(actions.rowActions.value.find((a) => a.id === 'edit') as ActionItem, [id])
+}
 const drawer = ref<InstanceType<typeof EditDrawer> | null>(null)
 const selected = shallowRef<string[]>([])
 const filtersOpen = ref(false)
@@ -69,7 +78,9 @@ const actions = useActions({
   confirm,
   openCreate: () => (target.value = { mode: 'create' }),
   openEdit: (id) => (target.value = { mode: 'edit', id }),
+  openPanel: (action, id) => (panelTarget.value = { action, id }),
   titleOf,
+  implicit: computed(() => list.view.value?.implicit ?? ['create', 'edit']),
 })
 const primaryAction = computed(() => actions.pageActions.value[0] ?? null)
 const otherPageActions = computed(() => actions.pageActions.value.slice(1))
@@ -81,6 +92,7 @@ watch(
   () => {
     selected.value = []
     target.value = null
+    panelTarget.value = null
     actions.clearResults()
   },
 )
@@ -130,6 +142,13 @@ const failedGroups = computed(() => {
   const groups = new Map<string, string[]>()
   for (const f of actions.batchResult.value?.failed ?? []) groups.set(f.message, [...(groups.get(f.message) ?? []), f.id])
   return [...groups].map(([message, ids]) => ({ message, ids: ids.length > 6 ? `${ids.slice(0, 6).join('、')} 等 ${ids.length} 项` : ids.join('、') }))
+})
+
+/** 操作列宽：每个汉字约 14px，动作间距 12px，单元格左右内边距 32px；至少 140。 */
+const actionsWidth = computed(() => {
+  const items = actions.rowActions.value
+  const text = items.reduce((sum, a) => sum + [...a.label].reduce((w, ch) => w + (ch.charCodeAt(0) > 0xff ? 14 : 8), 0), 0)
+  return Math.max(140, Math.ceil(text + 12 * Math.max(0, items.length - 1) + 32))
 })
 
 function rowActionsFor(): readonly ActionItem[] {
@@ -305,12 +324,13 @@ function onSaved(): void {
         :sort="list.sort.value"
         :selectable="actions.batchActions.value.length > 0"
         :selected="selected"
-        :openable="actions.rowActions.value.some((a) => a.id === 'edit')"
+        :openable="hasDetail || actions.rowActions.value.some((a) => a.id === 'edit')"
+        :actions-width="actionsWidth"
         :busy-ids="actions.busyIds.value"
         :compact="compact"
         @sort="list.setSort"
         @select="selected = $event"
-        @open="(id) => actions.run(actions.rowActions.value.find((a) => a.id === 'edit') as ActionItem, [id])"
+        @open="openRecord"
       >
         <template v-if="actions.rowActions.value.length > 0" #actions="{ id }">
           <button
@@ -340,6 +360,7 @@ function onSaved(): void {
     </button>
 
     <EditDrawer ref="drawer" :target="target" :resource="resource" :provider="provider" :scope="list.scope.value" :confirm="confirm" @close="target = null" @saved="onSaved" />
+    <PanelDialog :target="panelTarget" :resource="resource" :provider="provider" :scope="list.scope.value" @close="panelTarget = null" @done="panelTarget = null" />
     <ConfirmDialog :confirm="confirm" />
   </section>
 </template>

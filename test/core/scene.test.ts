@@ -95,6 +95,15 @@ describe('视图', () => {
     expect(view?.actions.map((a) => a.id)).toEqual(['export'])
   })
 
+  it('框架提供的新建与编辑：主视图都有；写了 actions 的视图只有列出的，且可以直接列 create、edit', () => {
+    expect(compile().views.map((v) => [v.id, v.implicit])).toEqual([['main', ['create', 'edit']], ['stock-check', []]])
+    const listed = compile([{ file: BASE, value: catalog }, { file: 'model/catalog/view/stock-check.ts', value: { ...stockView, actions: ['edit', 'export'] } }])
+    expect(listed.views[1]?.implicit).toEqual(['edit'])
+    expect(listed.views[1]?.actions.map((a) => a.id)).toEqual(['export'])
+    const open = compile([{ file: BASE, value: catalog }, { file: 'model/catalog/view/stock-check.ts', value: { id: 'stock-check', label: '库存巡检', columns: ['name'] } }])
+    expect(open.views[1]?.implicit).toEqual(['create', 'edit'])
+  })
+
   it('C02：未知字段定位到列位置，并给出候选', () => {
     const [d] = errors([{ file: BASE, value: catalog }, { file: 'model/catalog/view/stock-check.ts', value: { ...stockView, columns: ['name', 'stcok', 'status'] } }])
     expect(d).toMatchObject({ code: 'VSA_E_UNKNOWN_REF', file: 'model/catalog/view/stock-check.ts', path: 'columns[1]', candidates: ['stock'] })

@@ -135,5 +135,5 @@ export function buildScenes(resource: ResourceDef): ScenePlan {
 }
 
 export function compileAction(action: ActionDef): CompiledAction {
-  return { id: action.id, label: action.label, scope: action.scope, ability: action.ability, confirm: action.confirm ?? null, danger: action.danger ?? false }
+  return { id: action.id, label: action.label, scope: action.scope, ability: action.ability, confirm: action.confirm ?? null, danger: action.danger ?? false, panel: action.panel ?? null }
 }

@@ -34,6 +34,9 @@ export type { SessionInfo, SessionSource, WorkspaceInfo } from './common/auth'
 export type { QueryClient, QueryKey, QueryState } from './common/query'
 export { RequestError } from './common/request'
 export { useAdminPage } from './common/use-admin-page'
+export { usePanel } from './common/use-panel'
+export { default as PanelFooter } from './widgets/overlay/panel-footer.vue'
+export type { PanelContext } from './common/use-panel'
 export type { AdminPage } from './common/use-admin-page'
 export type { FieldError, RequestErrorKind, RequestFn, RequestOptions } from './common/request'
 export type { SessionStore } from './store/session'
@@ -68,6 +71,11 @@ export interface AdminAppOptions {
    * 页面里用 useAdminPage() 拿到资源、数据提供器与身份。
    */
   readonly pages?: Readonly<Record<string, unknown>>
+  /**
+   * 动作面板与详情侧列：键为模型里 action.panel / aside 写的面板键，值为 Vue 组件。
+   * 组件里用 usePanel() 拿到当前记录、provider 与写入上下文，用 PanelFooter 放底部按钮。
+   */
+  readonly panels?: Readonly<Record<string, Component>>
 }
 
 export interface AdminApp {
@@ -116,7 +124,8 @@ export function createAdminApp(options: AdminAppOptions): AdminApp {
   })
   const locale = prepared.config.locale.toLowerCase().startsWith('zh') ? zhCn : en
   const controls = createControlRegistry(options.controls ?? {})
-  const wiring = prepared.ok ? checkWiring(prepared.model, controls, collected.providers as ReadonlyMap<string, DataProvider>) : []
+  const panels = new Map<string, Component>(Object.entries(options.panels ?? {}))
+  const wiring = prepared.ok ? checkWiring(prepared.model, controls, collected.providers as ReadonlyMap<string, DataProvider>, panels) : []
   const diagnostics = prepared.ok ? wiring : prepared.diagnostics
   const theme = prepared.config.theme
 
@@ -177,6 +186,7 @@ export function createAdminApp(options: AdminAppOptions): AdminApp {
     controls,
     // collectPages 已确认每个值都是默认导出；是否为合法组件由 Vue 渲染时检查。
     pages: custom.pages as ReadonlyMap<string, Component>,
+    panels,
   }
 
   const routes = dashboardRoutes(model, config)

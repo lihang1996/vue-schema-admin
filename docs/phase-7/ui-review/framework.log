@@ -1,0 +1,21 @@
+> @lh199.123/vue-schema-admin@0.1.0-alpha.3 lint <workspace>/vue-schema-admin
+> eslint .
+
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.3 typecheck <workspace>/vue-schema-admin
+> tsc -p tsconfig.core.json && tsc -p tsconfig.node.json && vue-tsc -p tsconfig.pages.json
+
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.3 test <workspace>/vue-schema-admin
+> vitest run
+
+
+ RUN  v5.1.2 <workspace>/vue-schema-admin
+
+
+ Test Files  22 passed (22)
+      Tests  249 passed (249)
+   Start at  20:33:25
+   Duration  20.87s (transform 46%, tests 32%, import 14%, environment 6%)
+
+PASS

@@ -1,0 +1,136 @@
+== 文件清单（103 个） ==
+   1 LICENSE
+   1 README.md
+   1 bin/vsa.mjs
+   3 dist/chunks
+   1 dist/cli.js
+   1 dist/favicon.svg
+   1 dist/index.js
+   1 dist/licenses
+   1 dist/logo.svg
+   1 dist/pages.js
+   1 dist/server.js
+   1 dist/style.css
+  87 dist/types
+   1 dist/view
+   1 package.json
+
+== 不应出现的内容 ==
+/Users/ → 0 个文件
+leon → 0 个文件
+BEGIN (RSA|OPENSSH|EC) PRIVATE KEY → 0 个文件
+npm_[A-Za-z0-9]{20,} → 0 个文件
+ghp_[A-Za-z0-9]{20,} → 0 个文件
+password\s*[:=]\s*["'][^"']{4,} → 0 个文件
+secret\s*[:=]\s*["'][^"']{4,} → 0 个文件
+VSA_AUTH_SECRET → 0 个文件
+DEMO_PASSWORD → 0 个文件
+reference/ → 0 个文件
+vue-schema-admin-demo → 1 个文件
+README.md
+supervisor → 0 个文件
+有机燕麦片 → 0 个文件
+P-1001 → 1 个文件
+dist/types/app/pages/widgets/overlay/overlay-panel.vue.d.ts
+云杉商贸 → 0 个文件
+青屿 → 0 个文件
+.test. → 11 个文件
+package.json
+dist/server.js
+README.md
+.spec. → 2 个文件
+bin/vsa.mjs
+dist/licenses/SpaceGrotesk-OFL.txt
+localhost:7 → 0 个文件
+token= → 0 个文件
+Bearer  → 2 个文件
+README.md
+dist/types/app/pages/common/auth.d.ts
+
+== 声明文件与入口 ==
+LICENSE
+README.md
+bin/vsa.mjs
+dist/cli.js
+dist/index.js
+dist/pages.js
+dist/server.js
+dist/style.css
+dist/types/app/pages/index.d.ts
+dist/types/index.d.ts
+dist/types/server/index.d.ts
+package.json
+
+== package.json（发布元数据） ==
+{
+ "name": "@lh199.123/vue-schema-admin",
+ "version": "0.1.0-alpha.1",
+ "description": "用一份字段定义生成筛选、列表、表单与详情的 Vue 3 管理后台框架",
+ "license": "MIT",
+ "keywords": [
+  "vue",
+  "vue3",
+  "admin",
+  "schema",
+  "element-plus",
+  "crud",
+  "typescript"
+ ],
+ "homepage": "https://github.com/lihang1996/vue-schema-admin#readme",
+ "bugs": "https://github.com/lihang1996/vue-schema-admin/issues",
+ "repository": {
+  "type": "git",
+  "url": "git+https://github.com/lihang1996/vue-schema-admin.git"
+ },
+ "engines": {
+  "node": "^22.18.0 || >=23.6.0"
+ },
+ "type": "module",
+ "sideEffects": [
+  "**/*.css"
+ ],
+ "files": [
+  "dist",
+  "bin",
+  "README.md",
+  "LICENSE"
+ ],
+ "exports": [
+  ".",
+  "./pages",
+  "./server",
+  "./style.css",
+  "./package.json"
+ ],
+ "bin": {
+  "vsa": "./bin/vsa.mjs"
+ },
+ "peerDependencies": {
+  "@vitejs/plugin-vue": "^6.0.0",
+  "element-plus": "^2.9.0",
+  "vite": "^7.0.0 || ^8.0.0",
+  "vue": "^3.5.0",
+  "vue-router": "^4.4.0"
+ },
+ "peerDependenciesMeta": {
+  "@vitejs/plugin-vue": {
+   "optional": true
+  },
+  "element-plus": {
+   "optional": true
+  },
+  "vite": {
+   "optional": true
+  },
+  "vue": {
+   "optional": true
+  },
+  "vue-router": {
+   "optional": true
+  }
+ }
+}
+
+== README 在包内是否存在、是否指向不随包发布的文件 ==
+28123 字节
+README 引用 docs/ 的行数：29（这些链接只在 GitHub 仓库里有效）

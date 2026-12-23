@@ -31,7 +31,7 @@ interface Group {
 }
 
 /** 模型文件的三种位置约定。不符合时返回 null。 */
-export function classifyModelFile(file: string): { kind: 'resource' | 'view' | 'project'; dir: string; name: string } | null {
+function classifyModelFile(file: string): { kind: 'resource' | 'view' | 'project'; dir: string; name: string } | null {
   const r = RESOURCE_FILE.exec(file)
   if (r?.[1]) return { kind: 'resource', dir: r[1], name: r[1] }
   const v = VIEW_FILE.exec(file)

@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Fastify from 'fastify'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createNativeImporter } from '../../model/index'
 import { createAdminServer, ServerLoadError, type AdminServer, type AdminServerOptions } from '../../server/index'
 
 const SERVER = fileURLToPath(new URL('../../server/index.ts', import.meta.url))
@@ -310,5 +311,15 @@ describe('K02：工作目录、重复键、坏模块、缺可选目录', () => {
   it('有 model/ 时校验页面模型，错误阻止启动', async () => {
     const error = await failure(project({ 'model/product/model.ts': `export default { id: 'product' }` }))
     expect(error.diagnostics.some((d) => d.file === 'model/product/model.ts')).toBe(true)
+  })
+})
+
+describe('Node 版本', () => {
+  it('当前 Node 不能直接加载 .ts 时，装配失败的诊断指向 Node 版本与 importModule，而不是业务文件', async () => {
+    const root = project({ 'config/config.default.ts': `export default { title: '零售后台' }` })
+    const error = await failure(root, { importModule: createNativeImporter(() => false) })
+    expect(error.diagnostics.map((d) => `${d.code} ${d.file}`)).toEqual(['VSA_E_SERVER_FILE config/config.default.ts'])
+    expect(error.diagnostics[0]?.message).toContain('不能直接加载 TypeScript 文件')
+    expect(error.diagnostics[0]?.hint).toContain('importModule')
   })
 })

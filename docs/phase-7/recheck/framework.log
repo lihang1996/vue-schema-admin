@@ -1,0 +1,32 @@
+> @lh199.123/vue-schema-admin@0.1.0-alpha.2 lint <WORKSPACE>/vue-schema-admin
+> eslint .
+
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.2 typecheck <WORKSPACE>/vue-schema-admin
+> tsc -p tsconfig.core.json && tsc -p tsconfig.node.json && vue-tsc -p tsconfig.pages.json
+
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.2 test <WORKSPACE>/vue-schema-admin
+> vitest run
+
+
+ RUN  v5.1.2 <WORKSPACE>/vue-schema-admin
+
+
+ Test Files  22 passed (22)
+      Tests  249 passed (249)
+   Start at  19:45:43
+   Duration  9.92s (transform 38%, tests 35%, import 19%, environment 8%)
+
+    Isolate  22 workers spawned · ~236ms startup each (spawn + environment, per file)
+             at least ~505ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.2 bench:compile <WORKSPACE>/vue-schema-admin
+> node scripts/bench-compile.mjs
+
+100 字段编译（500 次）
+  基础定义：P50 0.928 ms，P95 6.094 ms
+  项目覆盖：P50 0.635 ms，P95 25.899 ms
+  已写入 artifacts/compile-baseline.json
+PASS

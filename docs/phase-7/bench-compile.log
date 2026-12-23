@@ -1,0 +1,8 @@
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.1 bench:compile /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin
+> node scripts/bench-compile.mjs
+
+100 字段编译（500 次）
+  基础定义：P50 0.554 ms，P95 0.763 ms
+  项目覆盖：P50 0.529 ms，P95 0.729 ms
+  已写入 artifacts/compile-baseline.json

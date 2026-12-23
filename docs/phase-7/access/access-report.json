@@ -1,0 +1,1688 @@
+{
+  "at": "2026-12-22T09:50:33.117Z",
+  "node": "v24.14.0",
+  "passed": 336,
+  "failed": 0,
+  "steps": [
+    {
+      "name": "公开文档里的 139 个相对链接与锚点都有效",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「vsa check」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「vsa dev」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「vsa build」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「vsa preview」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「vsa --help」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「--port」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「--host」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「--root」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「--api」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「npm install」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「npm run typecheck」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「npm start」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「npm run build」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「npm run dev」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「npx vue-tsc --noEmit」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键命令「shasum -a 256」写在文档里，并且被验证脚本执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shasum -a 256 核对安装包摘要（期望退出码 0）",
+      "ok": true,
+      "detail": "b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347  vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz"
+    },
+    {
+      "name": "摘要与候选包一致",
+      "ok": true,
+      "detail": "b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347  vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz\nb8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347"
+    },
+    {
+      "name": "按 package.json 安装依赖（期望退出码 0）",
+      "ok": true,
+      "detail": "added 74 packages in 56s"
+    },
+    {
+      "name": "沙箱内读取框架源码被拒绝（期望退出码 1）",
+      "ok": true,
+      "detail": "cat: /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/package.json: Operation not permitted"
+    },
+    {
+      "name": "纯前端项目：清单与锁文件只指向 vendor/ 里的一个 tgz",
+      "ok": true,
+      "detail": "清单：file:./vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz\n锁文件：node_modules/@lh199.123/vue-schema-admin → file:vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz"
+    },
+    {
+      "name": "纯前端项目：tgz 的 SHA-512 与锁文件 integrity 一致",
+      "ok": true,
+      "detail": "vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz  SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347"
+    },
+    {
+      "name": "纯前端项目：框架包是项目内的真实目录，不经过软链",
+      "ok": true,
+      "detail": "/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/node_modules/@lh199.123/vue-schema-admin"
+    },
+    {
+      "name": "纯前端项目：已安装的框架包与 tgz 逐文件一致（103 个文件）",
+      "ok": true,
+      "detail": "不一致：无；多出：无"
+    },
+    {
+      "name": "纯前端项目：node_modules 里的软链都在项目内（共 8 个）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯前端项目：依赖树里没有 fastify",
+      "ok": true,
+      "detail": "依赖树共 101 个包"
+    },
+    {
+      "name": "纯前端项目：依赖树里有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯前端项目：源码与配置里没有 link:、workspace:、绝对路径或指向框架源码的写法",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯前端项目：上级目录没有 node_modules（没有借用上级依赖）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "隔离断言能发现指向项目外的软链（反例）",
+      "ok": true,
+      "detail": "隔离：node_modules 里的软链都在项目内（共 9 个）"
+    },
+    {
+      "name": "vsa check（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "vsa check 报告 1 个资源",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "vue-tsc 类型检查（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa build（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：1 个资源（供应商），未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1604 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB\ndist/assets/index-Dz7Mp5ML.js   449.97 kB │ gzip: 156.17 kB\n\n✓ built in 1.79s\n[vsa] 构建完成：/private/var/fo…"
+    },
+    {
+      "name": "vsa build 输出产物目录与部署路径",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：1 个资源（供应商），未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1604 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB\ndist/assets/index-Dz7Mp5ML.js   449.97 kB │ gzip: 156.17 kB\n\n✓ built in 1.79s\n[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）"
+    },
+    {
+      "name": "快速开始：页面引用的脚本与样式都在 dist/ 里，带部署路径",
+      "ok": true,
+      "detail": "/admin/assets/index-Dz7Mp5ML.js、/admin/assets/index-BcqpGMxA.css"
+    },
+    {
+      "name": "快速开始：样式限定在实例根节点，没有全局规则",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "快速开始：生产包是 Vue 生产版，不带源文件路径",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "快速开始：产物里没有服务端代码",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mock 接口服务 已启动",
+      "ok": true,
+      "detail": "mock api: http://127.0.0.1:7301/api/\n"
+    },
+    {
+      "name": "vsa preview（端口 7302，对接 mock） 已启动",
+      "ok": true,
+      "detail": "  ➜  Local:   http://localhost:7302/admin/\n"
+    },
+    {
+      "name": "快速开始：不接身份也能看到列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "快速开始：只实现了 list，页面是只读的",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "快速开始：列与模型一致",
+      "ok": true,
+      "detail": "编号|供应商名称|地区|状态"
+    },
+    {
+      "name": "快速开始：列表请求带页码与页长",
+      "ok": true,
+      "detail": "http://localhost:7302/api/suppliers?page=1&pageSize=20"
+    },
+    {
+      "name": "快速开始：筛选随请求发出并写进地址栏",
+      "ok": true,
+      "detail": "http://localhost:7302/api/suppliers?page=1&pageSize=20&region=east\nhttp://localhost:7302/admin/suppliers?f.region=east"
+    },
+    {
+      "name": "快速开始：翻页后刷新，页码保留",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mock 接口服务 已启动",
+      "ok": true,
+      "detail": "mock api: http://127.0.0.1:7301/api/\n"
+    },
+    {
+      "name": "vsa dev 已启动",
+      "ok": true,
+      "detail": "[vsa] 启动检查：1 个资源（供应商），未发现定义错误\n  ➜  Local:   http://localhost:7303/admin/\n"
+    },
+    {
+      "name": "vsa dev：深链接返回页面，入口是 app/main.ts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa dev --api：把接口请求转发给接口服务",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa check（接入会话后）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "vue-tsc 类型检查（接入会话后）（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa build（接入会话后）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：1 个资源（供应商），未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1606 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB\ndist/assets/index-DKGB2nhh.js   451.91 kB │ gzip: 156.82 kB\n\n✓ built in 2.03s\n[vsa] 构建完成：/private/var/fo…"
+    },
+    {
+      "name": "接入登录：页面引用的脚本与样式都在 dist/ 里，带部署路径",
+      "ok": true,
+      "detail": "/admin/assets/index-DKGB2nhh.js、/admin/assets/index-BcqpGMxA.css"
+    },
+    {
+      "name": "接入登录：样式限定在实例根节点，没有全局规则",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "接入登录：生产包是 Vue 生产版，不带源文件路径",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "接入登录：产物里没有服务端代码",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mock 接口服务 已启动",
+      "ok": true,
+      "detail": "mock api: http://127.0.0.1:7301/api/\n"
+    },
+    {
+      "name": "vsa preview（端口 7303，对接 mock） 已启动",
+      "ok": true,
+      "detail": "  ➜  Local:   http://localhost:7303/admin/\n"
+    },
+    {
+      "name": "身份：未登录时不请求业务数据",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "身份：“去登录”跳到宿主的登录页并带回跳地址",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "身份：登录后回到原地址，会话由接口读取",
+      "ok": true,
+      "detail": "http://localhost:7303/admin/suppliers"
+    },
+    {
+      "name": "身份：页头显示当前工作区",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "身份：令牌失效时回到未登录，并清掉失效的令牌",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "身份：另一个账号登录后正常读取",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "README 的配置与入口和快速开始里的完整文件一致（忽略注释与空白）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa check（README 的模型节选）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "README 的模型节选能通过检查",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "vue-tsc 类型检查（README 的模型与接口映射节选）（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa build（README 的节选）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：1 个资源（供应商），未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1606 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.58 kB\ndist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB\ndist/assets/index-mWzjPovI.js   452.78 kB │ gzip: 157.07 kB\n\n✓ built in 1.33s\n[vsa] 构建完成：/private/var/fo…"
+    },
+    {
+      "name": "README 的 serve.ts 节选逐行取自 server.md 的完整文件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "README 的 app/router/api.ts 节选逐行取自 server.md 的完整文件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa check（完整示例）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "vsa check：两个资源，项目覆盖也检查了",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "vue-tsc 类型检查（完整示例）（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa build（完整示例）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB\ndist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB\n\n✓ built in 1.69s\n[vsa…"
+    },
+    {
+      "name": "完整示例：页面引用的脚本与样式都在 dist/ 里，带部署路径",
+      "ok": true,
+      "detail": "/admin/assets/index-Bs7rapWc.js、/admin/assets/index-cz_LAfbI.css"
+    },
+    {
+      "name": "完整示例：样式限定在实例根节点，没有全局规则",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "完整示例：生产包是 Vue 生产版，不带源文件路径",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "完整示例：产物里没有服务端代码",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "模型写错时 vsa check 以非零状态退出（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 检查：发现 1 处定义错误\n\n[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]\n  联动引用了不存在的字段 \"regin\"\n  你是不是想写：region\n  修复：dependsOn 只能引用同一资源中声明过的字段"
+    },
+    {
+      "name": "vsa check 的诊断与 model.md 里的样例逐字一致",
+      "ok": true,
+      "detail": "[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]\n  联动引用了不存在的字段 \"regin\"\n  你是不是想写：region\n  修复：dependsOn 只能引用同一资源中声明过的字段\n\n实际：\n[vsa] 检查：发现 1 处定义错误\n\n[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]\n  联动引用了不存在的字段 \"regin\"\n  你是不是想写：region\n  修复：dependsOn 只能引用同一资源中声明过的字段"
+    },
+    {
+      "name": "模型写错时 vsa build 停止构建（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：发现 1 处定义错误\n\n[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]\n  联动引用了不存在的字段 \"regin\"\n  你是不是想写：region\n  修复：dependsOn 只能引用同一资源中声明过的字段\n\n[vsa] 构建已停止：请先修正上面的定义错误"
+    },
+    {
+      "name": "vsa build 说明构建已停止",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：发现 1 处定义错误\n\n[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]\n  联动引用了不存在的字段 \"regin\"\n  你是不是想写：region\n  修复：dependsOn 只能引用同一资源中声明过的字段\n\n[vsa] 构建已停止：请先修正上面的定义错误"
+    },
+    {
+      "name": "面板没有注册时 vsa check 仍然通过（接线错误只在浏览器里报告）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "vsa check 通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa build（面板没有注册）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.58 kB\ndist/assets/index-CQD2SYdu.css   88.45 kB │ gzip:  33.71 kB\ndist/assets/index-D_B8p2Jb.js   461.49 kB │ gzip: 159.70 kB\n\n✓ built in 1.32s\n[vsa…"
+    },
+    {
+      "name": "mock 接口服务 已启动",
+      "ok": true,
+      "detail": "mock api: http://127.0.0.1:7301/api/\n"
+    },
+    {
+      "name": "vsa preview（端口 7304，对接 mock） 已启动",
+      "ok": true,
+      "detail": "  ➜  Local:   http://localhost:7304/admin/\n"
+    },
+    {
+      "name": "浏览器诊断页列出没有注册的动作面板与侧列",
+      "ok": true,
+      "detail": "model/supplier/model.ts\n›\naside\nVSA_E_PANEL_NOT_FOUND\n详情侧列的面板 \"supplier-notes\" 没有注册\n修复：在 createAdminApp({ panels: { 'supplier-notes': 组件 } }) 中注册\n---\nmodel/supplier/model.ts\n›\nactions[2].panel\nVSA_E_PANEL_NOT_FOUND\n动作「添加备注」的面板 \"supplier-note\" 没有注册\n修复：在 createAdminApp({ panels: { 'supplier-note': 组件 } }) 中注册"
+    },
+    {
+      "name": "诊断页的控制台输出与页面一致",
+      "ok": true,
+      "detail": "console: [vsa] 后台没有启动，发现 2 处定义错误：\n\n[VSA_E_PANEL_NOT_FOUND] model/supplier/model.ts › aside\n  详情侧列的面板 \"supplier-notes\" 没有注册\n  修复：在 createAdminApp({ panels: { 'supplier-notes': 组件 } }) 中注册\n\n[VSA_E_PANEL_NOT_FOUND] model/supplier/model.ts › actions[2].panel\n  动作「添加备注」的面板 \"supplier-note\" 没有注册\n  修复：在 createAdminApp({ panels: { 'supplier-note': 组件 } }) 中注册"
+    },
+    {
+      "name": "诊断页如实说明：模型与配置可以提前检查，控件与面板的注册只在页面里检查",
+      "ok": true,
+      "detail": "修正下列位置后页面会自动刷新。模型与配置的错误可以用 npx vsa check 在终端提前发现；控件与面板的注册只在页面启动时检查。"
+    },
+    {
+      "name": "vsa build（完整示例，修正后）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB\ndist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB\n\n✓ built in 2.46s\n[vsa…"
+    },
+    {
+      "name": "mock 接口服务 已启动",
+      "ok": true,
+      "detail": "mock api: http://127.0.0.1:7301/api/\n"
+    },
+    {
+      "name": "vsa preview（端口 7304，对接 mock） 已启动",
+      "ok": true,
+      "detail": "  ➜  Local:   http://localhost:7304/admin/\n"
+    },
+    {
+      "name": "对接已有后端：未登录时不请求业务数据，显示“请先登录”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：“去登录”跳到宿主登录页并带上回跳地址",
+      "ok": true,
+      "detail": "http://localhost:7304/admin/login.html?next=%2Fadmin%2Fsuppliers"
+    },
+    {
+      "name": "对接已有后端：登录后进入第一个菜单，自定义页面渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：列表显示总数与页数，列与模型一致",
+      "ok": true,
+      "detail": "|编号|供应商名称|地区|城市|供应商等级|年合作金额|状态|合作开始日期|备注数|操作"
+    },
+    {
+      "name": "对接已有后端：列表请求带页码、页长与主键排序",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc"
+    },
+    {
+      "name": "对接已有后端：写读请求都带工作区请求头",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：文本筛选（contains）",
+      "ok": true,
+      "detail": "http://localhost:7304/admin/suppliers?f.name=%E4%BA%91%E6%9D%89"
+    },
+    {
+      "name": "对接已有后端：敏感条件随请求发出，但不写进地址栏",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&contact=%E8%81%94%E7%B3%BB%E4%BA%BA2\nhttp://localhost:7304/admin/suppliers"
+    },
+    {
+      "name": "对接已有后端：金额区间筛选（between），起点输入框按可访问名称定位",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&minAmount=1000000"
+    },
+    {
+      "name": "对接已有后端：整数筛选（eq）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：枚举单选筛选（eq）",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&region=east"
+    },
+    {
+      "name": "对接已有后端：多选筛选与“没有匹配”状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：点击表头排序，条件写进地址栏",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=annualAmount.asc%2Cid.asc"
+    },
+    {
+      "name": "对接已有后端：翻到第 3 页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：视图页签只保留子集的列与动作",
+      "ok": true,
+      "detail": "编号|供应商名称|供应商等级|年合作金额|状态|操作"
+    },
+    {
+      "name": "对接已有后端：空表单提交时汇总错误并定位到第一个字段",
+      "ok": true,
+      "detail": "供应商名称必填|联系人必填|联系电话必填|地区必填|城市必填|年合作金额必填"
+    },
+    {
+      "name": "对接已有后端：正则规则与自定义提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：新建只提交可写字段，金额存为最小单位，自定义控件的值被提交",
+      "ok": true,
+      "detail": "{\"name\":\"测试供应商甲\",\"contact\":\"张三\",\"phone\":\"13900001111\",\"region\":\"east\",\"city\":\"上海\",\"level\":4,\"annualAmount\":128050}"
+    },
+    {
+      "name": "对接已有后端：写入带操作标识",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：编辑抽屉回读记录与版本",
+      "ok": true,
+      "detail": "S-044 · 版本 1"
+    },
+    {
+      "name": "对接已有后端：编辑只提交改过的字段与版本",
+      "ok": true,
+      "detail": "{\"name\":\"测试供应商甲（改）\",\"version\":1}"
+    },
+    {
+      "name": "对接已有后端：准备冲突（抽屉打开后，另一会话先改了 S-002）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：版本冲突保留草稿并重新读取最新记录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：基于最新版本保存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：点击名称进入详情，按模型分组",
+      "ok": true,
+      "detail": "http://localhost:7304/admin/suppliers/S-001"
+    },
+    {
+      "name": "对接已有后端：动作面板打开并读到最新记录，未填写时不能提交",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：面板提交后关闭、提示并刷新列表",
+      "ok": true,
+      "detail": "请求：{\"content\":\"已确认新的结算账号\"}；备注数单元格：1"
+    },
+    {
+      "name": "对接已有后端：详情侧列显示备注",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：危险动作先确认，初始焦点在“取消”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：行动作带版本提交并刷新",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：批量动作逐条执行并汇总结果",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：删除返回 204，列表与接口一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：切换工作区后按新工作区重新读取，旧数据不残留",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：buyer 没有删除入口，有新建与添加备注",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：可读不可写的字段在编辑时只读并写明所需能力",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：无权写的字段在新增时不出现",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：前端没有的权限，直接调接口也被后端拒绝（403）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：viewer 只有只读列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：只读账号直接写入被后端拒绝（403）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：viewer 的详情页没有编辑入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：窄屏改为卡片列表并保留主操作",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接已有后端：跟随系统的暗色主题生效",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa check（选用 north 项目）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "vsa check 指出当前项目",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "vsa build（north 项目）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.58 kB\ndist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB\ndist/assets/index-COKpASzN.js   467.02 kB │ gzip: 161.52 kB\n\n✓ built in…"
+    },
+    {
+      "name": "mock 接口服务 已启动",
+      "ok": true,
+      "detail": "mock api: http://127.0.0.1:7301/api/\n"
+    },
+    {
+      "name": "vsa preview（端口 7305，对接 mock） 已启动",
+      "ok": true,
+      "detail": "  ➜  Local:   http://localhost:7305/admin/\n"
+    },
+    {
+      "name": "项目覆盖：资源改名、移除字段、移动字段，新字段排在末尾",
+      "ok": true,
+      "detail": "|编号|合作方名称|城市|地区|供应商等级|年合作金额|状态|合作开始日期|备注数|结算方式|操作"
+    },
+    {
+      "name": "项目覆盖：表单同步变化",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "项目覆盖：新字段随新建提交，被移除的字段不出现",
+      "ok": true,
+      "detail": "{\"name\":\"华北测试合作方\",\"city\":\"北京\",\"region\":\"north\",\"level\":3,\"annualAmount\":10000,\"settlement\":\"monthly\"}"
+    },
+    {
+      "name": "项目覆盖：新建后列表重新加载，缺少被移除字段的记录可以正常显示",
+      "ok": true,
+      "detail": "新建后：共 44 条；筛选后：共 1 条"
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa build（恢复基础配置，供全栈对接使用）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB\ndist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB\n\n✓ built in 970ms\n[vsa…"
+    },
+    {
+      "name": "vsa --help（期望退出码 0）",
+      "ok": true,
+      "detail": "用法：vsa <命令> [选项]\n\n命令：\n  dev       启动开发服务（默认端口 5173）\n  check     检查配置与模型，有错误时以非零状态退出\n  build     检查后构建生产产物到 dist/\n  preview   在本地预览 dist/ 中的生产产物\n\n选项：\n  --port <端口>   dev 与 preview 的端口\n  --host          dev 与 preview 监听所有网卡\n  --root <目录>   业务项目根目录，默认当前目录\n  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001\n  -h, --help      显示帮助"
+    },
+    {
+      "name": "帮助列出四个命令与四个选项",
+      "ok": true,
+      "detail": "用法：vsa <命令> [选项]\n\n命令：\n  dev       启动开发服务（默认端口 5173）\n  check     检查配置与模型，有错误时以非零状态退出\n  build     检查后构建生产产物到 dist/\n  preview   在本地预览 dist/ 中的生产产物\n\n选项：\n  --port <端口>   dev 与 preview 的端口\n  --host          dev 与 preview 监听所有网卡\n  --root <目录>   业务项目根目录，默认当前目录\n  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001\n  -h, --help      显示帮助"
+    },
+    {
+      "name": "不带命令时显示帮助并以 1 退出（期望退出码 1）",
+      "ok": true,
+      "detail": "用法：vsa <命令> [选项]\n\n命令：\n  dev       启动开发服务（默认端口 5173）\n  check     检查配置与模型，有错误时以非零状态退出\n  build     检查后构建生产产物到 dist/\n  preview   在本地预览 dist/ 中的生产产物\n\n选项：\n  --port <端口>   dev 与 preview 的端口\n  --host          dev 与 preview 监听所有网卡\n  --root <目录>   业务项目根目录，默认当前目录\n  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001\n  -h, --help      显示帮助"
+    },
+    {
+      "name": "未知命令（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 未知命令 \"nope\"\n\n用法：vsa <命令> [选项]\n\n命令：\n  dev       启动开发服务（默认端口 5173）\n  check     检查配置与模型，有错误时以非零状态退出\n  build     检查后构建生产产物到 dist/\n  preview   在本地预览 dist/ 中的生产产物\n\n选项：\n  --port <端口>   dev 与 preview 的端口\n  --host          dev 与 preview 监听所有网卡\n  --root <目录>   业务项目根目录，默认当前目录\n  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001\n  -h, --help      显示帮助"
+    },
+    {
+      "name": "未知命令给出帮助",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vsa check --root 指定项目目录（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "--port 不是端口（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] --port 必须是 1–65535 的整数，当前为 \"abc\""
+    },
+    {
+      "name": "--port 非法时给出说明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "--api 不是地址（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 启动检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\n[vsa] --api 必须是完整地址，例如 http://127.0.0.1:7001，当前为 \"foo\""
+    },
+    {
+      "name": "--api 非法时给出说明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "项目里存在 index.html（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 项目根目录存在 index.html，但页面模板由框架提供且不会读取它。请删除 index.html，标题与语言改在 config/config.default.ts 中设置"
+    },
+    {
+      "name": "存在 index.html 时说明模板由框架提供",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "安装（不装 element-plus）（期望退出码 0）",
+      "ok": true,
+      "detail": "added 38 packages in 4s"
+    },
+    {
+      "name": "依赖树里确实没有 element-plus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "缺 UI 库时 vsa check 仍可运行（只需要 vite）（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "vsa check 报告 1 个资源",
+      "ok": true,
+      "detail": "[vsa] 检查：1 个资源（供应商），未发现定义错误"
+    },
+    {
+      "name": "缺 element-plus 时 vsa build 失败（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 缺少 1 个依赖，无法运行 vsa build：\n  - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）\n\n请在项目根目录安装：\n  npm install element-plus@\"^2.9.0\""
+    },
+    {
+      "name": "错误指明缺少的包、需要它的入口与安装命令",
+      "ok": true,
+      "detail": "[vsa] 缺少 1 个依赖，无法运行 vsa build：\n  - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）\n\n请在项目根目录安装：\n  npm install element-plus@\"^2.9.0\""
+    },
+    {
+      "name": "没有 dist 时 vsa preview 失败（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 没有找到 dist/index.html，请先运行 vsa build"
+    },
+    {
+      "name": "提示先运行 vsa build",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "只安装框架（期望退出码 0）",
+      "ok": true,
+      "detail": "added 1 package in 3s"
+    },
+    {
+      "name": "没有 vite 时 vsa dev 失败（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 缺少 5 个依赖，无法运行 vsa dev：\n  - vite@^7.0.0 || ^8.0.0（vsa dev 需要）\n  - @vitejs/plugin-vue@^6.0.0（vsa dev 需要）\n  - vue@^3.5.0（@lh199.123/vue-schema-admin/pages 需要）\n  - vue-router@^4.4.0（@lh199.123/vue-schema-admin/pages 需要）\n  - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）\n\n请在项目根目录安装：\n  npm install vue@\"^3.5.0\" vue-router@\"^4.4.0\" element-plus@\"^2.9.0\"\n  npm install -D vite@\"^7.0.0 || ^8…"
+    },
+    {
+      "name": "一次列出全部缺口：vite、插件、三个运行库",
+      "ok": true,
+      "detail": "[vsa] 缺少 5 个依赖，无法运行 vsa dev：\n  - vite@^7.0.0 || ^8.0.0（vsa dev 需要）\n  - @vitejs/plugin-vue@^6.0.0（vsa dev 需要）\n  - vue@^3.5.0（@lh199.123/vue-schema-admin/pages 需要）\n  - vue-router@^4.4.0（@lh199.123/vue-schema-admin/pages 需要）\n  - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）\n\n请在项目根目录安装：\n  npm install vue@\"^3.5.0\" vue-router@\"^4.4.0\" element-plus@\"^2.9.0\"\n  npm install -D vite@\"^7.0.0 || ^8.0.0\" @vitejs/plugin-vue@\"^6.0.0\""
+    },
+    {
+      "name": "没有 vite 时 vsa check 失败（期望退出码 1）",
+      "ok": true,
+      "detail": "[vsa] 缺少 1 个依赖，无法运行 vsa check：\n  - vite@^7.0.0 || ^8.0.0（vsa check 需要）\n\n请在项目根目录安装：\n  npm install -D vite@\"^7.0.0 || ^8.0.0\""
+    },
+    {
+      "name": "指明 vite 由 vsa check 需要",
+      "ok": true,
+      "detail": "[vsa] 缺少 1 个依赖，无法运行 vsa check：\n  - vite@^7.0.0 || ^8.0.0（vsa check 需要）\n\n请在项目根目录安装：\n  npm install -D vite@\"^7.0.0 || ^8.0.0\""
+    },
+    {
+      "name": "安装依赖（框架与 Fastify）（期望退出码 0）",
+      "ok": true,
+      "detail": "added 52 packages in 13s"
+    },
+    {
+      "name": "纯服务端项目：清单与锁文件只指向 vendor/ 里的一个 tgz",
+      "ok": true,
+      "detail": "清单：file:./vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz\n锁文件：node_modules/@lh199.123/vue-schema-admin → file:vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz"
+    },
+    {
+      "name": "纯服务端项目：tgz 的 SHA-512 与锁文件 integrity 一致",
+      "ok": true,
+      "detail": "vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz  SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347"
+    },
+    {
+      "name": "纯服务端项目：框架包是项目内的真实目录，不经过软链",
+      "ok": true,
+      "detail": "/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin"
+    },
+    {
+      "name": "纯服务端项目：已安装的框架包与 tgz 逐文件一致（103 个文件）",
+      "ok": true,
+      "detail": "不一致：无；多出：无"
+    },
+    {
+      "name": "纯服务端项目：node_modules 里的软链都在项目内（共 6 个）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯服务端项目：依赖树里没有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue",
+      "ok": true,
+      "detail": "依赖树共 51 个包"
+    },
+    {
+      "name": "纯服务端项目：依赖树里有 fastify",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯服务端项目：源码与配置里没有 link:、workspace:、绝对路径或指向框架源码的写法",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯服务端项目：上级目录没有 node_modules（没有借用上级依赖）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "npm run typecheck（没有 DOM 库，只引用 Node 类型）（期望退出码 0）",
+      "ok": true,
+      "detail": "> typecheck\n> tsc --noEmit"
+    },
+    {
+      "name": "运行时：服务端入口可导入，解析不到 Vue、Vite 与 Element Plus（期望退出码 0）",
+      "ok": true,
+      "detail": "{\"entry\":\"function\",\"helpers\":[\"function\",\"function\",\"function\"],\"noBrowser\":true,\"missing\":[\"vue\",\"vue-router\",\"element-plus\",\"vite\"]}"
+    },
+    {
+      "name": "进程里没有 document，四个前端包都解析不到",
+      "ok": true,
+      "detail": "{\"entry\":\"function\",\"helpers\":[\"function\",\"function\",\"function\"],\"noBrowser\":true,\"missing\":[\"vue\",\"vue-router\",\"element-plus\",\"vite\"]}"
+    },
+    {
+      "name": "Fastify 接口服务 已启动",
+      "ok": true,
+      "detail": "\n> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\n接口服务已启动：http://127.0.0.1:7306\n"
+    },
+    {
+      "name": "HTTP：未登录返回 401 与统一错误体",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_UNAUTHORIZED\",\"message\":\"请先登录\",\"requestId\":\"req_cd0bdcd5abab4efc9127498f7a1bd04a\"}"
+    },
+    {
+      "name": "HTTP：合法的 x-request-id 原样沿用",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_UNAUTHORIZED\",\"message\":\"请先登录\",\"requestId\":\"req_t74_echo\"}"
+    },
+    {
+      "name": "HTTP：登录失败 401",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_LOGIN_FAILED\",\"message\":\"账号或密码不正确\",\"requestId\":\"req_6230a0012bcb4dbfb7e845e82ebdf809\"}"
+    },
+    {
+      "name": "HTTP：会话返回能力与可切换的工作区",
+      "ok": true,
+      "detail": "{\"user\":{\"id\":\"u-admin\",\"name\":\"采购管理员\"},\"abilities\":[\"*\"],\"workspaces\":[{\"id\":\"east\",\"label\":\"华东\"},{\"id\":\"north\",\"label\":\"华北\"}],\"workspace\":\"east\"}"
+    },
+    {
+      "name": "HTTP：切换工作区由服务端确认",
+      "ok": true,
+      "detail": "{\"user\":{\"id\":\"u-admin\",\"name\":\"采购管理员\"},\"abilities\":[\"*\"],\"workspaces\":[{\"id\":\"east\",\"label\":\"华东\"},{\"id\":\"north\",\"label\":\"华北\"}],\"workspace\":\"north\"}"
+    },
+    {
+      "name": "HTTP：没有资格的工作区 403",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_FORBIDDEN_WORKSPACE\",\"message\":\"你不在这个工作区里\",\"requestId\":\"req_dcd95e99c1d64919bf91d18829fc0f49\"}"
+    },
+    {
+      "name": "HTTP：分页与筛选",
+      "ok": true,
+      "detail": "{\"data\":{\"items\":[{\"id\":\"S-001\",\"version\":1,\"name\":\"华东云杉商贸\",\"contact\":\"联系人1\",\"phone\":\"13900000000\",\"region\":\"east\",\"city"
+    },
+    {
+      "name": "HTTP：排序按规则生效",
+      "ok": true,
+      "detail": "{\"data\":{\"items\":[{\"id\":\"S-043\",\"version\":1,\"name\":\"华东合作供应商 43\",\"contact\":\"联系人43\",\"phone\":\"13900000042\",\"region\":\"east\",\"city\":\"上海\",\"level\":3,\"annualAmount\":1150000,\"status\":\"active\",\"noteCount\":0,\"cr"
+    },
+    {
+      "name": "HTTP：未声明的查询参数被拒绝，字段路径带 query. 前缀",
+      "ok": true,
+      "detail": "{\"code\":\"VSA_E_VALIDATION\",\"message\":\"请求参数不合法\",\"fields\":[{\"path\":\"query.x\",\"message\":\"不允许的字段\"}],\"requestId\":\"req_10c887449dd74814bf4f4ec9825a14e8\"}"
+    },
+    {
+      "name": "HTTP：城市候选",
+      "ok": true,
+      "detail": "{\"data\":[{\"value\":\"上海\",\"label\":\"上海\"},{\"value\":\"杭州\",\"label\":\"杭州\"},{\"value\":\"南京\",\"label\":\"南京\"}]}"
+    },
+    {
+      "name": "HTTP：未知写入字段 400，字段路径直接写字段名",
+      "ok": true,
+      "detail": "{\"code\":\"VSA_E_VALIDATION\",\"message\":\"请求参数不合法\",\"fields\":[{\"path\":\"foo\",\"message\":\"不允许的字段\"}],\"requestId\":\"req_204c1539e9b54a41a4be7ac5aea4f752\"}"
+    },
+    {
+      "name": "HTTP：缺少必填字段 400",
+      "ok": true,
+      "detail": "{\"code\":\"VSA_E_VALIDATION\",\"message\":\"请求参数不合法\",\"fields\":[{\"path\":\"name\",\"message\":\"必填\"}],\"requestId\":\"req_e57d4277d3e643a082386b03dfa24541\"}"
+    },
+    {
+      "name": "HTTP：服务里的业务规则带出字段错误",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_INVALID\",\"message\":\"提交的内容有误\",\"fields\":[{\"path\":\"city\",\"message\":\"城市不属于所选地区\"}],\"requestId\":\"req_e896ba2b8a8840cf939e5181d0090c86\"}"
+    },
+    {
+      "name": "HTTP：新建返回 201 与编号",
+      "ok": true,
+      "detail": "{\"data\":{\"id\":\"S-1043\"}}"
+    },
+    {
+      "name": "HTTP：详情带版本，默认值已补齐",
+      "ok": true,
+      "detail": "{\"id\":\"S-1043\",\"version\":1,\"status\":\"active\",\"noteCount\":0,\"createdAt\":\"2026-12-22T09:48:48.978Z\",\"annualAmount\":100,\"name\":\"接口测试供应商\",\"contact\":\"李四\",\"phone\":\"13900002222\",\"region\":\"east\",\"city\":\"上海\",\"level\":5}"
+    },
+    {
+      "name": "HTTP：版本过期 409",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_CONFLICT\",\"message\":\"这条记录已被他人修改，请核对后再保存\",\"requestId\":\"req_fad91cb323c04e4faded14f014fb7f10\"}"
+    },
+    {
+      "name": "HTTP：更新只改提交的字段并升版本",
+      "ok": true,
+      "detail": "{\"id\":\"S-1043\",\"version\":2,\"status\":\"active\",\"noteCount\":0,\"createdAt\":\"2026-12-22T09:48:48.978Z\",\"annualAmount\":100,\"name\":\"接口测试供应商\",\"contact\":\"王五\",\"phone\":\"13900002222\",\"region\":\"east\",\"city\":\"上海\",\"level\":5}"
+    },
+    {
+      "name": "HTTP：状态变更",
+      "ok": true,
+      "detail": "{\"id\":\"S-1043\",\"version\":3,\"status\":\"inactive\",\"noteCount\":0,\"createdAt\":\"2026-12-22T09:48:48.978Z\",\"annualAmount\":100,\"name\":\"接口测试供应商\",\"contact\":\"王五\",\"phone\":\"13900002222\",\"region\":\"east\",\"city\":\"上海\",\"level\":5}"
+    },
+    {
+      "name": "HTTP：添加备注 201 并可读取",
+      "ok": true,
+      "detail": "{\"data\":{\"id\":\"N-1\",\"supplierId\":\"S-1043\",\"content\":\"接口添加的备注\",\"by\":\"采购管理员\",\"at\":\"2026-12-22T09:48:48.987Z\"}}\n{\"data\":[{\"id\":\"N-1\",\"supplierId\":\"S-1043\",\"content\":\"接口添加的备注\",\"by\":\"采购管理员\",\"at\":\"2026-12-22T09:48:48.987Z\"}]}"
+    },
+    {
+      "name": "HTTP：没有改金额能力的账号不填金额也能新建",
+      "ok": true,
+      "detail": "{\"data\":{\"id\":\"S-1044\"}}"
+    },
+    {
+      "name": "HTTP：没有能力的写入 403",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_FORBIDDEN\",\"message\":\"没有删除供应商的权限\",\"requestId\":\"req_b1ea438718ee49bb80545038f66cb444\"}"
+    },
+    {
+      "name": "HTTP：只读账号写入 403",
+      "ok": true,
+      "detail": "{\"code\":\"SUPPLIER_E_FORBIDDEN\",\"message\":\"没有修改供应商的权限\",\"requestId\":\"req_840b0bfe28844ebd9ccb79ab34680cac\"}"
+    },
+    {
+      "name": "HTTP：删除 204 无正文，之后 404",
+      "ok": true,
+      "detail": "204 ''\n{\"code\":\"SUPPLIER_E_NOT_FOUND\",\"message\":\"记录不存在或已被删除\",\"requestId\":\"req_7d1987d3553441b4836e780314832945\"}"
+    },
+    {
+      "name": "HTTP：未知接口 404 并带请求标识",
+      "ok": true,
+      "detail": "{\"code\":\"VSA_E_NOT_FOUND\",\"message\":\"接口不存在：GET /api/nope\",\"requestId\":\"req_a355765e58b44155bd6b94f4bc65d8c5\"}"
+    },
+    {
+      "name": "HTTP：非法 JSON 有明确分类",
+      "ok": true,
+      "detail": "{\"code\":\"VSA_E_BAD_JSON\",\"message\":\"请求体不是合法的 JSON\",\"requestId\":\"req_a5238fdc7d2a42f88c36edc3c68f2e8b\"}"
+    },
+    {
+      "name": "HTTP：close() 之后端口不再接受连接",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node -v（期望退出码 0）",
+      "ok": true,
+      "detail": "v22.15.0"
+    },
+    {
+      "name": "确实换成了另一个 Node 版本",
+      "ok": true,
+      "detail": "当前 v24.14.0，切换后 v22.15.0"
+    },
+    {
+      "name": "旧版 Node：vsa check 可用（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误"
+    },
+    {
+      "name": "旧版 Node：vsa build 可用（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB\ndist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB\n\n✓ built in 1.01s\n[vsa…"
+    },
+    {
+      "name": "旧版 Node：直接运行 .ts 入口失败（期望退出码 1）",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nnode:internal/modules/esm/get_format:219\n  throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);\n        ^\n\nTypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension \".ts\" for /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts\n    at Object.getFileProtocolModu…"
+    },
+    {
+      "name": "Node 自己的报错指明是入口文件的 .ts 扩展名",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nnode:internal/modules/esm/get_format:219\n  throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);\n        ^\n\nTypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension \".ts\" for /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts\n    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)\n    at defaultGetFormat (node:internal/modules/esm/get_format:245:36)\n    at defaultLoad (node:internal/modules/esm/load:120:22)\n    at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:580:32)\n    at async ModuleJob._link (node:internal/modules/esm/module_job:116:19) {\n  code: 'ERR_UNKNOWN_FILE_EXTENSION'\n}\n\nNode.js v22.15.0"
+    },
+    {
+      "name": "旧版 Node：.mjs 入口装配业务目录失败（期望退出码 1）",
+      "ok": true,
+      "detail": "file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（2 个问题）：\n\n[VSA_E_SERVER_FILE] config/config.default.ts\n  文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.1…"
+    },
+    {
+      "name": "框架的诊断指向 Node 版本与 importModule，而不是业务文件的语法",
+      "ok": true,
+      "detail": "var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/[eval1]:1:119 {\n  diagnostics: [\n    {\n      code: 'VSA_E_SERVER_FILE',\n      file: 'config/config.default.ts',\n      path: '',\n      message: '文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器',\n      hint: '换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器',\n      candidates: []\n    },\n    {\n      code: 'VSA_E_SERVER_FILE',\n      file: 'config/config.local.ts',\n      path: '',\n      message: '文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器',\n      hint: '换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器',\n      candidates: []\n    }\n  ]\n}\n\nNode.js v22.15.0"
+    },
+    {
+      "name": "换回当前 Node：vsa build（期望退出码 0）",
+      "ok": true,
+      "detail": "[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1622 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.18 kB │ gzip:   0.57 kB\ndist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB\ndist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB\n\n✓ built in 715ms\n[vsa…"
+    },
+    {
+      "name": "Fastify 接口服务 已启动",
+      "ok": true,
+      "detail": "\n> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\n接口服务已启动：http://127.0.0.1:7306\n"
+    },
+    {
+      "name": "vsa preview（端口 7304，对接 fastify） 已启动",
+      "ok": true,
+      "detail": "  ➜  Local:   http://localhost:7304/admin/\n"
+    },
+    {
+      "name": "对接 Fastify 服务端：未登录时不请求业务数据，显示“请先登录”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：“去登录”跳到宿主登录页并带上回跳地址",
+      "ok": true,
+      "detail": "http://localhost:7304/admin/login.html?next=%2Fadmin%2Fsuppliers"
+    },
+    {
+      "name": "对接 Fastify 服务端：登录后进入第一个菜单，自定义页面渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：列表显示总数与页数，列与模型一致",
+      "ok": true,
+      "detail": "|编号|供应商名称|地区|城市|供应商等级|年合作金额|状态|合作开始日期|备注数|操作"
+    },
+    {
+      "name": "对接 Fastify 服务端：列表请求带页码、页长与主键排序",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc"
+    },
+    {
+      "name": "对接 Fastify 服务端：写读请求都带工作区请求头",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：文本筛选（contains）",
+      "ok": true,
+      "detail": "http://localhost:7304/admin/suppliers?f.name=%E4%BA%91%E6%9D%89"
+    },
+    {
+      "name": "对接 Fastify 服务端：敏感条件随请求发出，但不写进地址栏",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&contact=%E8%81%94%E7%B3%BB%E4%BA%BA2\nhttp://localhost:7304/admin/suppliers"
+    },
+    {
+      "name": "对接 Fastify 服务端：金额区间筛选（between），起点输入框按可访问名称定位",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&minAmount=1000000"
+    },
+    {
+      "name": "对接 Fastify 服务端：整数筛选（eq）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：枚举单选筛选（eq）",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&region=east"
+    },
+    {
+      "name": "对接 Fastify 服务端：多选筛选与“没有匹配”状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：点击表头排序，条件写进地址栏",
+      "ok": true,
+      "detail": "http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=annualAmount.asc%2Cid.asc"
+    },
+    {
+      "name": "对接 Fastify 服务端：翻到第 3 页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：视图页签只保留子集的列与动作",
+      "ok": true,
+      "detail": "编号|供应商名称|供应商等级|年合作金额|状态|操作"
+    },
+    {
+      "name": "对接 Fastify 服务端：空表单提交时汇总错误并定位到第一个字段",
+      "ok": true,
+      "detail": "供应商名称必填|联系人必填|联系电话必填|地区必填|城市必填|年合作金额必填"
+    },
+    {
+      "name": "对接 Fastify 服务端：正则规则与自定义提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：新建只提交可写字段，金额存为最小单位，自定义控件的值被提交",
+      "ok": true,
+      "detail": "{\"name\":\"测试供应商甲\",\"contact\":\"张三\",\"phone\":\"13900001111\",\"region\":\"east\",\"city\":\"上海\",\"level\":4,\"annualAmount\":128050}"
+    },
+    {
+      "name": "对接 Fastify 服务端：写入带操作标识",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：编辑抽屉回读记录与版本",
+      "ok": true,
+      "detail": "S-1043 · 版本 1"
+    },
+    {
+      "name": "对接 Fastify 服务端：编辑只提交改过的字段与版本",
+      "ok": true,
+      "detail": "{\"name\":\"测试供应商甲（改）\",\"version\":1}"
+    },
+    {
+      "name": "对接 Fastify 服务端：准备冲突（抽屉打开后，另一会话先改了 S-002）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：版本冲突保留草稿并重新读取最新记录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：基于最新版本保存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：点击名称进入详情，按模型分组",
+      "ok": true,
+      "detail": "http://localhost:7304/admin/suppliers/S-001"
+    },
+    {
+      "name": "对接 Fastify 服务端：动作面板打开并读到最新记录，未填写时不能提交",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：面板提交后关闭、提示并刷新列表",
+      "ok": true,
+      "detail": "请求：{\"content\":\"已确认新的结算账号\"}；备注数单元格：1"
+    },
+    {
+      "name": "对接 Fastify 服务端：详情侧列显示备注",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：危险动作先确认，初始焦点在“取消”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：行动作带版本提交并刷新",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：批量动作逐条执行并汇总结果",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：删除返回 204，列表与接口一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：切换工作区后按新工作区重新读取，旧数据不残留",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：buyer 没有删除入口，有新建与添加备注",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：可读不可写的字段在编辑时只读并写明所需能力",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：无权写的字段在新增时不出现",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：前端没有的权限，直接调接口也被后端拒绝（403）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：viewer 只有只读列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：只读账号直接写入被后端拒绝（403）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：viewer 的详情页没有编辑入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：窄屏改为卡片列表并保留主操作",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对接 Fastify 服务端：跟随系统的暗色主题生效",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "写接口没有声明请求体规则时启动失败（期望退出码 1）",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nfile:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（2 个问题）：\n\n[VSA_E_ROUTE_INVALID] app/router/api.…"
+    },
+    {
+      "name": "写接口没有声明请求体规则时启动失败：给出可定位的诊断",
+      "ok": true,
+      "detail": "uter/api.ts › [\"POST /api/suppliers\"].schema\n  写接口 POST 没有声明 body 规则\n  修复：写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝\n\n[VSA_E_SCHEMA_UNUSED] app/router-schema/supplier-create.ts\n  规则 \"supplierCreate\" 没有被任何路由引用\n  修复：在路由里写 schema: 'supplierCreate'，或删除该文件；校验不允许“加载了但没有接线”\n    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)\n    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {\n  diagnostics: [\n    {\n      code: 'VSA_E_ROUTE_INVALID',\n      file: 'app/router/api.ts',\n      path: '[\"POST /api/suppliers\"].schema',\n      message: '写接口 POST 没有声明 body 规则',\n      hint: \"写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝\",\n      candidates: []\n    },\n    {\n      code: 'VSA_E_SCHEMA_UNUSED',\n      file: 'app/router-schema/supplier-create.ts',\n      path: '',\n      message: '规则 \"supplierCreate\" 没有被任何路由引用',\n      hint: \"在路由里写 schema: 'supplierCreate'，或删除该文件；校验不允许“加载了但没有接线”\",\n      candidates: []\n    }\n  ]\n}\n\nNode.js v24.14.0"
+    },
+    {
+      "name": "处理器名字写错时启动失败并给出候选（期望退出码 1）",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nfile:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（1 个问题）：\n\n[VSA_E_HANDLER_NOT_FOUND] app/router/…"
+    },
+    {
+      "name": "处理器名字写错时启动失败并给出候选：给出可定位的诊断",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nfile:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（1 个问题）：\n\n[VSA_E_HANDLER_NOT_FOUND] app/router/api.ts › [\"GET /api/suppliers/:id\"].handler\n  找不到处理器 \"supplier.getone\"\n  你是不是想写：supplier.getOne、supplier.remove、supplier.addNote\n  修复：在控制器 supplier 上添加方法 getone\n    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)\n    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {\n  diagnostics: [\n    {\n      code: 'VSA_E_HANDLER_NOT_FOUND',\n      file: 'app/router/api.ts',\n      path: '[\"GET /api/suppliers/:id\"].handler',\n      message: '找不到处理器 \"supplier.getone\"',\n      hint: '在控制器 supplier 上添加方法 getone',\n      candidates: [ 'supplier.getOne', 'supplier.remove', 'supplier.addNote' ]\n    }\n  ]\n}\n\nNode.js v24.14.0"
+    },
+    {
+      "name": "未知环境名时启动失败并列出可用环境（期望退出码 1）",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nfile:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（1 个问题）：\n\n[VSA_E_ENV_NOT_FOUND] config/config.p…"
+    },
+    {
+      "name": "诊断列出可用的环境",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nfile:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（1 个问题）：\n\n[VSA_E_ENV_NOT_FOUND] config/config.prod.ts\n  找不到环境 \"prod\" 的配置文件\n  修复：可用的环境：local\n    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)\n    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1152:23)\n    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {\n  diagnostics: [\n    {\n      code: 'VSA_E_ENV_NOT_FOUND',\n      file: 'config/config.prod.ts',\n      path: '',\n      message: '找不到环境 \"prod\" 的配置文件',\n      hint: '可用的环境：local',\n      candidates: []\n    }\n  ]\n}\n\nNode.js v24.14.0"
+    },
+    {
+      "name": "登记了却没有路由引用的规则文件（期望退出码 1）",
+      "ok": true,
+      "detail": "> start\n> node --env-file-if-exists=.env serve.ts\n\n.env not found. Continuing without it.\nfile:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137\n\t\tthrow new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({\n\t\t      ^\n\nServerLoadError: 服务端装配失败（2 个问题）：\n\n[VSA_E_ROUTE_INVALID] app/router/api.…"
+    },
+    {
+      "name": "诊断指出未被引用的规则",
+      "ok": true,
+      "detail": ".ts › [\"POST /api/suppliers/:id/notes\"].schema\n  写接口 POST 没有声明 body 规则\n  修复：写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝\n\n[VSA_E_SCHEMA_UNUSED] app/router-schema/supplier-note.ts\n  规则 \"supplierNote\" 没有被任何路由引用\n  修复：在路由里写 schema: 'supplierNote'，或删除该文件；校验不允许“加载了但没有接线”\n    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)\n    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {\n  diagnostics: [\n    {\n      code: 'VSA_E_ROUTE_INVALID',\n      file: 'app/router/api.ts',\n      path: '[\"POST /api/suppliers/:id/notes\"].schema',\n      message: '写接口 POST 没有声明 body 规则',\n      hint: \"写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝\",\n      candidates: []\n    },\n    {\n      code: 'VSA_E_SCHEMA_UNUSED',\n      file: 'app/router-schema/supplier-note.ts',\n      path: '',\n      message: '规则 \"supplierNote\" 没有被任何路由引用',\n      hint: \"在路由里写 schema: 'supplierNote'，或删除该文件；校验不允许“加载了但没有接线”\",\n      candidates: []\n    }\n  ]\n}\n\nNode.js v24.14.0"
+    },
+    {
+      "name": "恢复后可以启动（类型检查）（期望退出码 0）",
+      "ok": true,
+      "detail": "> typecheck\n> tsc --noEmit"
+    },
+    {
+      "name": "安装依赖（期望退出码 0）",
+      "ok": true,
+      "detail": "added 77 packages in 23s"
+    },
+    {
+      "name": "嵌入宿主：清单与锁文件只指向 vendor/ 里的一个 tgz",
+      "ok": true,
+      "detail": "清单：file:./vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz\n锁文件：node_modules/@lh199.123/vue-schema-admin → file:vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz"
+    },
+    {
+      "name": "嵌入宿主：tgz 的 SHA-512 与锁文件 integrity 一致",
+      "ok": true,
+      "detail": "vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz  SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347"
+    },
+    {
+      "name": "嵌入宿主：框架包是项目内的真实目录，不经过软链",
+      "ok": true,
+      "detail": "/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/crm-host/node_modules/@lh199.123/vue-schema-admin"
+    },
+    {
+      "name": "嵌入宿主：已安装的框架包与 tgz 逐文件一致（103 个文件）",
+      "ok": true,
+      "detail": "不一致：无；多出：无"
+    },
+    {
+      "name": "嵌入宿主：node_modules 里的软链都在项目内（共 12 个）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "嵌入宿主：依赖树里没有 fastify",
+      "ok": true,
+      "detail": "依赖树共 103 个包"
+    },
+    {
+      "name": "嵌入宿主：依赖树里有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "嵌入宿主：源码与配置里没有 link:、workspace:、绝对路径或指向框架源码的写法",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "嵌入宿主：上级目录没有 node_modules（没有借用上级依赖）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "宿主沿用自己锁定的 UI 版本，不被框架替换",
+      "ok": true,
+      "detail": "vue 3.5.47，vue-router 4.5.1，element-plus 2.11.7"
+    },
+    {
+      "name": "npm run build（类型检查 + 宿主自己的 Vite 配置）（期望退出码 0）",
+      "ok": true,
+      "detail": "> build\n> vue-tsc --noEmit && vite build\n\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1432 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                       0.39 kB │ gzip:   0.28 kB\ndist/assets/index-SlIK5IK1.css        0.84 kB │ gzip:   0.46 kB\ndist/assets/Customers-DCbQciDH.css   84.53 kB │ gzip:  33.16 kB\ndist/assets/index-ClN…"
+    },
+    {
+      "name": "构建没有无法解析的依赖",
+      "ok": true,
+      "detail": "> build\n> vue-tsc --noEmit && vite build\n\nvite v8.4.3 building client environment for production...\ntransforming...\n✓ 1432 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                       0.39 kB │ gzip:   0.28 kB\ndist/assets/index-SlIK5IK1.css        0.84 kB │ gzip:   0.46 kB\ndist/assets/Customers-DCbQciDH.css   84.53 kB │ gzip:  33.16 kB\ndist/assets/index-ClNIy403.js       110.98 kB │ gzip:  43.31 kB\ndist/assets/Customers-B36KC9N9.js   332.78 kB │ gzip: 111.51 kB\n\n✓ built in 1.27s"
+    },
+    {
+      "name": "框架样式单独产出且限定在实例根节点",
+      "ok": true,
+      "detail": "样式文件：Customers-DCbQciDH.css、index-SlIK5IK1.css"
+    },
+    {
+      "name": "npm run dev（宿主自己的开发服务） 已启动",
+      "ok": true,
+      "detail": "\n> dev\n> vite --port 7309 --strictPort --host 127.0.0.1\n\n\n  VITE v8.4.3  ready in 268 ms\n\n  ➜  Local:   http://127.0.0.1:7309/\n"
+    },
+    {
+      "name": "HTTP：宿主接口没有凭证时 401",
+      "ok": true,
+      "detail": "{\"message\":\"请重新登录\"}"
+    },
+    {
+      "name": "CRM：进入客户管理之前没有加载嵌入页面的代码，进入后只加载一次",
+      "ok": true,
+      "detail": "http://127.0.0.1:7309/src/pages/Customers.vue"
+    },
+    {
+      "name": "CRM：分页映射为 offset / limit，凭证由宿主客户端附加",
+      "ok": true,
+      "detail": "http://127.0.0.1:7309/crm-api/customers?offset=0&limit=20&name="
+    },
+    {
+      "name": "CRM：宿主的顶栏样式在嵌入后不变",
+      "ok": true,
+      "detail": "rgb(255, 255, 255)|rgb(16, 61, 56)|64px|system-ui, sans-serif\nrgb(255, 255, 255)|rgb(16, 61, 56)|64px|system-ui, sans-serif"
+    },
+    {
+      "name": "CRM：只渲染内容区，没有导航栏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：html 的 color-scheme 不被修改",
+      "ok": true,
+      "detail": "normal → normal"
+    },
+    {
+      "name": "CRM：品牌色跟随宿主",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：列表总数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：筛选与翻页映射到宿主接口，状态写进 vsa.customers 参数",
+      "ok": true,
+      "detail": "http://127.0.0.1:7309/crm-api/customers?offset=20&limit=20&name=%E5%90%88%E4%BD%9C%E5%AE%A2%E6%88%B7\nhttp://127.0.0.1:7309/?vsa.customers=%2Fcustomers%3Ff.name%3D%25E5%2590%2588%25E4%25BD%259C%25E5%25AE%25A2%25E6%2588%25B7%26page%3D2#/customers"
+    },
+    {
+      "name": "CRM：00123 与 123 打开的是两条记录",
+      "ok": true,
+      "detail": "http://127.0.0.1:7309/crm-api/customers/00123\nhttp://127.0.0.1:7309/crm-api/customers/123"
+    },
+    {
+      "name": "CRM：自定义控件切换小组时清空已选成员",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：必填校验通过前不发请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：保存走宿主的请求客户端，只提交改过的字段与版本",
+      "ok": true,
+      "detail": "{\"owner\":\"b1\",\"version\":\"1\"}"
+    },
+    {
+      "name": "CRM：从宿主页面返回后恢复筛选与页码",
+      "ok": true,
+      "detail": "http://127.0.0.1:7309/crm-api/customers?offset=20&limit=20&name=%E5%90%88%E4%BD%9C%E5%AE%A2%E6%88%B7\nhttp://127.0.0.1:7309/?vsa.customers=%2Fcustomers%3Ff.name%3D%25E5%2590%2588%25E4%25BD%259C%25E5%25AE%25A2%25E6%2588%25B7%26page%3D2#/customers"
+    },
+    {
+      "name": "CRM：离开后实例根节点清除，宿主外壳照常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：卸载后不再有客户请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：换号后只显示新账号的数据",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：只读账号没有写入入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CRM：只读账号的详情页没有编辑按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台没有报错，页面没有未处理的异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "HTTP：只读账号直接写入 403",
+      "ok": true,
+      "detail": "{\"message\":\"只读账号\"}"
+    },
+    {
+      "name": "根入口：严格安装（--strict-peer-deps），只装该入口需要的依赖（期望退出码 0）",
+      "ok": true,
+      "detail": "added 2 packages in 9s"
+    },
+    {
+      "name": "根入口：依赖树里没有 vue、vue-router、element-plus、fastify、vite、@vitejs/plugin-vue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "根入口：tsc 严格类型检查（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "根入口：Node 直接运行（期望退出码 0）",
+      "ok": true,
+      "detail": "[\"编号\",\"名称\"]"
+    },
+    {
+      "name": "根入口：编译、格式化与金额解析的结果与文档一致",
+      "ok": true,
+      "detail": "[\"编号\",\"名称\"]"
+    },
+    {
+      "name": "服务端入口：严格安装（--strict-peer-deps），只装该入口需要的依赖（期望退出码 0）",
+      "ok": true,
+      "detail": "added 52 packages in 2s"
+    },
+    {
+      "name": "服务端入口：依赖树里没有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "服务端入口：tsc 严格类型检查（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "服务端入口：Node 直接运行（期望退出码 0）",
+      "ok": true,
+      "detail": "[\"GET /api/ping\"]"
+    },
+    {
+      "name": "服务端入口：没有安装 Fastify 之外的东西也能导入",
+      "ok": true,
+      "detail": "[\"GET /api/ping\"]"
+    },
+    {
+      "name": "页面入口：严格安装（--strict-peer-deps），只装该入口需要的依赖（期望退出码 0）",
+      "ok": true,
+      "detail": "added 48 packages in 7s"
+    },
+    {
+      "name": "页面入口：依赖树里没有 fastify、vite、@vitejs/plugin-vue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "页面入口：tsc 严格类型检查（期望退出码 0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "页面入口：JS 与 CSS 都能产出，样式没有全局规则",
+      "ok": true,
+      "detail": "assets/index-DHgoysdZ.js、assets/index-BffN7xeg.css、index.html"
+    },
+    {
+      "name": "文档里的 62 个示例文件全部被提取并验证",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

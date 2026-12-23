@@ -13,7 +13,7 @@ import { Checker, checkAction, checkField, checked, isObject, join, type Obj } f
 /** 逐层合并（而不是整体替换）的嵌套属性。 */
 const NESTED = new Set(['filter', 'list', 'form', 'detail', 'rules', 'ability'])
 
-export interface Location {
+interface Location {
   readonly file: string
   readonly path: string
 }

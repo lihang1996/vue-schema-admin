@@ -1,5 +1,6 @@
 /*
- * 外壳基础样式与 Element Plus 换肤。所有选择器都限定在 .vsa-app 内，嵌入宿主时不影响宿主页面。
+ * 外壳基础样式与 Element Plus 换肤。设计令牌只定义在 .vsa-app 上，组件规则都挂在 .vsa- 前缀的类上，
+ * 不写 :root、html、body；嵌入宿主时不影响宿主页面。唯一的全局作用是注册 Space Grotesk 字体。
  */
 @font-face {
   font-family: 'Space Grotesk';
@@ -393,6 +394,11 @@
   opacity: 1;
 }
 
+.vsa-input:where(:enabled:hover:not([readonly]):not([aria-invalid='true'])),
+.vsa-affix:where(:hover:not(.is-readonly):not(.is-invalid):has(:enabled)) {
+  border-color: var(--vsa-text-2);
+}
+
 .vsa-app .vsa-input:focus-visible,
 .vsa-app .vsa-input:focus,
 .vsa-app .vsa-affix:focus-within {
@@ -406,8 +412,15 @@
   border: 1.5px solid var(--vsa-danger);
 }
 
+/** 聚焦校验错误时保留红色边框，金额前缀与输入框共享外环。 */
+.vsa-app .vsa-input[aria-invalid='true']:focus,
+.vsa-app .vsa-affix.is-invalid:focus-within {
+  border-color: var(--vsa-danger);
+  box-shadow: 0 0 0 1px var(--vsa-danger), 0 0 0 4px color-mix(in srgb, var(--vsa-danger) 16%, transparent);
+}
+
 .vsa-input:disabled {
-  background: var(--vsa-sunken);
+  background-color: var(--vsa-sunken);
   color: var(--vsa-disabled);
   cursor: not-allowed;
 }
@@ -420,10 +433,33 @@
 select.vsa-input {
   appearance: none;
   padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B655C' stroke-width='2'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: var(--vsa-select-arrow);
   background-repeat: no-repeat;
   background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+
+select.vsa-input:enabled {
   cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  select.vsa-input,
+  .vsa-app .vsa-ws__select {
+    appearance: auto;
+    background-image: none;
+    padding-right: 8px;
+  }
+
+  .vsa-app .vsa-ws__chevron {
+    display: none;
+  }
+
+  .vsa-app .vsa-input:focus-visible,
+  .vsa-app .vsa-affix:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 /* 带前缀（币种符号）的输入框 */
@@ -453,7 +489,8 @@ select.vsa-input {
   box-shadow: none;
 }
 
-.vsa-app .vsa-affix .vsa-input:focus {
+.vsa-app .vsa-affix .vsa-input:focus,
+.vsa-app .vsa-affix .vsa-input[aria-invalid]:focus {
   box-shadow: none;
 }
 
@@ -596,11 +633,19 @@ select.vsa-input {
 }
 
 @media (max-width: 767px) {
+  .vsa-btn,
   .vsa-input,
   .vsa-affix {
     height: 44px;
   }
 
+  .vsa-segment {
+    height: auto;
+    border-radius: 25px;
+  }
+
+  .vsa-segment .vsa-choice,
+  .vsa-switch,
   .vsa-choice {
     min-height: 44px;
   }

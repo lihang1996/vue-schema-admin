@@ -6,8 +6,8 @@
 import { createDiagnostic } from './diagnostic'
 import type { Diagnostic, DiagnosticCode, FieldKind, FilterOp, MenuIcon, ProjectDef, ResourceDef, ViewDef } from './types'
 
-export const FIELD_KINDS: readonly FieldKind[] = ['id', 'text', 'integer', 'money', 'enum', 'boolean', 'datetime']
-export const MENU_ICONS: readonly MenuIcon[] = ['home', 'box', 'truck', 'users', 'chart', 'list']
+const FIELD_KINDS: readonly FieldKind[] = ['id', 'text', 'integer', 'money', 'enum', 'boolean', 'datetime']
+const MENU_ICONS: readonly MenuIcon[] = ['home', 'box', 'truck', 'users', 'chart', 'list']
 export const FILTER_OPS: Readonly<Record<FieldKind, readonly FilterOp[]>> = {
   id: ['eq', 'in'],
   text: ['eq', 'contains'],
@@ -24,7 +24,7 @@ const RESOURCE_REQUIRED = ['id', 'label', 'identity', 'fields', 'provider', 'men
 const MENU_KEYS = ['path', 'label', 'icon', 'order', 'parent', 'ability'] as const
 const FIELD_BASE_KEYS = ['id', 'kind', 'label', 'emptyText', 'filter', 'list', 'form', 'detail', 'rules', 'ability'] as const
 /** 各类型额外允许的键；default 只对有默认值语义的类型开放。 */
-export const FIELD_EXTRA_KEYS: Readonly<Record<FieldKind, readonly string[]>> = {
+const FIELD_EXTRA_KEYS: Readonly<Record<FieldKind, readonly string[]>> = {
   id: ['default'],
   text: ['default'],
   integer: ['default'],
@@ -64,10 +64,10 @@ const VIEW_COLUMN_KEYS = ['id', 'width', 'align'] as const
 const PROJECT_KEYS = ['label', 'menu', 'fields', 'actions', 'remove', 'move'] as const
 const PROJECT_MENU_KEYS = ['label', 'icon', 'order', 'ability'] as const
 /** 项目覆盖不得改动的资源属性。 */
-export const PROJECT_FORBIDDEN = ['id', 'identity', 'provider'] as const
+const PROJECT_FORBIDDEN = ['id', 'identity', 'provider'] as const
 
-export const RESOURCE_ID = /^[a-z][a-z0-9-]*$/
-export const FIELD_ID = /^[A-Za-z_][A-Za-z0-9_]*$/
+const RESOURCE_ID = /^[a-z][a-z0-9-]*$/
+const FIELD_ID = /^[A-Za-z_][A-Za-z0-9_]*$/
 const ACTION_ID = /^[A-Za-z_][A-Za-z0-9_-]*$/
 const ABILITY = /^[A-Za-z][A-Za-z0-9_.:-]*$/
 const CURRENCY = /^[A-Z]{3}$/

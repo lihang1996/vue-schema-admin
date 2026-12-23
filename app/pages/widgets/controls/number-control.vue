@@ -7,7 +7,12 @@ import type { ControlEmits, ControlProps } from './contract'
 /**
  * 整数与金额。输入框保留用户原文；能解析时发出数值（金额为最小单位），解析不了时发出带原因的无效输入，
  * 由表单统一报错。超精度不截断（「49.905」报错，不会存成 4990 或 4991）。
+ *
+ * 金额分支的根节点是带币种的外层容器：传入的 aria-label 等属性必须落到里面的输入框上，
+ * 所以关闭自动透传，在两个分支的输入框上显式绑定 $attrs。
  */
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<ControlProps>()
 const emit = defineEmits<ControlEmits>()
 
@@ -61,6 +66,7 @@ function input(event: Event): void {
     <span class="vsa-affix__text" aria-hidden="true">{{ currencySymbol(money.currency) }}</span>
     <input
       :id="props.id"
+      v-bind="$attrs"
       class="vsa-input vsa-num"
       type="text"
       inputmode="decimal"
@@ -78,6 +84,7 @@ function input(event: Event): void {
   <input
     v-else
     :id="props.id"
+    v-bind="$attrs"
     class="vsa-input vsa-num"
     type="text"
     inputmode="numeric"

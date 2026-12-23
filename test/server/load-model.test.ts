@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { checkProject } from '../../build/check'
+import { canImportTypeScript, createNativeImporter, TypeScriptLoadError } from '../../model/index'
 import { loadModel } from '../../server/index'
 
 const fixture = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url))
@@ -32,6 +33,29 @@ describe('loadModel（Node 原生加载）', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.diagnostics[0]?.message).toContain('文件无法加载：Unexpected token')
+  })
+})
+
+describe('Node 不能直接加载 .ts 时', () => {
+  it('按 process.features.typescript 判断当前 Node 能否加载 .ts', () => {
+    expect(canImportTypeScript('strip')).toBe(true)
+    expect(canImportTypeScript('transform')).toBe(true)
+    // Node 22.15.0 是 false，Node 20 没有这个特性
+    expect(canImportTypeScript(false)).toBe(false)
+    expect(canImportTypeScript(undefined)).toBe(false)
+  })
+
+  it('.ts 文件给出指向 Node 版本与 importModule 的诊断；.js 文件不走这条判断', async () => {
+    const unsupported = createNativeImporter(() => false)
+    await expect(unsupported('/x/config.default.ts')).rejects.toBeInstanceOf(TypeScriptLoadError)
+    await expect(unsupported('/x/config.default.mts')).rejects.toBeInstanceOf(TypeScriptLoadError)
+    await expect(unsupported('/x/config.default.js')).rejects.toMatchObject({ code: 'ERR_MODULE_NOT_FOUND' })
+    const result = await loadModel({ root: fixture('app'), importModule: unsupported })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.diagnostics[0]).toMatchObject({ code: 'VSA_E_NOT_OBJECT', file: 'config/config.default.ts', path: '' })
+    expect(result.diagnostics[0]?.message).toContain('不能直接加载 TypeScript 文件')
+    expect(result.diagnostics[0]?.hint).toContain('importModule')
   })
 })
 

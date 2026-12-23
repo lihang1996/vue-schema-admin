@@ -4,7 +4,7 @@ import type { AppConfig } from '../../../core/config'
 import type { CompiledResource } from '../../../core/types'
 import type { DataProvider, ProviderContext } from '../provider'
 import type { SessionStore } from '../store/session'
-import { ADMIN_CONTEXT, createId } from './context'
+import { ADMIN_CONTEXT, findProvider, findResource, providerContext } from './context'
 import type { QueryKey } from './query'
 import type { RequestFn } from './request'
 import { useQuery, type UseQuery } from './use-query'
@@ -44,10 +44,8 @@ export function useAdminPage<T = Record<string, unknown>>(): AdminPage<T> {
   const admin = inject(ADMIN_CONTEXT, null)
   const resourceId = inject(PAGE_RESOURCE, null)
   if (!admin || resourceId === null) throw new Error('[vsa] useAdminPage 只能在模型 page 指向的自定义页面（及其子组件）中调用')
-  const resource = admin.model.resources.find((r) => r.id === resourceId)
-  if (!resource) throw new Error(`[vsa] 未知资源 "${resourceId}"`)
-  const provider = admin.providers.get(resource.provider) as DataProvider<T> | undefined
-  if (!provider) throw new Error(`[vsa] 资源 "${resourceId}" 缺少数据提供器 "${resource.provider}"`)
+  const resource = findResource(admin, resourceId)
+  const provider = findProvider(admin, resource) as DataProvider<T>
   const { session } = admin
   const key = (...parts: readonly unknown[]): QueryKey => [...session.partition(), resource.id, ...parts]
   const access = computed(() => applyAccess(resource, session.can))
@@ -59,25 +57,7 @@ export function useAdminPage<T = Record<string, unknown>>(): AdminPage<T> {
     config: admin.config,
     request: admin.request,
     key,
-    useQuery: (parts, fn) =>
-      useQuery(
-        admin.queries,
-        () => key(...parts()),
-        ({ signal }) => {
-          const [, , generation] = session.partition()
-          return fn({
-            appId: admin.appId,
-            workspace: session.state.workspace?.id ?? null,
-            generation,
-            request: admin.request,
-            locale: admin.config.locale,
-            timeZone: admin.config.timeZone,
-            signal,
-            requestId: createId('req'),
-          })
-        },
-        () => session.active,
-      ),
+    useQuery: (parts, fn) => useQuery(admin.queries, () => key(...parts()), ({ signal }) => fn(providerContext(admin, signal)), () => session.active),
     invalidate: () => admin.queries.invalidate(key()),
     notify: (text, tone = 'success') => void admin.notifier.info(text, tone),
   }

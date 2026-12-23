@@ -83,7 +83,6 @@ export interface ViteConfigInput {
   readonly root: string
   readonly config: AppConfig
   readonly html: () => string
-  readonly outDir?: string
 }
 
 /** 业务项目的完整 Vite 配置。不读取业务目录下的 vite.config.*，避免两份配置互相覆盖。 */
@@ -96,7 +95,7 @@ export function createViteConfig(input: ViteConfigInput): InlineConfig {
     plugins: [vue(), htmlPlugin(input.root, input.html)],
     resolve: { dedupe: ['vue', 'vue-router', 'element-plus'] },
     build: {
-      outDir: input.outDir ?? path.join(input.root, 'dist'),
+      outDir: path.join(input.root, 'dist'),
       emptyOutDir: true,
       rollupOptions: { input: path.join(input.root, 'index.html') },
     },

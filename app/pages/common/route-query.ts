@@ -13,11 +13,3 @@ export function readPage(query: LocationQuery): number {
   if (typeof raw !== 'string' || !/^[1-9]\d{0,5}$/.test(raw)) return 1
   return Number(raw)
 }
-
-/** 生成新的查询对象：第 1 页时去掉 page 参数，保持链接干净。其余参数原样保留。 */
-export function writePage(query: LocationQuery, page: number): LocationQuery {
-  const next: LocationQuery = { ...query }
-  if (page <= 1) delete next['page']
-  else next['page'] = String(page)
-  return next
-}

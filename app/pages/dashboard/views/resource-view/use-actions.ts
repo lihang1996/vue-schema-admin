@@ -5,13 +5,13 @@
  * - 断网或超时的写入标记为「结果尚未确认」，绝不自动重放；
  * - 「保存成功、列表刷新失败」是两次结果，重试只读列表（F05）。
  */
-import { computed, shallowRef, type ComputedRef } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch, type ComputedRef } from 'vue'
 import type { AccessPlan } from '../../../../../core/access'
 import type { CompiledAction, CompiledResource } from '../../../../../core/types'
 import type { AdminContext } from '../../../common/context'
 import type { DataProvider } from '../../../provider'
 import type { Confirm } from '../../../widgets/feedback/use-confirm'
-import { kindOf, messageOf, receiptOf, writeContext } from './write'
+import { messageOf, receiptOf, writeContext, writeFailureKind } from './write'
 
 /** create、edit、remove 是保留的动作 id：create / edit 打开表单，remove 调用 provider.remove。 */
 export type BuiltinAction = 'create' | 'edit' | 'remove'
@@ -37,7 +37,7 @@ export interface BatchResult {
 export interface UnknownResult {
   readonly action: ActionItem
   readonly operation: string
-  readonly ids: readonly string[]
+  readonly id: string
 }
 
 const CONCURRENCY = 4
@@ -83,7 +83,28 @@ export function useActions(options: {
 
   const running = shallowRef<ReadonlySet<string>>(new Set())
   const batchResult = shallowRef<BatchResult | null>(null)
-  const unknown = shallowRef<UnknownResult | null>(null)
+  const unknown = shallowRef<readonly UnknownResult[]>([])
+  // 旧的 worker 可以结束原请求，但不能在另一个会话下继续出队、更新状态或释放新锁。
+  let epoch = 0
+  function resetScope(): void {
+    epoch++
+    running.value = new Set()
+    batchResult.value = null
+    unknown.value = []
+  }
+  watch(options.scope, resetScope, { flush: 'sync' })
+  onScopeDispose(resetScope)
+  function pending(action: ActionItem, id: string): boolean {
+    return unknown.value.some((entry) => entry.action.id === action.id && entry.id === id)
+  }
+  async function acknowledge(entry: UnknownResult): Promise<void> {
+    const ok = await options.confirm.ask({
+      title: '已核实这次操作？',
+      message: '请先核对业务回执。解除后再次操作会生成新的操作标识。',
+      confirmLabel: '已核实，解除限制',
+    })
+    if (ok) unknown.value = unknown.value.filter((item) => item !== entry)
+  }
 
   const lockKey = (action: ActionItem, id: string) => `${action.id}:${id}`
   const busyIds = computed(() => [...running.value].map((key) => key.slice(key.indexOf(':') + 1)))
@@ -94,21 +115,6 @@ export function useActions(options: {
       else next.delete(key)
     }
     running.value = next
-  }
-
-  function executor(action: ActionItem): ((id: string) => Promise<string>) | null {
-    const p = provider.value
-    const fn = action.id === 'remove' ? p.remove?.bind(p) : p.actions?.[action.id]
-    if (!fn) return null
-    return async (id) => {
-      const ctx = writeContext(admin)
-      try {
-        await fn(id, ctx)
-      } catch (error) {
-        throw Object.assign(error instanceof Error ? error : new Error(messageOf(error)), { operation: ctx.operation })
-      }
-      return receiptOf(ctx).operation
-    }
   }
 
   function allowed(action: ActionItem): boolean {
@@ -131,23 +137,26 @@ export function useActions(options: {
     })
   }
 
-  async function settle(action: ActionItem, ids: readonly string[]): Promise<BatchResult & { operations: string[] }> {
-    const found = executor(action)
-    if (!found) throw new Error(`数据提供器 ${options.resource.value.provider} 没有实现动作「${action.id}」：在 actions 中提供 ${action.id}(id, ctx)`)
-    const exec: (id: string) => Promise<string> = found
+  async function settle(action: ActionItem, ids: readonly string[], current: () => boolean) {
+    const p = provider.value
+    const execute = action.id === 'remove' ? p.remove?.bind(p) : p.actions?.[action.id]
+    if (!execute) throw new Error(`数据提供器 ${options.resource.value.provider} 没有实现动作「${action.id}」：在 actions 中提供 ${action.id}(id, ctx)`)
     const failed: { id: string; message: string }[] = []
     const operations: string[] = []
-    let ok = 0
     const queue = [...ids]
-    async function worker(): Promise<void> {
-      for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+    const worker = async (): Promise<void> => {
+      while (current()) {
+        const id = queue.shift()
+        if (id === undefined) return
+        const ctx = writeContext(admin)
         try {
-          operations.push(await exec(id))
-          ok += 1
+          await execute(id, ctx)
+          operations.push(receiptOf(ctx).operation)
         } catch (error) {
-          if (kindOf(error) === 'unknown-result') {
-            unknown.value = { action, operation: (error as { operation?: string }).operation ?? '', ids: [...(unknown.value?.ids ?? []), id] }
-            failed.push({ id, message: '结果尚未确认' })
+          if (!current()) return
+          if (writeFailureKind(error) === 'unknown-result') {
+            // 未确认不属于可重试的失败项。保留每个原始操作标识，刷新列表并不代表已核实。
+            unknown.value = [...unknown.value, { action, operation: ctx.operation, id }]
           } else {
             failed.push({ id, message: messageOf(error) })
           }
@@ -157,13 +166,13 @@ export function useActions(options: {
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, ids.length) }, worker))
     // 保持原顺序，方便对照。
     failed.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
-    return { action, ok, failed, operations }
+    return { action, ok: operations.length, failed, operations }
   }
 
   /**
    * 执行一个动作。返回失败的 id（批量时调用方据此把选择收窄到失败项）。
    */
-  async function run(action: ActionItem, ids: readonly string[]): Promise<readonly string[]> {
+  async function run(action: ActionItem, ids: readonly string[]): Promise<readonly string[] | null> {
     if (action.id === 'create') {
       if (allowed(action)) options.openCreate()
       return []
@@ -177,28 +186,38 @@ export function useActions(options: {
       if (allowed(action)) options.openPanel(action as ActionItem & { panel: string }, ids[0] ?? null)
       return []
     }
+    const start = epoch
+    const scope = options.scope.value
+    const current = () => epoch === start && session.active && options.access.value.visible &&
+      (action.ability === null || session.can(action.ability))
+    if (ids.some((id) => pending(action, id))) {
+      admin.notifier.info('请先核实所选记录的操作结果', 'warning')
+      return null
+    }
     const keys = ids.map((id) => lockKey(action, id))
-    if (ids.length === 0 || keys.some((key) => running.value.has(key))) return []
-    if (!allowed(action)) return []
+    if (ids.length === 0 || keys.some((key) => running.value.has(key))) return null
+    if (!allowed(action)) return null
     lock(keys, true)
     try {
-      if (!(await confirmed(action, ids))) return []
+      if (!(await confirmed(action, ids)) || !current()) return null
       if (action.scope === 'batch') batchResult.value = null
-      const result = await settle(action, ids)
-      if (result.ok > 0) admin.queries.invalidate([...options.scope.value])
+      const result = await settle(action, ids, current)
+      if (!current()) return null
+      if (result.ok > 0) admin.queries.invalidate([...scope])
       if (action.scope === 'batch' || ids.length > 1) {
         batchResult.value = { action, ok: result.ok, failed: result.failed }
-      } else if (result.failed.length === 0) {
+      } else if (result.ok > 0) {
         admin.notifier.info(`已${action.label}「${options.titleOf(ids[0] ?? '')}」`, 'success', result.operations[0] ?? null)
-      } else if (!unknown.value) {
+      } else if (result.failed.length > 0) {
         admin.notifier.info(`${action.label}失败：${result.failed[0]?.message ?? ''}`, 'danger')
       }
       return result.failed.map((f) => f.id)
     } catch (error) {
+      if (!current()) return null
       admin.notifier.info(messageOf(error), 'danger')
       return ids
     } finally {
-      lock(keys, false)
+      if (epoch === start) lock(keys, false)
     }
   }
 
@@ -209,13 +228,9 @@ export function useActions(options: {
     busyIds,
     batchResult,
     unknown,
+    pending,
+    acknowledge,
     run,
     isRunning: (action: ActionItem, id: string) => running.value.has(lockKey(action, id)),
-    clearResults(): void {
-      batchResult.value = null
-      unknown.value = null
-    },
   }
 }
-
-export type ActionsState = ReturnType<typeof useActions>

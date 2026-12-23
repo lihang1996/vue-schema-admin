@@ -1,24 +1,13 @@
-import { createId, type AdminContext } from '../../../common/context'
+import { createId, providerContext, type AdminContext } from '../../../common/context'
 import { classifyError, RequestError } from '../../../common/request'
 import type { Receipt, WriteContext } from '../../../provider'
 
 /**
- * 写入上下文：每次写入一个新的操作标识。写入不随页面离开而取消（取消会让结果变成未知），
+ * 写入上下文：读取上下文再加一个操作标识。写入不随页面离开而取消（取消会让结果变成未知），
  * 超时由请求客户端负责。
  */
 export function writeContext(admin: AdminContext): WriteContext {
-  const [, , generation] = admin.session.partition()
-  return {
-    appId: admin.appId,
-    workspace: admin.session.state.workspace?.id ?? null,
-    generation,
-    request: admin.request,
-    locale: admin.config.locale,
-    timeZone: admin.config.timeZone,
-    signal: new AbortController().signal,
-    requestId: createId('req'),
-    operation: createId('op'),
-  }
+  return { ...providerContext(admin, new AbortController().signal), operation: createId('op') }
 }
 
 export function receiptOf(ctx: WriteContext): Receipt {
@@ -36,6 +25,13 @@ export function kindOf(error: unknown): string {
   return error instanceof RequestError ? error.kind : classifyError(error)
 }
 
+// 宿主客户端未将断网、超时或中止统一转换为 unknown-result 时也不能当作明确失败。
+export function writeFailureKind(error: unknown): string {
+  const kind = kindOf(error)
+  return ['network', 'timeout', 'canceled'].includes(kind) ? 'unknown-result' : kind
+}
+
 export function requestIdOf(error: unknown, fallback: string): string {
-  return error instanceof RequestError ? error.requestId : fallback
+  const id = (error as { requestId?: unknown } | null)?.requestId
+  return typeof id === 'string' && id !== '' ? id : fallback
 }

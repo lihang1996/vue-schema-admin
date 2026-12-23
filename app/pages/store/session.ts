@@ -52,6 +52,8 @@ export interface SessionStore {
   retrySwitch(): Promise<'switched' | 'canceled' | 'failed'>
   /** 切换失败后退回原工作区。 */
   revertSwitch(): void
+  /** 嵌入宿主在路由切换或手动退出前调用。 */
+  confirmLeave(): Promise<boolean>
   guard(fn: LeaveGuard): () => void
   dispose(): void
 }
@@ -164,7 +166,7 @@ export function createSessionStore(input: { appId: string; source: SessionSource
     state,
     can,
     get active() {
-      return state.status === 'ready' && state.switching === null
+      return !disposed && state.status === 'ready' && state.switching === null
     },
     partition: () => [appId, state.workspace?.id ?? '-', state.generation] as const,
     start: load,
@@ -200,6 +202,7 @@ export function createSessionStore(input: { appId: string; source: SessionSource
       state.workspace = failed.from
       state.switching = null
     },
+    confirmLeave,
     guard(fn) {
       guards.add(fn)
       return () => guards.delete(fn)

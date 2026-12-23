@@ -1,0 +1,122 @@
+<TMP>/vsa-k08.viyzzp0s9I
+Tue Dec 22 19:45:56 CST 2026
+v24.14.0
+11.9.0
+d4a619b93e876b8ef2168d6abbb77d6bb6aaae9d534684fd276c3662d3c9abb8  vendor/lh199.123-vue-schema-admin-0.1.0-alpha.2.tgz
++ /bin/cat <WORKSPACE>/vue-schema-admin-demo/package.json
+cat: <WORKSPACE>/vue-schema-admin-demo/package.json: Operation not permitted
++ npm ci --no-audit --no-fund
+
+added 151 packages in 16s
++ npm run check
+
+> vue-schema-admin-demo@0.0.0 check
+> vsa check
+
+[vsa] 检查：1 个资源（商品），未发现定义错误
++ npm run typecheck
+
+> vue-schema-admin-demo@0.0.0 typecheck
+> vue-tsc -p tsconfig.json && tsc -p tsconfig.server.json
+
++ npm run build
+
+> vue-schema-admin-demo@0.0.0 build
+> vsa build
+
+[vsa] 构建前检查：1 个资源（商品），未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1621 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.20 kB │ gzip:   0.59 kB
+dist/assets/index-DgO2EV_B.css   89.74 kB │ gzip:  33.31 kB
+dist/assets/index-BGSd264c.js   479.22 kB │ gzip: 164.97 kB
+
+✓ built in 1.03s
+[vsa] 构建完成：<TMP>/vsa-k08.viyzzp0s9I/demo/dist（部署路径 /admin/）
++ npm run check:isolation
+
+> vue-schema-admin-demo@0.0.0 check:isolation
+> node scripts/check-isolation.mjs
+
+通过  仓库里有 package-lock.json
+通过  锁文件里只有一个框架包，清单与锁文件都指向 vendor/ 里的同一个 tgz
+通过  tgz 的 SHA-512 与锁文件 integrity 一致
+        vendor/lh199.123-vue-schema-admin-0.1.0-alpha.2.tgz  202954 字节  SHA-256 d4a619b93e876b8ef2168d6abbb77d6bb6aaae9d534684fd276c3662d3c9abb8
+通过  框架包是 node_modules 里的真实目录，不经过软链，也不在仓库外
+通过  已安装的框架包与 vendor tgz 逐文件一致
+通过  依赖树里 vue、vue-router、element-plus 各一份
+通过  依赖树里的 fastify 与清单一致（只在接入接口服务时安装）
+通过  node_modules 里的软链都是仓库内的相对链接
+通过  公开入口与样式从项目根目录都解析到已安装的框架包
+通过  vsa 从框架包目录向上能找到 vue、vue-router、element-plus、vite 与 Vue 插件
+通过  清单、锁文件、tsconfig 与源码里没有 link:、workspace:、绝对路径或指向框架源码的写法
+通过  源码只从公开入口导入框架，不深入包内部
+通过  浏览器侧代码不引入服务端入口、Fastify、Node 模块或服务端文件；服务端代码不引入页面入口、样式或浏览器侧文件
+通过  没有路径别名，也没有 vite.config.*（vsa 使用框架生成的配置）
+通过  框架包与构建产物里没有本机绝对路径（没有把源码路径带进来）
+通过  构建页面引用的脚本与样式都在 dist/ 里，样式挂在 .vsa-app 上并带设计令牌，没有全局规则
+通过  浏览器产物里没有服务端配置、口令摘要或签名代码
+
+接入约束检查：17 项，全部通过
++ npm test -- --reporter=verbose
+
+> vue-schema-admin-demo@0.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 <TMP>/vsa-k08.viyzzp0s9I/demo
+
+ ✓ test/ui/entry.test.ts > 应用入口 > app/main.ts 引入框架样式表，并挂载 createDemoApp 创建的实例 5ms
+ ✓ test/ui/entry.test.ts > 应用入口 > 框架样式表只被引入一次（重复引入会让样式体积翻倍） 4ms
+ ✓ test/ui/entry.test.ts > 应用入口 > 接线函数注册了模型里的两个面板 0ms
+ ✓ test/ui/entry.test.ts > 应用入口 > 登录页与前端代码约定相同：接口前缀、存储键与登录后的首页 1ms
+ ✓ test/ui/entry.test.ts > 应用入口 > 构建产物存在时，页面引用的样式表包含实例根节点的设计令牌 1ms
+ ✓ test/server/faults.test.ts > 故障注入开关（VSA_DEMO_FAULTS） > 只认 drop-response:<次数>；写错时报错而不是悄悄忽略 3ms
+ ✓ test/server/faults.test.ts > 故障注入开关（VSA_DEMO_FAULTS） > 生产环境拒绝开启故障注入；没有要求注入时不受环境影响 3ms
+ ✓ test/server/k08.test.ts > K08 · 正常与阈值 > 华东 P-1001 库存 12、版本 7，减少 3 后为 9、版本 8，写入一条流水与一份回执 1136ms
+ ✓ test/server/k08.test.ts > K08 · 正常与阈值 > 只有启用的商品才计数：停用的 P-1003 与草稿 P-1007 库存更低，但不计入 732ms
+ ✓ test/server/k08.test.ts > K08 · 正常与阈值 > 库存巡检视图的默认条件由服务端加上，并与用户筛选取交集 732ms
+ ✓ test/server/k08.test.ts > K08 · 正常与阈值 > 库存不足时拒绝，库存、流水与回执都不变 1057ms
+ ✓ test/server/k08.test.ts > K08 · 正常与阈值 > 参数不合法在进入业务之前就被拒绝：缺原因、数量为 0、缺操作标识、非法页长、未知排序字段 832ms
+ ✓ test/server/k08.test.ts > K08 · 幂等与冲突 > 同键同内容并发 5 次：只扣一次，只有一条流水，全部返回同一份回执 907ms
+ ✓ test/server/k08.test.ts > K08 · 幂等与冲突 > 同键同内容串行重放：返回第一次的回执，不重复扣减 858ms
+ ✓ test/server/k08.test.ts > K08 · 幂等与冲突 > 同键改内容被拒，库存不变 1150ms
+ ✓ test/server/k08.test.ts > K08 · 幂等与冲突 > 新键用旧版本 7 返回 409，并带上最新记录 855ms
+ ✓ test/server/k08.test.ts > K08 · 幂等与冲突 > 两个新键同时用版本 7：只有一方成功 804ms
+ ✓ test/server/k08.test.ts > K08 · 权限与隔离 > 未登录 401；登录后缺少工作区请求头 400 627ms
+ ✓ test/server/k08.test.ts > K08 · 权限与隔离 > 主管无改价权：改售价被拒并定位到字段，改名称可以 393ms
+ ✓ test/server/k08.test.ts > K08 · 权限与隔离 > 运营无直接扣库存权限：调整库存 403，通过局部更新提交库存 400 370ms
+ ✓ test/server/k08.test.ts > K08 · 权限与隔离 > 跨区读取、写入、核实分别鉴权：运营不属于华南，三种请求都被拒绝 703ms
+ ✓ test/server/k08.test.ts > K08 · 权限与隔离 > 同编号在两个工作区互不相干：华南的调整不影响华东，回执也只在所属工作区可查 488ms
+ ✓ test/server/k08.test.ts > K08 · 权限与隔离 > 主管在华南不能改名称：同一角色在不同工作区的能力不同 350ms
+ ✓ test/server/k08.test.ts > K08 · 结果未知与重启 > 提交落库后丢弃响应：客户端得到网络错误，服务端已有 9 / 8 与回执；过程中不重置数据 367ms
+ ✓ test/server/k08.test.ts > K08 · 结果未知与重启 > 重启后库存、版本、计数、流水与回执一致；过程中没有重置数据 785ms
+ ✓ test/server/k08.test.ts > 商品管理接口 > 新建的商品是草稿、版本 1；名称重复 409；没有新建能力的主管被拒 415ms
+ ✓ test/server/k08.test.ts > 商品管理接口 > 局部更新带版本：版本过期 409 并带最新记录；只提交改过的字段 372ms
+ ✓ test/server/k08.test.ts > 商品管理接口 > 启停与删除：状态只能通过启停改变，只有草稿能删除 351ms
+ ✓ test/server/k08.test.ts > 商品管理接口 > 列表：排序白名单、分页，以及名称、状态、价格与库存区间筛选 595ms
+ ✓ test/server/k08.test.ts > K08 · 审查回归 > 拒绝空白原因和非法状态，原型同名操作标识只匹配真实回执 588ms
+ ✓ test/server/k08.test.ts > K08 · 审查回归 > 删除后不复用商品编号，已有流水的草稿不能删除，拒绝超出精度的库存 463ms
+ ✓ test/ui/k08.test.ts > 调整库存面板 > 预览后确认：12 → 9、版本 7 → 8，只提交一次，详情与流水同步 592ms
+ ✓ test/ui/k08.test.ts > 调整库存面板 > 调整后不能是负数：确认按钮不可用，也不发请求 430ms
+ ✓ test/ui/k08.test.ts > 调整库存面板 > 被明确拒绝（422）：显示服务端给的原因，不进入结果未确认，修改后可以重试 453ms
+ ✓ test/ui/k08.test.ts > 版本冲突 > 显示最新库存与版本，保留已填内容；按最新库存重新预览，期间不重复提交 574ms
+ ✓ test/ui/k08.test.ts > 结果未确认 > 连接被切断：标记结果尚未确认且不重放，按原操作标识核实成功，流水标注已核实 659ms
+ ✓ test/ui/k08.test.ts > 结果未确认 > 选择稍后处理：提醒留在详情侧列，从侧列重新核实 676ms
+ ✓ test/ui/k08.test.ts > 结果未确认 > 网关返回 502（上游断开被代理转成错误状态）：同样按结果未确认处理 902ms
+ ✓ test/ui/k08.test.ts > 结果未确认 > 请求根本没有到达服务端：核实确认没有记录后，才允许用同一个操作标识重新提交 676ms
+ ✓ test/ui/k08.test.ts > 权限与工作区 > 运营：没有调整库存入口，编辑时库存只读、售价可改 720ms
+ ✓ test/ui/k08.test.ts > 权限与工作区 > 主管：编辑时售价只读并写明所需能力，没有新建与删除入口 644ms
+ ✓ test/ui/k08.test.ts > 权限与工作区 > 切换工作区：同编号是另一条记录，动作随该工作区的能力变化 520ms
+ ✓ test/ui/k08.test.ts > 小数和超限数量不能截断后提交 427ms
+ ✓ test/ui/k08.test.ts > 成功响应缺失回执时保留待核实操作，换号或切区不展示 408ms
+
+ Test Files  4 passed (4)
+      Tests  44 passed (44)
+   Start at  19:46:29
+   Duration  23.88s (tests 59%, transform 35%, import 4%, environment 1%)
+
+K08 clean-room PASS

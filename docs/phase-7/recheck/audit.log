@@ -1,0 +1,13 @@
+sha256 d4a619b93e876b8ef2168d6abbb77d6bb6aaae9d534684fd276c3662d3c9abb8 bytes 202954
+npm dry run and candidate file set identical 104
+name version author license and optional peers PASS
+allowlist, path and common token scan PASS
+dist/index.js gzip 987 → 1025 3.85 %
+dist/pages.js gzip 61231 → 60341 -1.45 %
+dist/server.js gzip 13908 → 13908 0.0 %
+dist/style.css gzip 33102 → 33104 0.01 %
+Retail lock integrity + all files PASS
+CRM lock integrity + all files PASS
+Clean CRM lock integrity + all files PASS
+Clean Retail lock integrity + all files PASS
+demo vendor + independent rebuild + framework identical PASS

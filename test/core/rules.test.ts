@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { checkValue, compilePattern, validateForm } from '../../core/rules'
+import { checkValue, compilePattern } from '../../core/rules'
 import { parseMinorUnits } from '../../core/format'
+import { validateForm } from '../../index'
 import { buildScenes } from '../../core/scene'
 import { defineProject, defineResource, defineView } from '../../core/define'
 import type { FieldDef } from '../../core/types'

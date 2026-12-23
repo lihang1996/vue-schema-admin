@@ -1,17 +1,15 @@
 /**
  * loader 共用：按目录列出模块文件、文件名转注册键、安全导入并把失败记成诊断。
+ * 加载器本身（nativeImport、relative、importSafely）与模型加载共用 model/index.ts 里的同一份实现。
  */
 import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { createDiagnostic } from '../../core/diagnostic'
 import type { Diagnostic, DiagnosticCode } from '../../core/types'
+import { importSafely, nativeImport, relative, type ModuleImporter } from '../../model/index'
 
-/** 加载一个模块并返回其命名空间对象。默认使用 Node 原生 import（需支持 TypeScript 类型剥离的 Node 版本）。 */
-export type ModuleImporter = (absoluteFile: string) => Promise<unknown>
-
-export const nativeImport: ModuleImporter = (file) => import(pathToFileURL(file).href)
+export { nativeImport, relative, type ModuleImporter }
 
 const MODULE = /\.(m?ts|m?js)$/
 const DECLARATION = /\.d\.m?ts$/
@@ -21,11 +19,6 @@ export interface LoadContext {
   readonly root: string
   readonly load: ModuleImporter
   readonly diagnostics: Diagnostic[]
-}
-
-/** 相对业务根目录、统一为正斜杠的路径，用于诊断。 */
-export function relative(root: string, file: string): string {
-  return path.relative(root, file).split(path.sep).join('/')
 }
 
 export function report(ctx: LoadContext, input: { code: DiagnosticCode; file: string; path?: string; message: string; hint: string; near?: { value: string; options: readonly string[] } }): void {
@@ -63,15 +56,17 @@ export function registryPath(ctx: LoadContext, dir: string, file: string): strin
   return parts.map(camel)
 }
 
-/** 导入模块并取默认导出；失败时记诊断。 */
+/**
+ * 导入模块并取默认导出；失败时记诊断。
+ * 当前 Node 不能直接加载 .ts 时，诊断的修复提示指向 Node 版本与 importModule，而不是业务文件。
+ */
 export async function importDefault(ctx: LoadContext, file: string): Promise<{ ok: true; value: unknown } | { ok: false }> {
-  let mod: unknown
-  try {
-    mod = await ctx.load(file)
-  } catch (error) {
-    report(ctx, { code: 'VSA_E_SERVER_FILE', file: relative(ctx.root, file), message: `文件无法加载：${error instanceof Error ? error.message : String(error)}`, hint: '先修正该文件的语法或导入路径' })
+  const loaded = await importSafely(ctx.root, file, ctx.load)
+  if (!loaded.ok) {
+    report(ctx, { code: 'VSA_E_SERVER_FILE', ...loaded.failure })
     return { ok: false }
   }
+  const mod = loaded.value
   if (typeof mod !== 'object' || mod === null || !('default' in mod) || (mod as { default: unknown }).default === undefined) {
     report(ctx, { code: 'VSA_E_SERVER_FILE', file: relative(ctx.root, file), path: 'default', message: '文件没有默认导出', hint: '用 export default 导出该文件登记的内容' })
     return { ok: false }
@@ -93,9 +88,4 @@ export function lookup(tree: Readonly<Record<string, unknown>>, keys: readonly s
     node = (node as Record<string, unknown>)[key]
   }
   return node
-}
-
-/** 注册表中全部叶子的点分路径（用于“你是不是想写”）。 */
-export function leafNames(entries: ReadonlyMap<string, unknown>): string[] {
-  return [...entries.keys()].sort()
 }

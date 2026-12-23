@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vue Schema Admin · 设计评审</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #172337;
+        background: #f4f6fa;
+        font:
+          14px/1.7 -apple-system,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      main {
+        width: min(94%, 1580px);
+        margin: auto;
+      }
+      header,
+      footer,
+      section,
+      aside {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      header {
+        height: 76px;
+        border-bottom: 1px solid #dfe4ed;
+      }
+      header strong {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      header strong:before {
+        content: '';
+        display: inline-block;
+        background: #2b57da;
+        width: 18px;
+        height: 18px;
+        vertical-align: -2px;
+        margin-right: 10px;
+        border-radius: 5px;
+        transform: rotate(15deg);
+        box-shadow: inset -6px -5px #193995;
+      }
+      small,
+      footer {
+        color: #607087;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 42px);
+        margin: 50px 0 4px;
+        letter-spacing: -1px;
+      }
+      p {
+        margin: 0;
+        color: #576479;
+      }
+      section {
+        margin: 35px 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+      }
+      a {
+        border: 1px solid #dfe4ed;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      a:hover,
+      a:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px #15264612;
+      }
+      img {
+        width: 100%;
+        display: block;
+        border-bottom: 1px solid #e5eaf0;
+      }
+      article {
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0 0 10px;
+      }
+      i {
+        font: 600 15px system-ui;
+        display: inline-grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--c) 10%, white);
+        color: var(--c);
+        height: 30px;
+        width: 30px;
+        border-radius: 8px;
+        margin-right: 12px;
+      }
+      article p {
+        flex: 1;
+      }
+      aside {
+        margin-top: 25px;
+        color: var(--c);
+        font-weight: 600;
+      }
+      aside b {
+        font-size: 22px;
+      }
+      footer {
+        justify-content: start;
+        align-items: start;
+        border-top: 1px solid #dfe4ed;
+        padding: 22px 0;
+        flex-wrap: wrap;
+      }
+      footer strong {
+        color: #1b2d49;
+      }
+      @media (max-width: 920px) {
+        section {
+          grid-template-columns: 1fr;
+        }
+        main {
+          max-width: 580px;
+        }
+        h1 {
+          margin-top: 24px;
+        }
+        header small {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><strong>Vue Schema Admin</strong><small>01　/　界面设计评审</small></header>
+      <h1>同一份商品，三种工作方式</h1>
+      <p>选择下方任一方案，试着找到 P-1001，打开详情，将库存从 12 件调整为 9 件。</p>
+      <section>
+        <a style="--c: #2859d4" href="direction-a/index.html"
+          ><img alt="轻量运营台界面预览" src="shared/a.png" />
+          <article>
+            <h2><i>A</i>轻量运营台</h2>
+            <p>左侧导航，顶部切换商品视图。适合日常维护和偶尔筛选，复杂条件要额外展开。</p>
+            <aside>进入体验<b>↗</b></aside>
+          </article></a
+        ><a style="--c: #006d62" href="direction-b/index.html"
+          ><img alt="高密度数据台界面预览" src="shared/b.png" />
+          <article>
+            <h2><i>B</i>高密度数据台</h2>
+            <p>常驻筛选与紧凑表格。试试点售价直接改价，回车保存。适合批量核对，横向空间更紧。</p>
+            <aside>进入体验<b>↗</b></aside>
+          </article></a
+        ><a style="--c: #a4491e" href="direction-c/index.html"
+          ><img alt="巡检工作台界面预览" src="shared/c.png" />
+          <article>
+            <h2><i>C</i>巡检工作台</h2>
+            <p>左侧逐条选择，右侧常驻详情。适合连续核对库存，跨行比较可切换到表格视图。</p>
+            <aside>进入体验<b>↗</b></aside>
+          </article></a
+        >
+      </section>
+      <footer>
+        <strong>体验提示</strong
+        ><span
+          >点头像切换权限或退出到登录页。点右上角「体验设置」切换品牌、明暗和异常场景。<br />每套方案使用独立的模拟数据，刷新后重置。浏览器返回即可继续比较。</span
+        >
+      </footer>
+    </main>
+  </body>
+</html>

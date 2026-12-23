@@ -22,7 +22,8 @@ const NEEDS = {
     ['element-plus', PAGES, false],
   ],
 }
-NEEDS.build = NEEDS.dev.map(([name, , dev]) => [name, name.includes('vite') ? 'vsa build' : PAGES, dev])
+// vite 与 Vue 插件是构建工具（由 vsa dev / build 需要），其余三个是页面入口的运行库。
+NEEDS.build = NEEDS.dev.map(([name, , dev]) => [name, name === 'vite' || name === '@vitejs/plugin-vue' ? 'vsa build' : PAGES, dev])
 NEEDS.preview = [['vite', 'vsa preview', true]]
 
 function rootOf(argv) {
@@ -45,7 +46,19 @@ function installed(name, from) {
 }
 
 const argv = process.argv.slice(2)
-const command = argv.find((arg) => !arg.startsWith('-'))
+
+/** 第一个位置参数是命令；--port、--root、--api 后面跟的值不是命令。 */
+function commandOf(args) {
+  const VALUE_OPTIONS = new Set(['--port', '--root', '--api'])
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (VALUE_OPTIONS.has(arg)) i += 1
+    else if (!arg.startsWith('-')) return arg
+  }
+  return undefined
+}
+
+const command = commandOf(argv)
 const needs = NEEDS[command] ?? []
 const missing = needs.filter(([name]) => !installed(name, rootOf(argv)))
 

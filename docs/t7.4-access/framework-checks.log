@@ -1,0 +1,18 @@
+$ pnpm typecheck
+> tsc -p tsconfig.core.json && tsc -p tsconfig.node.json && vue-tsc -p tsconfig.pages.json
+
+exit=0
+$ pnpm test
+ Test Files  22 passed (22)
+      Tests  232 passed (232)
+exit=0
+$ pnpm build
+[build] 完成：8 个导出目标全部存在
+exit=0
+$ pnpm exec eslint <改动的源码与测试文件>
+exit=0
+$ pnpm lint（全仓）
+   1 /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/docs/prototypes/shared/app.js
+   1 /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/docs/prototypes/shared/data.js
+   1 ✖ 25 problems (25 errors, 0 warnings)
+exit=1

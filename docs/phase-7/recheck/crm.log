@@ -1,0 +1,29 @@
+> test
+> npm run build && node verify.mjs
+
+
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1434 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                      0.44 kB │ gzip:  0.31 kB
+dist/assets/index-CKiwmVad.css       1.33 kB │ gzip:  0.64 kB
+dist/assets/Embedded-D_eaSsku.css   84.52 kB │ gzip: 33.16 kB
+dist/assets/Directory-CpE0iB4Y.js    1.09 kB │ gzip:  0.67 kB
+dist/assets/model-BHM3kVgi.js       38.61 kB │ gzip: 13.62 kB
+dist/assets/index-Cu9ipT-F.js      112.12 kB │ gzip: 43.79 kB
+dist/assets/Embedded-zuyZ0X6b.js   295.20 kB │ gzip: 99.55 kB
+
+✓ built in 245ms
+Chrome 159.0.8154.113
+N01 standalone CRM directory: 43 rows, no pages chunk
+host back & navigation: cancel retains owner, discard exits PASS
+offset/limit, organization validation, approval and return PASS
+distinct IDs, expired session and identity isolation PASS
+unmount, repeated login and delayed response PASS
+masked HTTP list/detail/export, direct write denial PASS
+PASS

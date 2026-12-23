@@ -72,7 +72,7 @@ export function dependentsOf(plan: FormPlan, id: string): string[] {
 }
 
 /** 清空后的值：多选为空数组，其余为 null。 */
-export function clearedValue(item: FormPlanItem): unknown {
+function clearedValue(item: FormPlanItem): unknown {
   return item.field.kind === 'enum' && item.field.multiple === true ? [] : null
 }
 

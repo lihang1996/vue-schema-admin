@@ -1,0 +1,24 @@
+$ npm publish --dry-run（不会发布；只列出将要上传的内容）
+npm error You must specify a tag using --tag when publishing a prerelease version.
+npm error A complete log of this run can be found in: /Users/leon/.npm/_logs/2026-12-22T02_38_33_334Z-debug-0.log
+...
+exit=1
+
+$ npm pack --dry-run 的摘要
+{
+ "filename": "lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz",
+ "size": 201320,
+ "unpackedSize": 639018,
+ "entryCount": 103,
+ "filesOutsideFilesField": []
+}
+
+$ npm publish --dry-run --tag alpha
+name: @lh199.123/vue-schema-admin
+version: 0.1.0-alpha.1
+filename: lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+package size: 201.3 kB
+unpacked size: 639.0 kB
+total files: 103
+Publishing to https://registry.npmjs.org/ with tag alpha and default access (dry-run)
+exit=0

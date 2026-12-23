@@ -48,7 +48,7 @@ function isRange(value: unknown): value is RangeValue {
 }
 
 /** 未填写：undefined、null、''、空数组、两端都空的区间。false 与 0 是有效条件。 */
-export function isBlankFilter(value: unknown): boolean {
+function isBlankFilter(value: unknown): boolean {
   if (value === undefined || value === null || value === '') return true
   if (Array.isArray(value)) return value.length === 0
   if (isRange(value)) return (value.from === null || value.from === '') && (value.to === null || value.to === '')

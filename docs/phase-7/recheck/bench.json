@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-22T11:48:05.160Z",
+  "node": "v24.14.0",
+  "platform": "darwin arm64",
+  "cpu": "Apple M2",
+  "fields": 100,
+  "runs": 50,
+  "unit": "ms",
+  "base": {
+    "p50": 0.506,
+    "p95": 0.559,
+    "max": 0.64,
+    "columns": 84
+  },
+  "project": {
+    "p50": 0.492,
+    "p95": 0.591,
+    "max": 0.61,
+    "columns": 82
+  }
+}

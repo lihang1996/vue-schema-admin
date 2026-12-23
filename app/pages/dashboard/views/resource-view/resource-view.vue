@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, inject, ref, shallowRef, watch } from 'vue'
-import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { applyAccess } from '../../../../../core/access'
-import { ADMIN_CONTEXT } from '../../../common/context'
+import { ADMIN_CONTEXT, findProvider, findResource } from '../../../common/context'
 import { isCanceled } from '../../../common/query'
 import { RequestError } from '../../../common/request'
 import { useMedia } from '../../../common/use-media'
@@ -16,7 +16,9 @@ import SchemaTable from '../../../widgets/schema-table/schema-table.vue'
 import PanelDialog, { type PanelTarget } from '../panel-dialog.vue'
 import EditDrawer, { type EditTarget } from './edit-drawer.vue'
 import ListPager from './list-pager.vue'
+import { recordTitle } from './record-text'
 import { useActions, type ActionItem } from './use-actions'
+import { useDrawerGuard } from './use-drawer-guard'
 import { useList } from './use-list'
 
 /**
@@ -32,17 +34,9 @@ const admin = ctx
 const session = admin.session
 const format = { locale: admin.config.locale, timeZone: admin.config.timeZone }
 
-const resource = computed(() => {
-  const found = admin.model.resources.find((item) => item.id === props.resourceId)
-  if (!found) throw new Error(`[vsa] 未知资源 "${props.resourceId}"`)
-  return found
-})
+const resource = computed(() => findResource(admin, props.resourceId))
 const access = computed(() => applyAccess(resource.value, session.can))
-const provider = computed<DataProvider>(() => {
-  const found = admin.providers.get(resource.value.provider)
-  if (!found) throw new Error(`[vsa] 资源 "${props.resourceId}" 缺少数据提供器 "${resource.value.provider}"`)
-  return found
-})
+const provider = computed<DataProvider>(() => findProvider(admin, resource.value))
 
 const list = useList(admin, resource, access, provider)
 const confirm = useConfirm()
@@ -54,18 +48,20 @@ const router = useRouter()
 /** 有 getOne 时点名称进入详情页（ui-design §8 第 3 条）；否则直接打开编辑。 */
 const hasDetail = computed(() => typeof provider.value.getOne === 'function')
 function openRecord(id: string): void {
-  if (hasDetail.value) void router.push(`${resource.value.menu.path.replace(/\/$/, '')}/${encodeURIComponent(id)}`)
-  else void actions.run(actions.rowActions.value.find((a) => a.id === 'edit') as ActionItem, [id])
+  if (hasDetail.value) {
+    void router.push(`${resource.value.menu.path.replace(/\/$/, '')}/${encodeURIComponent(id)}`)
+    return
+  }
+  const edit = actions.rowActions.value.find((a) => a.id === 'edit')
+  if (edit) void actions.run(edit, [id])
 }
 const drawer = ref<InstanceType<typeof EditDrawer> | null>(null)
 const selected = shallowRef<string[]>([])
 const filtersOpen = ref(false)
 
-const titleColumn = computed(() => resource.value.fields.find((f) => f.kind === 'text' && f.id !== resource.value.identity))
 function titleOf(id: string): string {
   const row = list.rows.value.find((r) => String(r[resource.value.identity]) === id)
-  const name = row && titleColumn.value ? row[titleColumn.value.id] : undefined
-  return typeof name === 'string' && name !== '' ? name : id
+  return recordTitle(resource.value, row, id, access.value.hidden)
 }
 
 const actions = useActions({
@@ -85,7 +81,7 @@ const actions = useActions({
 const primaryAction = computed(() => actions.pageActions.value[0] ?? null)
 const otherPageActions = computed(() => actions.pageActions.value.slice(1))
 
-// 条件或页码变化清空选择；身份或工作区变化同时关闭弹层（不保留旧草稿）。
+// 条件或页码变化清空选择；身份或工作区变化同时关闭弹层。
 watch([list.queryId, list.page], () => (selected.value = []))
 watch(
   () => session.partition().join('|'),
@@ -93,17 +89,10 @@ watch(
     selected.value = []
     target.value = null
     panelTarget.value = null
-    actions.clearResults()
   },
 )
-
-// 有未保存的更改时，离开或改地址先确认。
-async function guard(): Promise<boolean> {
-  if (!target.value || !drawer.value) return true
-  return drawer.value.requestClose()
-}
-onBeforeRouteLeave(guard)
-onBeforeRouteUpdate(guard)
+// 有未保存的更改时，离开路由、改地址或切换工作区先确认。
+useDrawerGuard(session, drawer, target)
 
 const state = computed(() => list.list.state.value)
 const loading = computed(() => state.value.fetching || !session.active)
@@ -151,13 +140,9 @@ const actionsWidth = computed(() => {
   return Math.max(140, Math.ceil(text + 12 * Math.max(0, items.length - 1) + 32))
 })
 
-function rowActionsFor(): readonly ActionItem[] {
-  return actions.rowActions.value
-}
-
 async function runBatch(action: ActionItem): Promise<void> {
   const failed = await actions.run(action, selected.value)
-  selected.value = [...failed]
+  if (failed) selected.value = [...failed]
 }
 
 async function retryFailed(): Promise<void> {
@@ -166,19 +151,26 @@ async function retryFailed(): Promise<void> {
   const ids = result.failed.map((f) => f.id)
   selected.value = ids
   const failed = await actions.run(result.action, ids)
-  selected.value = [...failed]
+  if (failed) selected.value = [...failed]
 }
 
-function applyFilters(values: Record<string, unknown>): void {
-  list.applyFilters(values)
-}
-
-function resetFilters(): void {
-  list.resetFilters()
-}
-
-function onSaved(): void {
-  // 列表的失效由抽屉完成；保存成功、列表刷新失败时，刷新失败提示里的「重试」只读列表（F05）。
+// 视图页签：按 WAI-ARIA tabs 的约定，方向键在页签间移动并切换（移动即激活），Home / End 跳到首尾；
+// 页签用 aria-controls 指向内容区，内容区是 role="tabpanel"。
+const hasTabs = computed(() => list.views.value.length > 1)
+const tabId = (view: string): string => `vsa-tab-${resource.value.id}-${view}`
+const panelId = computed(() => `vsa-panel-${resource.value.id}`)
+function onTabKey(event: KeyboardEvent): void {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  const tabs = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+  const current = tabs.findIndex((tab) => tab === document.activeElement)
+  if (current === -1 || tabs.length < 2) return
+  event.preventDefault()
+  const last = tabs.length - 1
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? last : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+  const view = list.views.value[next]
+  if (!view) return
+  list.setView(view.id)
+  tabs[next]?.focus()
 }
 </script>
 
@@ -209,14 +201,16 @@ function onSaved(): void {
     </header>
 
     <div v-if="access.visible && (list.views.value.length > 1 || list.filterItems.value.length > 0)" class="vsa-list__bar">
-      <div v-if="list.views.value.length > 1" role="tablist" aria-label="视图" class="vsa-tabs">
+      <div v-if="hasTabs" role="tablist" aria-label="视图" class="vsa-tabs" @keydown="onTabKey">
         <button
           v-for="view in list.views.value"
+          :id="tabId(view.id)"
           :key="view.id"
           type="button"
           role="tab"
           class="vsa-tabs__tab"
           :aria-selected="view.id === list.view.value?.id"
+          :aria-controls="panelId"
           :tabindex="view.id === list.view.value?.id ? 0 : -1"
           @click="list.setView(view.id)"
         >
@@ -237,129 +231,132 @@ function onSaved(): void {
       </button>
     </div>
 
-    <div v-if="access.visible && filtersOpen" :id="`vsa-filters-${resource.id}`">
-      <SchemaSearchBar :items="list.filterItems.value" :applied="list.filters.value" @apply="applyFilters" @reset="resetFilters" />
-    </div>
+    <div :id="panelId" :role="hasTabs ? 'tabpanel' : undefined" :aria-labelledby="hasTabs && list.view.value ? tabId(list.view.value.id) : undefined" class="vsa-list__panel">
+      <div v-if="access.visible && filtersOpen" :id="`vsa-filters-${resource.id}`">
+        <SchemaSearchBar :items="list.filterItems.value" :applied="list.filters.value" @apply="list.applyFilters" @reset="list.resetFilters" />
+      </div>
 
-    <div v-if="access.visible && hasFilters" class="vsa-chips" aria-label="已应用的条件">
-      <span v-for="chip in applied" :key="chip.id" class="vsa-chip">
-        {{ chip.text }}
-        <button type="button" class="vsa-chip__remove" :aria-label="`移除条件 ${chip.text}`" @click="list.removeFilter(chip.id)">×</button>
-      </span>
-      <button type="button" class="vsa-link vsa-chips__clear" @click="resetFilters">清除筛选</button>
-    </div>
-
-    <div v-if="access.visible && selected.length > 0 && actions.batchActions.value.length > 0" class="vsa-batch" role="region" aria-label="批量操作">
-      <span>已选 <span class="vsa-num">{{ selected.length }}</span> 项（本页）</span>
-      <button
-        v-for="action in actions.batchActions.value"
-        :key="action.id"
-        type="button"
-        class="vsa-btn vsa-btn--small"
-        :class="action.danger ? 'vsa-btn--danger' : 'vsa-btn--outline'"
-        :disabled="actions.busyIds.value.length > 0"
-        @click="runBatch(action)"
-      >
-        {{ action.label }}
-      </button>
-      <button type="button" class="vsa-link vsa-batch__clear" @click="selected = []">取消选择</button>
-    </div>
-
-    <div v-if="actions.batchResult.value" class="vsa-notice" :class="actions.batchResult.value.failed.length > 0 ? 'vsa-notice--warning' : 'vsa-notice--success'" role="status">
-      <span>
-        「{{ actions.batchResult.value.action.label }}」成功 <span class="vsa-num">{{ actions.batchResult.value.ok }}</span> 项<template v-if="actions.batchResult.value.failed.length > 0">，失败 <span class="vsa-num">{{ actions.batchResult.value.failed.length }}</span> 项</template>
-        <span v-for="group in failedGroups" :key="group.message" class="vsa-notice__line">{{ group.message }}：<span class="vsa-num">{{ group.ids }}</span></span>
-      </span>
-      <button v-if="actions.batchResult.value.failed.length > 0" type="button" class="vsa-notice__action" @click="retryFailed">重试失败的 {{ actions.batchResult.value.failed.length }} 项</button>
-      <button type="button" class="vsa-notice__action" @click="actions.batchResult.value = null">知道了</button>
-    </div>
-
-    <div v-if="actions.unknown.value" class="vsa-notice vsa-notice--warning" role="alert">
-      <span>「{{ actions.unknown.value.action.label }}」的结果尚未确认，不会自动重试。请刷新列表核实后再决定。</span>
-      <button type="button" class="vsa-notice__action" @click="reload(); actions.unknown.value = null">刷新核实</button>
-      <span class="vsa-notice__id vsa-num">操作 {{ actions.unknown.value.operation }}</span>
-    </div>
-
-    <div v-if="access.visible && failure && !firstLoad" class="vsa-notice vsa-notice--warning" role="status">
-      刷新失败，下面是 <span class="vsa-num">{{ timeText }}</span> 的数据。
-      <button type="button" class="vsa-notice__action" @click="reload">重试</button>
-      <span class="vsa-notice__id vsa-num">请求 {{ failure.requestId }}</span>
-    </div>
-
-    <div v-if="!access.visible" class="vsa-state" role="alert">
-      <div class="vsa-state__title">没有权限查看{{ resource.label }}</div>
-      <p class="vsa-state__text">
-        需要能力 <span class="vsa-num">{{ access.required }}</span>。请联系管理员开通，或切换到有权限的工作区。
-      </p>
-      <RouterLink to="/" class="vsa-btn vsa-btn--outline">回到首页</RouterLink>
-    </div>
-    <div v-else-if="failure && firstLoad" class="vsa-state" role="alert">
-      <div class="vsa-state__title">{{ resource.label }}列表没有加载出来</div>
-      <p class="vsa-state__text">{{ failure.message }}</p>
-      <button type="button" class="vsa-btn vsa-btn--outline" @click="reload">重试</button>
-      <span class="vsa-state__id vsa-num">请求标识 {{ failure.requestId }}</span>
-    </div>
-
-    <div v-else-if="!showSkeleton && list.rows.value.length === 0 && hasFilters" class="vsa-state">
-      <div class="vsa-state__title">没有符合条件的{{ resource.label }}</div>
-      <p class="vsa-state__text">当前条件：{{ applied.map((a) => a.text).join('；') }}</p>
-      <button type="button" class="vsa-btn vsa-btn--outline" @click="resetFilters">清除筛选</button>
-    </div>
-
-    <div v-else-if="!showSkeleton && list.rows.value.length === 0" class="vsa-state">
-      <div class="vsa-state__title">{{ list.page.value > 1 ? '这一页没有数据' : `还没有${resource.label}` }}</div>
-      <p class="vsa-state__text">{{ list.page.value > 1 ? '数据可能已经变化，回到第 1 页查看。' : primaryAction ? `点「${primaryAction.label}」添加第一条。` : '数据提供器返回了空列表。' }}</p>
-      <button v-if="list.page.value > 1" type="button" class="vsa-btn vsa-btn--outline" @click="list.goTo(1)">回到第 1 页</button>
-    </div>
-
-    <template v-else>
-      <SchemaTable
-        :caption="`${resource.label}列表`"
-        :columns="list.columns.value"
-        :rows="list.rows.value"
-        :identity="resource.identity"
-        :format="format"
-        :loading="showSkeleton"
-        :skeleton-rows="Math.min(list.pageSize, 8)"
-        :sort="list.sort.value"
-        :selectable="actions.batchActions.value.length > 0"
-        :selected="selected"
-        :openable="hasDetail || actions.rowActions.value.some((a) => a.id === 'edit')"
-        :actions-width="actionsWidth"
-        :busy-ids="actions.busyIds.value"
-        :compact="compact"
-        @sort="list.setSort"
-        @select="selected = $event"
-        @open="openRecord"
-      >
-        <template v-if="actions.rowActions.value.length > 0" #actions="{ id }">
-          <button
-            v-for="action in rowActionsFor()"
-            :key="action.id"
-            type="button"
-            class="vsa-row-action"
-            :class="{ 'is-danger': action.danger }"
-            :disabled="actions.isRunning(action, id)"
-            :aria-label="`${action.label} ${titleOf(id)}`"
-            @click="actions.run(action, [id])"
-          >
-            {{ action.label }}
-          </button>
-        </template>
-      </SchemaTable>
-      <footer v-if="!showSkeleton" class="vsa-list__foot">
-        <span>
-          第 <span class="vsa-num">{{ list.rangeStart.value }}–{{ list.rangeEnd.value }}</span> 条<template v-if="list.total.value !== null">，共 <span class="vsa-num">{{ list.total.value }}</span> 条</template><template v-if="list.pageCount.value !== null">，<span class="vsa-num">{{ list.pageCount.value }}</span> 页</template>
+      <div v-if="access.visible && hasFilters" class="vsa-chips" aria-label="已应用的条件">
+        <span v-for="chip in applied" :key="chip.id" class="vsa-chip">
+          {{ chip.text }}
+          <button type="button" class="vsa-chip__remove" :aria-label="`移除条件 ${chip.text}`" @click="list.removeFilter(chip.id)">×</button>
         </span>
-        <ListPager :page="list.page.value" :page-count="list.pageCount.value" :has-next="list.hasNext.value" :disabled="loading" @go="list.goTo" />
-      </footer>
-    </template>
+        <button type="button" class="vsa-link vsa-chips__clear" @click="list.resetFilters">清除筛选</button>
+      </div>
 
-    <button v-if="access.visible && primaryAction && compact" type="button" class="vsa-fab" :aria-label="primaryAction.label" @click="actions.run(primaryAction, [])">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-    </button>
+      <div v-if="access.visible && selected.length > 0 && actions.batchActions.value.length > 0" class="vsa-batch" role="region" aria-label="批量操作">
+        <span>已选 <span class="vsa-num">{{ selected.length }}</span> 项（本页）</span>
+        <button
+          v-for="action in actions.batchActions.value"
+          :key="action.id"
+          type="button"
+          class="vsa-btn vsa-btn--small"
+          :class="action.danger ? 'vsa-btn--danger' : 'vsa-btn--outline'"
+          :disabled="actions.busyIds.value.length > 0"
+          @click="runBatch(action)"
+        >
+          {{ action.label }}
+        </button>
+        <button type="button" class="vsa-link vsa-batch__clear" @click="selected = []">取消选择</button>
+      </div>
 
-    <EditDrawer ref="drawer" :target="target" :resource="resource" :provider="provider" :scope="list.scope.value" :confirm="confirm" @close="target = null" @saved="onSaved" />
+      <div v-if="actions.batchResult.value" class="vsa-notice" :class="actions.batchResult.value.failed.length > 0 || actions.unknown.value.length > 0 ? 'vsa-notice--warning' : 'vsa-notice--success'" role="status">
+        <span>
+          「{{ actions.batchResult.value.action.label }}」成功 <span class="vsa-num">{{ actions.batchResult.value.ok }}</span> 项<template v-if="actions.batchResult.value.failed.length > 0">，失败 <span class="vsa-num">{{ actions.batchResult.value.failed.length }}</span> 项</template>
+          <span v-for="group in failedGroups" :key="group.message" class="vsa-notice__line">{{ group.message }}：<span class="vsa-num">{{ group.ids }}</span></span>
+        </span>
+        <button v-if="actions.batchResult.value.failed.length > 0" type="button" class="vsa-notice__action" @click="retryFailed">重试失败的 {{ actions.batchResult.value.failed.length }} 项</button>
+        <button type="button" class="vsa-notice__action" @click="actions.batchResult.value = null">知道了</button>
+      </div>
+
+      <div v-for="entry in actions.unknown.value" :key="entry.operation" class="vsa-notice vsa-notice--warning" role="alert">
+        <span>「{{ entry.action.label }}」的结果尚未确认，不会自动重试。请刷新列表核实后再决定。</span>
+        <button type="button" class="vsa-notice__action" @click="reload">刷新核实</button>
+        <span class="vsa-notice__id vsa-num">{{ entry.id }} · 操作 {{ entry.operation }}</span>
+        <button type="button" class="vsa-notice__action" @click="actions.acknowledge(entry)">确认核实</button>
+      </div>
+
+      <div v-if="access.visible && failure && !firstLoad" class="vsa-notice vsa-notice--warning" role="status">
+        刷新失败，下面是 <span class="vsa-num">{{ timeText }}</span> 的数据。
+        <button type="button" class="vsa-notice__action" @click="reload">重试</button>
+        <span class="vsa-notice__id vsa-num">请求 {{ failure.requestId }}</span>
+      </div>
+
+      <div v-if="!access.visible" class="vsa-state" role="alert">
+        <div class="vsa-state__title">没有权限查看{{ resource.label }}</div>
+        <p class="vsa-state__text">
+          需要能力 <span class="vsa-num">{{ access.required }}</span>。请联系管理员开通，或切换到有权限的工作区。
+        </p>
+        <RouterLink to="/" class="vsa-btn vsa-btn--outline">回到首页</RouterLink>
+      </div>
+      <div v-else-if="failure && firstLoad" class="vsa-state" role="alert">
+        <div class="vsa-state__title">{{ resource.label }}列表没有加载出来</div>
+        <p class="vsa-state__text">{{ failure.message }}</p>
+        <button type="button" class="vsa-btn vsa-btn--outline" @click="reload">重试</button>
+        <span class="vsa-state__id vsa-num">请求标识 {{ failure.requestId }}</span>
+      </div>
+
+      <div v-else-if="!showSkeleton && list.rows.value.length === 0 && hasFilters" class="vsa-state">
+        <div class="vsa-state__title">没有符合条件的{{ resource.label }}</div>
+        <p class="vsa-state__text">当前条件：{{ applied.map((a) => a.text).join('；') }}</p>
+        <button type="button" class="vsa-btn vsa-btn--outline" @click="list.resetFilters">清除筛选</button>
+      </div>
+
+      <div v-else-if="!showSkeleton && list.rows.value.length === 0" class="vsa-state">
+        <div class="vsa-state__title">{{ list.page.value > 1 ? '这一页没有数据' : `还没有${resource.label}` }}</div>
+        <p class="vsa-state__text">{{ list.page.value > 1 ? '数据可能已经变化，回到第 1 页查看。' : primaryAction ? `点「${primaryAction.label}」添加第一条。` : '数据提供器返回了空列表。' }}</p>
+        <button v-if="list.page.value > 1" type="button" class="vsa-btn vsa-btn--outline" @click="list.goTo(1)">回到第 1 页</button>
+      </div>
+
+      <template v-else>
+        <SchemaTable
+          :caption="`${resource.label}列表`"
+          :columns="list.columns.value"
+          :rows="list.rows.value"
+          :identity="resource.identity"
+          :format="format"
+          :loading="showSkeleton"
+          :skeleton-rows="Math.min(list.pageSize, 8)"
+          :sort="list.sort.value"
+          :selectable="actions.batchActions.value.length > 0"
+          :selected="selected"
+          :openable="hasDetail || actions.rowActions.value.some((a) => a.id === 'edit')"
+          :actions-width="actionsWidth"
+          :busy-ids="actions.busyIds.value"
+          :compact="compact"
+          @sort="list.setSort"
+          @select="selected = $event"
+          @open="openRecord"
+        >
+          <template v-if="actions.rowActions.value.length > 0" #actions="{ id }">
+            <button
+              v-for="action in actions.rowActions.value"
+              :key="action.id"
+              type="button"
+              class="vsa-row-action"
+              :class="{ 'is-danger': action.danger }"
+              :disabled="actions.isRunning(action, id)"
+              :aria-label="`${action.label} ${titleOf(id)}`"
+              @click="actions.run(action, [id])"
+            >
+              {{ action.label }}
+            </button>
+          </template>
+        </SchemaTable>
+        <footer v-if="!showSkeleton" class="vsa-list__foot">
+          <span>
+            第 <span class="vsa-num">{{ list.rangeStart.value }}–{{ list.rangeEnd.value }}</span> 条<template v-if="list.total.value !== null">，共 <span class="vsa-num">{{ list.total.value }}</span> 条</template><template v-if="list.pageCount.value !== null">，<span class="vsa-num">{{ list.pageCount.value }}</span> 页</template>
+          </span>
+          <ListPager :page="list.page.value" :page-count="list.pageCount.value" :has-next="list.hasNext.value" :disabled="loading" @go="list.goTo" />
+        </footer>
+      </template>
+
+      <button v-if="access.visible && primaryAction && compact" type="button" class="vsa-fab" :aria-label="primaryAction.label" @click="actions.run(primaryAction, [])">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </div>
+
+    <EditDrawer ref="drawer" :target="target" :resource="resource" :provider="provider" :scope="list.scope.value" :confirm="confirm" @close="target = null" />
     <PanelDialog :target="panelTarget" :resource="resource" :provider="provider" :scope="list.scope.value" @close="panelTarget = null" @done="panelTarget = null" />
     <ConfirmDialog :confirm="confirm" />
   </section>
@@ -371,6 +368,13 @@ function onSaved(): void {
   flex-direction: column;
   gap: 24px;
   max-width: 1360px;
+}
+
+/* 视图内容区（多个视图时是 tabpanel）：与外层同为一个纵向弹性容器，间距跟随外层。 */
+.vsa-list__panel {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
 }
 
 .vsa-list__head {
@@ -590,7 +594,8 @@ function onSaved(): void {
     font-size: 24px;
   }
 
-  .vsa-list__meta .vsa-btn {
+  .vsa-tabs__tab,
+  .vsa-list__toggle {
     height: 44px;
   }
 

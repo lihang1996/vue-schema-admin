@@ -3,20 +3,20 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'artifacts')
 execFileSync('node', ['scripts/build.mjs'], { cwd: root, stdio: 'inherit' })
-rmSync(out, { recursive: true, force: true })
+// 保留历史版本与报告，仅选择本轮版本。
 mkdirSync(out, { recursive: true })
 execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
 
-const [file] = readdirSync(out).filter((f) => f.endsWith('.tgz'))
-if (!file) throw new Error('[pack] 没有生成 tgz')
+const file = 'lh199.123-vue-schema-admin-' + JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version + '.tgz'
 const tgz = path.join(out, file)
+if (!existsSync(tgz)) throw new Error('[pack] 没有生成 ' + file)
 const sha256 = createHash('sha256').update(readFileSync(tgz)).digest('hex')
 const list = execFileSync('tar', ['-tzf', tgz], { encoding: 'utf8' }).trim().split('\n').sort()
 

@@ -1,0 +1,84 @@
+build 完成
+接口服务 已启动
+生产预览 已启动
+Chrome 159.0.8154.113
+  list-1440-light.png
+通过  1440 light 商品列表：横向溢出 0px；越界 0；无名称 0
+   --vsa-bg = #f6f4ef
+  filter-1440-light.png
+通过  1440 light 筛选栏展开：横向溢出 0px；越界 0；无名称 0
+  detail-1440-light.png
+通过  1440 light 商品详情：横向溢出 0px；越界 0；无名称 0
+  adjust-1440-light.png
+通过  1440 light 调整库存对话框：横向溢出 0px；越界 0；无名称 0
+  edit-1440-light.png
+通过  1440 light 编辑抽屉：横向溢出 0px；越界 0；无名称 0
+  edit-errors-1440-light.png
+通过  1440 light 编辑抽屉的校验错误：横向溢出 0px；越界 0；无名称 0
+  list-1440-dark.png
+通过  1440 dark 商品列表：横向溢出 0px；越界 0；无名称 0
+   --vsa-bg = #161412
+  filter-1440-dark.png
+通过  1440 dark 筛选栏展开：横向溢出 0px；越界 0；无名称 0
+  detail-1440-dark.png
+通过  1440 dark 商品详情：横向溢出 0px；越界 0；无名称 0
+  adjust-1440-dark.png
+通过  1440 dark 调整库存对话框：横向溢出 0px；越界 0；无名称 0
+  edit-1440-dark.png
+通过  1440 dark 编辑抽屉：横向溢出 0px；越界 0；无名称 0
+  edit-errors-1440-dark.png
+通过  1440 dark 编辑抽屉的校验错误：横向溢出 0px；越界 0；无名称 0
+  list-768-light.png
+通过  768 light 商品列表：横向溢出 0px；越界 0；无名称 0
+  filter-768-light.png
+通过  768 light 筛选栏展开：横向溢出 0px；越界 0；无名称 0
+  detail-768-light.png
+通过  768 light 商品详情：横向溢出 0px；越界 0；无名称 0
+  adjust-768-light.png
+通过  768 light 调整库存对话框：横向溢出 0px；越界 0；无名称 0
+  edit-768-light.png
+通过  768 light 编辑抽屉：横向溢出 0px；越界 0；无名称 0
+  list-768-dark.png
+通过  768 dark 商品列表：横向溢出 0px；越界 0；无名称 0
+  filter-768-dark.png
+通过  768 dark 筛选栏展开：横向溢出 0px；越界 0；无名称 0
+  detail-768-dark.png
+通过  768 dark 商品详情：横向溢出 0px；越界 0；无名称 0
+  adjust-768-dark.png
+通过  768 dark 调整库存对话框：横向溢出 0px；越界 0；无名称 0
+  edit-768-dark.png
+通过  768 dark 编辑抽屉：横向溢出 0px；越界 0；无名称 0
+  list-390-light.png
+通过  390 light 商品列表：横向溢出 0px；越界 0；无名称 0
+  filter-390-light.png
+通过  390 light 筛选栏展开：横向溢出 0px；越界 0；无名称 0
+  detail-390-light.png
+通过  390 light 商品详情：横向溢出 0px；越界 0；无名称 0
+  adjust-390-light.png
+通过  390 light 调整库存对话框：横向溢出 0px；越界 0；无名称 0
+  edit-390-light.png
+通过  390 light 编辑抽屉：横向溢出 0px；越界 0；无名称 0
+  list-390-dark.png
+通过  390 dark 商品列表：横向溢出 0px；越界 0；无名称 0
+  filter-390-dark.png
+通过  390 dark 筛选栏展开：横向溢出 0px；越界 0；无名称 0
+  detail-390-dark.png
+通过  390 dark 商品详情：横向溢出 0px；越界 0；无名称 0
+  adjust-390-dark.png
+通过  390 dark 调整库存对话框：横向溢出 0px；越界 0；无名称 0
+  edit-390-dark.png
+通过  390 dark 编辑抽屉：横向溢出 0px；越界 0；无名称 0
+通过  页签方向键：ArrowRight 切到第二个页签并移动焦点：view=stock-check
+通过  页签方向键：Home 回到第一个页签
+通过  页签通过 aria-controls 指向存在的 tabpanel
+通过  回车打开编辑抽屉，焦点进入第一个可编辑项：焦点在 form_24b1038fea88-name
+通过  Tab 键在抽屉内循环，不会跑到页面后面
+通过  Esc 关闭抽屉后焦点回到触发行内的编辑按钮
+通过  有未保存更改时 Esc 弹出确认，而不是直接关闭
+通过  选择继续编辑后抽屉仍在，草稿保留
+  aria-snapshot-list.yml（可访问性树快照）
+页面没有报错
+验收过程中没有写入：数据仍是初始状态
+
+布局检查 32 组，需要复核 0 组；键盘与焦点 8/8 通过
+PASS

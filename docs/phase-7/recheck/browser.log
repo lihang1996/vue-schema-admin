@@ -1,0 +1,25 @@
+Chrome 159.0.8154.113
+已初始化演示数据：<TMP>/k08-browser-S3Ipxh/demo.json
+[demo] 接口服务已启动：http://127.0.0.1:18742
+  ➜  Local:   http://localhost:18743/admin/
+正常提交 12/7 → 9/8，焦点 调整库存
+版本冲突，重新预览 9 → 8，流水 1
+切区华南 60/3，运营无调整入口，外站跳转被拦截
+已重置演示数据：<TMP>/k08-browser-S3Ipxh/demo.json
+[demo] 接口服务已启动：http://127.0.0.1:18742
+浏览器 HTTP 阈值 15/10 计数 1/0 → 1/1，五次越权均 403，同键并发与重放仅写一次，改内容和旧版本均 409
+已重置演示数据：<TMP>/k08-browser-S3Ipxh/demo.json
+[demo] 接口服务已启动：http://127.0.0.1:18742
+不同键相同版本并发 201/409
+已重置演示数据：<TMP>/k08-browser-S3Ipxh/demo.json
+[demo] 接口服务已启动：http://127.0.0.1:18742
+[demo] 故障注入已启用：接下来的 1 次库存调整在落库后丢弃响应
+7:48:25 PM [vite] http proxy error: /api/v1/products/P-1001/adjustments
+Error: socket hang up
+    at Socket.socketOnEnd (node:_http_client:599:25)
+    at Socket.emit (node:events:520:35)
+    at endReadableNT (node:internal/streams/readable:1729:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[demo] 接口服务已启动：http://127.0.0.1:18742
+落盘断网→核实→重启回读，POST 1，流水 1，库存 9，版本 8，持久化内容一致
+PASS

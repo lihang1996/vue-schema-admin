@@ -6,7 +6,7 @@
  * 整张表单逐字段全部校验，不因第一个字段失败而停止。
  */
 import { formatMinorUnits } from './format'
-import type { FieldDef, FormPlan } from './types'
+import type { FieldDef } from './types'
 
 export type RuleCode = 'required' | 'type' | 'oneOf' | 'min' | 'max' | 'minLength' | 'maxLength' | 'pattern'
 
@@ -25,7 +25,7 @@ export function compilePattern(source: string): RegExp | null {
 }
 
 /** 空值：未提供、null、空字符串。0 与 false 是合法数据，不算空。 */
-export function isEmpty(value: unknown): boolean {
+function isEmpty(value: unknown): boolean {
   return value === undefined || value === null || value === ''
 }
 
@@ -97,20 +97,4 @@ export function checkValue(
     }
   }
   return null
-}
-
-/**
- * 按表单计划校验全部可编辑字段，返回 字段 id → 错误；只读字段不校验。
- *
- * @example
- * validateForm(resource.scenes.create, { name: '', price: 4990 }) // { name: { code: 'required', message: '商品名称必填' } }
- */
-export function validateForm(plan: FormPlan, values: Readonly<Record<string, unknown>>): Record<string, RuleError> {
-  const errors: Record<string, RuleError> = {}
-  for (const item of plan.fields) {
-    if (item.mode !== 'editable') continue
-    const error = checkValue(item.field, values[item.id], { required: item.required })
-    if (error) errors[item.id] = error
-  }
-  return errors
 }

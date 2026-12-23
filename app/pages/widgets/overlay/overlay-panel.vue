@@ -14,13 +14,11 @@ const props = withDefaults(
     title: string
     /** 标题上方的小字，例如「P-1001 · 版本 7」。 */
     eyebrow?: string | null
-    /** 遮罩点击是否请求关闭。对话框默认否，避免误触丢失输入。 */
-    dismissOnScrim?: boolean
     /** 提交中：不响应关闭请求。 */
     busy?: boolean
     initialFocus?: string
   }>(),
-  { kind: 'drawer', eyebrow: null, dismissOnScrim: false, busy: false, initialFocus: '' },
+  { kind: 'drawer', eyebrow: null, busy: false, initialFocus: '' },
 )
 const emit = defineEmits<{ close: [] }>()
 
@@ -65,7 +63,8 @@ defineExpose({ focusInitial })
 
 <template>
   <div v-if="props.open" class="vsa-overlay" :class="`vsa-overlay--${props.kind}`">
-    <div class="vsa-overlay__scrim" aria-hidden="true" @click="props.dismissOnScrim && requestClose()" />
+    <!-- 遮罩不响应点击：关闭只走关闭按钮与 Esc，避免误触丢失输入。 -->
+    <div class="vsa-overlay__scrim" aria-hidden="true" />
     <section
       ref="panel"
       class="vsa-overlay__panel"
@@ -244,6 +243,16 @@ defineExpose({ focusInitial })
 }
 
 @media (max-width: 767px) {
+  .vsa-overlay__close {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  .vsa-overlay__foot {
+    flex-wrap: wrap;
+  }
+
   /* 手机：抽屉铺满屏幕；对话框改为底部弹出，拇指够得到按钮，也看得到背后的页面。 */
   .vsa-overlay--drawer .vsa-overlay__panel {
     inset: 0;

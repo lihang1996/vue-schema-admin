@@ -5,15 +5,17 @@ import { buildCreate, buildPatch, changedFields, conflictRows, initDraft, rebase
 import { formatCell } from '../../../../../core/format'
 import type { RuleError } from '../../../../../core/rules'
 import type { CompiledResource, EnumOption, FormPlan } from '../../../../../core/types'
-import { ADMIN_CONTEXT, createId } from '../../../common/context'
+import { ADMIN_CONTEXT, createId, providerContext } from '../../../common/context'
 import { hashKey, type QueryObserver } from '../../../common/query'
 import { RequestError } from '../../../common/request'
 import type { DataProvider, RecordResult } from '../../../provider'
+import { readOne as readRecord } from './read-one'
+import { recordEyebrow, recordTitle } from './record-text'
 import type { Confirm } from '../../../widgets/feedback/use-confirm'
 import OverlayPanel from '../../../widgets/overlay/overlay-panel.vue'
 import type { ConflictHint, OptionState } from '../../../widgets/schema-form/sections'
 import SchemaForm from '../../../widgets/schema-form/schema-form.vue'
-import { kindOf, messageOf, receiptOf, requestIdOf, writeContext } from './write'
+import { kindOf, messageOf, receiptOf, requestIdOf, writeContext, writeFailureKind } from './write'
 
 /**
  * 新建与编辑抽屉（technical-design §8.3、ui-design §8 第 3、4、7、8 条）。
@@ -32,12 +34,14 @@ const props = defineProps<{
   scope: readonly unknown[]
   confirm: Confirm
 }>()
-const emit = defineEmits<{ close: []; saved: [result: { mode: 'create' | 'edit'; id: string | null; operation: string }] }>()
+const emit = defineEmits<{ close: [] }>()
 
 const ctx = inject(ADMIN_CONTEXT)
 if (!ctx) throw new Error('[vsa] edit-drawer 必须在 createAdminApp 创建的应用中使用')
 const admin = ctx
 const session = admin.session
+let disposed = false
+onBeforeUnmount(() => { disposed = true })
 const prefix = createId('form')
 
 type Phase = 'loading' | 'ready' | 'error'
@@ -60,14 +64,11 @@ const overlay = ref<InstanceType<typeof OverlayPanel> | null>(null)
 const access = computed(() => applyAccess(props.resource, session.can))
 const plan = computed<FormPlan>(() => (props.target?.mode === 'create' ? access.value.create : access.value.edit))
 const recordId = computed(() => (props.target?.mode === 'edit' ? props.target.id : null))
-const titleField = computed(() => props.resource.fields.find((f) => f.kind === 'text' && f.id !== props.resource.identity))
-
 const title = computed(() => {
   if (props.target?.mode === 'create') return `新建${props.resource.label}`
-  const name = titleField.value ? base.value[titleField.value.id] : undefined
-  return typeof name === 'string' && name !== '' ? name : `编辑${props.resource.label}`
+  return recordTitle(props.resource, base.value, recordId.value ?? `编辑${props.resource.label}`, access.value.hidden)
 })
-const eyebrow = computed(() => (recordId.value === null ? null : [recordId.value, version.value !== null ? `版本 ${version.value}` : null].filter(Boolean).join(' · ')))
+const eyebrow = computed(() => recordEyebrow(recordId.value, version.value))
 
 const dirty = computed(() => {
   if (!props.target || phase.value !== 'ready') return false
@@ -86,32 +87,10 @@ const conflictHints = computed<Record<string, ConflictHint>>(() => {
   return out
 })
 
-function context(signal: AbortSignal) {
-  const [, , generation] = session.partition()
-  return {
-    appId: admin.appId,
-    workspace: session.state.workspace?.id ?? null,
-    generation,
-    request: admin.request,
-    locale: admin.config.locale,
-    timeZone: admin.config.timeZone,
-    signal,
-    requestId: createId('req'),
-  }
-}
-
+/** 读取记录：每次都向服务端确认最新版本（编辑前确认版本），所以先让缓存失效。 */
 function readOne(id: string): Promise<RecordResult<Record<string, unknown>>> {
-  const getOne = props.provider.getOne
-  if (!getOne) return Promise.reject(new Error(`数据提供器 ${props.resource.provider} 没有实现 getOne`))
-  // 每次都向服务端确认最新版本（编辑前确认版本）。
   admin.queries.invalidate([...props.scope, 'one', id])
-  return admin.queries.fetch([...props.scope, 'one', id], async ({ signal }) => {
-    const result = await getOne.call(props.provider, id, context(signal))
-    if (typeof result !== 'object' || result === null || typeof result.record !== 'object' || result.record === null) {
-      throw new Error(`数据提供器 ${props.resource.provider} 的 getOne 必须返回 { record, version? }`)
-    }
-    return result
-  })
+  return admin.queries.fetch([...props.scope, 'one', id], ({ signal }) => readRecord(props.provider, props.resource.provider, id, providerContext(admin, signal)))
 }
 
 function reset(): void {
@@ -186,7 +165,7 @@ function syncOptions(): void {
     }
     const observer = admin.queries.observe<readonly EnumOption[]>(
       key,
-      ({ signal }) => loader(deps, context(signal)),
+      ({ signal }) => loader(deps, providerContext(admin, signal)),
       (state) => {
         choices.value = {
           ...choices.value,
@@ -247,8 +226,23 @@ function applyServerErrors(error: RequestError): boolean {
   return true
 }
 
+/** 纠正已报错的字段时即时复核，保留其他字段的服务端提示。 */
+function updateDraft(next: Record<string, unknown>): void {
+  const previous = draft.value
+  draft.value = next
+  const changed = Object.keys(errors.value).filter((id) => !Object.is(previous[id], next[id]))
+  if (!changed.length) return
+  const found = validateDraft(plan.value, next, loadedChoices())
+  const remaining = Object.fromEntries(Object.entries(errors.value).filter(([id]) => !changed.includes(id)))
+  for (const id of changed) {
+    const error = found[id]
+    if (error) remaining[id] = error
+  }
+  errors.value = remaining
+}
+
 async function submit(): Promise<void> {
-  if (submitting.value || !props.target || phase.value !== 'ready') return
+  if (!session.active || unknown.value || submitting.value || !props.target || phase.value !== 'ready') return
   failure.value = null
   verifyNote.value = null
   const found = validateDraft(plan.value, draft.value, loadedChoices())
@@ -276,29 +270,30 @@ async function submit(): Promise<void> {
 
   submitting.value = true
   const wctx = writeContext(admin)
+  const scope = props.scope
+  const currentWrite = () => !disposed && props.target === target && props.scope === scope &&
+    session.active && session.state.generation === wctx.generation
   try {
-    let id: string | null = recordId.value
-    if (target.mode === 'create') {
-      const created = await props.provider.create?.(values, wctx)
-      id = typeof created === 'object' && created !== null && 'id' in created && typeof created.id === 'string' ? created.id : null
-    } else {
-      await props.provider.update?.(target.id, values, { ...wctx, version: version.value })
-    }
+    if (target.mode === 'create') await props.provider.create?.(values, wctx)
+    else await props.provider.update?.(target.id, values, { ...wctx, version: version.value })
+    if (!currentWrite()) return
     const receipt = receiptOf(wctx)
     admin.queries.invalidate([...props.scope])
     submitting.value = false
-    emit('saved', { mode: target.mode, id, operation: receipt.operation })
     admin.notifier.info(target.mode === 'create' ? `已新建${props.resource.label}` : `已保存「${title.value}」`, 'success', receipt.operation)
     emit('close')
   } catch (error) {
+    if (!currentWrite()) return
     submitting.value = false
-    const kind = kindOf(error)
+    const kind = writeFailureKind(error)
     if (kind === 'conflict' && target.mode === 'edit') {
       try {
         const latest = await readOne(target.id)
+        if (!currentWrite()) return
         const record = latest.record as Record<string, unknown>
         conflict.value = { version: latest.version ?? null, latest: record, rows: conflictRows(plan.value, base.value, draft.value, record) }
       } catch (readError) {
+        if (!currentWrite()) return
         failure.value = { message: `记录已被他人修改，但没能读取最新版本：${messageOf(readError)}`, requestId: requestIdOf(readError, wctx.requestId) }
       }
       return
@@ -335,6 +330,7 @@ async function verify(): Promise<void> {
   try {
     const latest = await readOne(props.target.id)
     const record = latest.record as Record<string, unknown>
+    if (disposed || !session.active || unknown.value !== pending) return
     const applied = Object.entries(pending.patch).every(([key, value]) => sameValue(record[key], value))
     unknown.value = null
     if (applied) {
@@ -342,11 +338,22 @@ async function verify(): Promise<void> {
       admin.notifier.info(`已核实：「${title.value}」的修改已生效`, 'success', pending.operation)
       emit('close')
     } else {
-      base.value = record
-      version.value = latest.version ?? null
-      verifyNote.value = '已核实：上次的修改没有生效，可以重新保存'
+      // 记录值只能反映当前状态，不能证明上次操作失败。只保留提交过的差异。
+      const intended = { ...base.value, ...pending.patch }
+      const rows = conflictRows(plan.value, base.value, intended, record)
+        .filter((row) => !sameValue(row.latest, row.mine))
+      draft.value = rebaseDraft(plan.value, base.value, intended, record)
+      if (rows.length) {
+        base.value = record
+        conflict.value = { version: latest.version ?? null, latest: record, rows }
+      } else {
+        base.value = record
+        version.value = latest.version ?? null
+      }
+      verifyNote.value = `当前记录与提交内容不一致，请核对操作 ${pending.operation} 的回执后再决定是否保存。`
     }
   } catch (error) {
+    if (disposed || !session.active || unknown.value !== pending) return
     verifyNote.value = `没能核实：${messageOf(error)}`
   }
 }
@@ -424,9 +431,9 @@ defineExpose({ requestClose, dirty })
         :errors="errors"
         :choices="choices"
         :conflicts="conflictHints"
-        :locked="submitting"
+        :locked="submitting || unknown !== null"
         :id-prefix="prefix"
-        @update:draft="draft = $event"
+        @update:draft="updateDraft"
         @retry-options="retryOptions"
       />
     </template>
@@ -515,6 +522,11 @@ defineExpose({ requestClose, dirty })
 }
 
 @media (max-width: 767px) {
+  .vsa-drawer__buttons {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
   .vsa-drawer__nav {
     padding: 0 16px 12px;
     overflow-x: auto;

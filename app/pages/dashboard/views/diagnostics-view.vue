@@ -13,7 +13,8 @@ const props = defineProps<{ diagnostics: readonly Diagnostic[]; title: string }>
         <BrandMark :size="32" tone="ink" :label="props.title" />
         <div>
           <h1 class="vsa-diag__title">后台没有启动：发现 {{ props.diagnostics.length }} 处定义错误</h1>
-          <p class="vsa-diag__lead">修正下列位置后页面会自动刷新。同样的检查可以用 <code>npx vsa check</code> 在终端运行。</p>
+          <!-- 控件与面板在入口里注册，vsa check 不加载入口，这类问题只能在这里报告；不要说成“同样的检查”。 -->
+          <p class="vsa-diag__lead">修正下列位置后页面会自动刷新。模型与配置的错误可以用 <code>npx vsa check</code> 在终端提前发现；控件与面板的注册只在页面启动时检查。</p>
         </div>
       </header>
       <ol class="vsa-diag__list">

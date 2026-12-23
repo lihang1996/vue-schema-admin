@@ -1,0 +1,153 @@
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +262
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 262, reused 262, downloaded 0, added 159
+Progress: resolved 262, reused 262, downloaded 0, added 260
+Progress: resolved 262, reused 262, downloaded 0, added 261
+Progress: resolved 262, reused 262, downloaded 0, added 262, done
+
+devDependencies:
++ @eslint/js 10.0.1
++ @fontsource-variable/space-grotesk 5.3.1
++ @types/node 24.19.5
++ @vitejs/plugin-vue 6.1.1
++ @vue/test-utils 2.6.0
++ element-plus 2.14.9
++ eslint 10.17.0
++ eslint-plugin-vue 10.13.0
++ fastify 5.12.9
++ globals 17.15.0
++ happy-dom 21.0.4
++ typescript 5.9.3
++ typescript-eslint 8.76.0
++ vite 8.4.3
++ vitest 5.1.2
++ vue 3.5.47
++ vue-eslint-parser 10.5.1
++ vue-router 4.6.5
++ vue-tsc 3.4.1
+
+Done in 3.9s using pnpm v10.33.0
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.2 build <CHECK>/frozen
+> node scripts/build.mjs
+
+[build] 完成：8 个导出目标全部存在
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.2 pack:tgz <CHECK>/frozen
+> node scripts/pack.mjs
+
+[build] 完成：8 个导出目标全部存在
+{
+  "file": "<CHECK>/frozen/artifacts/lh199.123-vue-schema-admin-0.1.0-alpha.2.tgz",
+  "bytes": 202954,
+  "sha256": "d4a619b93e876b8ef2168d6abbb77d6bb6aaae9d534684fd276c3662d3c9abb8",
+  "files": 104
+}
+  package/LICENSE
+  package/README.md
+  package/bin/vsa.mjs
+  package/dist/chunks/config-tmsmYNhw.js
+  package/dist/chunks/form-S-QQppWW.js
+  package/dist/chunks/model-CE5Q2UVd.js
+  package/dist/chunks/prepare-DLlrPzA8.js
+  package/dist/cli.js
+  package/dist/favicon.svg
+  package/dist/index.js
+  package/dist/licenses/SpaceGrotesk-OFL.txt
+  package/dist/logo.svg
+  package/dist/pages.js
+  package/dist/server.js
+  package/dist/style.css
+  package/dist/types/app/controller/base.d.ts
+  package/dist/types/app/pages/boot.d.ts
+  package/dist/types/app/pages/common/auth.d.ts
+  package/dist/types/app/pages/common/context.d.ts
+  package/dist/types/app/pages/common/contrast.d.ts
+  package/dist/types/app/pages/common/history.d.ts
+  package/dist/types/app/pages/common/notify.d.ts
+  package/dist/types/app/pages/common/query.d.ts
+  package/dist/types/app/pages/common/request.d.ts
+  package/dist/types/app/pages/common/route-query.d.ts
+  package/dist/types/app/pages/common/use-admin-page.d.ts
+  package/dist/types/app/pages/common/use-media.d.ts
+  package/dist/types/app/pages/common/use-panel.d.ts
+  package/dist/types/app/pages/common/use-query.d.ts
+  package/dist/types/app/pages/common/wiring.d.ts
+  package/dist/types/app/pages/dashboard/dashboard.vue.d.ts
+  package/dist/types/app/pages/dashboard/entry.dashboard.d.ts
+  package/dist/types/app/pages/dashboard/root.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/detail-view.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/diagnostics-view.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/not-found-view.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/page-host.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/panel-dialog.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/edit-drawer.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/list-pager.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/read-one.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/record-text.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/resource-view.vue.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/use-actions.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/use-drawer-guard.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/use-list.d.ts
+  package/dist/types/app/pages/dashboard/views/resource-view/write.d.ts
+  package/dist/types/app/pages/dashboard/views/session-view.vue.d.ts
+  package/dist/types/app/pages/index.d.ts
+  package/dist/types/app/pages/provider.d.ts
+  package/dist/types/app/pages/store/session.d.ts
+  package/dist/types/app/pages/widgets/controls/contract.d.ts
+  package/dist/types/app/pages/widgets/controls/datetime-control.vue.d.ts
+  package/dist/types/app/pages/widgets/controls/multi-control.vue.d.ts
+  package/dist/types/app/pages/widgets/controls/number-control.vue.d.ts
+  package/dist/types/app/pages/widgets/controls/range-control.vue.d.ts
+  package/dist/types/app/pages/widgets/controls/registry.d.ts
+  package/dist/types/app/pages/widgets/controls/select-control.vue.d.ts
+  package/dist/types/app/pages/widgets/controls/switch-control.vue.d.ts
+  package/dist/types/app/pages/widgets/controls/text-control.vue.d.ts
+  package/dist/types/app/pages/widgets/feedback/confirm-dialog.vue.d.ts
+  package/dist/types/app/pages/widgets/feedback/notice-stack.vue.d.ts
+  package/dist/types/app/pages/widgets/feedback/use-confirm.d.ts
+  package/dist/types/app/pages/widgets/layout/brand-mark.vue.d.ts
+  package/dist/types/app/pages/widgets/layout/nav-icon.vue.d.ts
+  package/dist/types/app/pages/widgets/layout/workspace-switch.vue.d.ts
+  package/dist/types/app/pages/widgets/overlay/focus.d.ts
+  package/dist/types/app/pages/widgets/overlay/overlay-panel.vue.d.ts
+  package/dist/types/app/pages/widgets/overlay/panel-footer.vue.d.ts
+  package/dist/types/app/pages/widgets/schema-form/schema-form.vue.d.ts
+  package/dist/types/app/pages/widgets/schema-form/sections.d.ts
+  package/dist/types/app/pages/widgets/schema-search-bar/describe.d.ts
+  package/dist/types/app/pages/widgets/schema-search-bar/schema-search-bar.vue.d.ts
+  package/dist/types/app/pages/widgets/schema-table/schema-table.vue.d.ts
+  package/dist/types/app/service/base.d.ts
+  package/dist/types/config/config.default.d.ts
+  package/dist/types/core/access.d.ts
+  package/dist/types/core/compile.d.ts
+  package/dist/types/core/config.d.ts
+  package/dist/types/core/define.d.ts
+  package/dist/types/core/diagnostic.d.ts
+  package/dist/types/core/entries.d.ts
+  package/dist/types/core/form.d.ts
+  package/dist/types/core/format.d.ts
+  package/dist/types/core/prepare.d.ts
+  package/dist/types/core/project.d.ts
+  package/dist/types/core/query.d.ts
+  package/dist/types/core/rules.d.ts
+  package/dist/types/core/scene.d.ts
+  package/dist/types/core/time.d.ts
+  package/dist/types/core/types.d.ts
+  package/dist/types/core/validate.d.ts
+  package/dist/types/index.d.ts
+  package/dist/types/model/index.d.ts
+  package/dist/types/server/adapter/fastify.d.ts
+  package/dist/types/server/http-error.d.ts
+  package/dist/types/server/index.d.ts
+  package/dist/types/server/loader/config.d.ts
+  package/dist/types/server/loader/files.d.ts
+  package/dist/types/server/loader/registry.d.ts
+  package/dist/types/server/loader/router.d.ts
+  package/dist/types/server/types.d.ts
+  package/dist/view/entry.tpl
+  package/package.json
+identical pack PASS
+npm pack --dry-run PASS

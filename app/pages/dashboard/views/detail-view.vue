@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, inject, provide, ref, shallowRef, watch } from 'vue'
-import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { applyAccess } from '../../../../core/access'
 import { formatCell } from '../../../../core/format'
 import type { FieldDef } from '../../../../core/types'
-import { ADMIN_CONTEXT, createId } from '../../common/context'
+import { ADMIN_CONTEXT, findProvider, findResource, providerContext } from '../../common/context'
 import { isCanceled } from '../../common/query'
 import { RequestError } from '../../common/request'
 import { PANEL_HOST, type PanelHost } from '../../common/use-panel'
@@ -16,6 +16,10 @@ import WorkspaceSwitch from '../../widgets/layout/workspace-switch.vue'
 import PanelDialog, { type PanelTarget } from './panel-dialog.vue'
 import EditDrawer, { type EditTarget } from './resource-view/edit-drawer.vue'
 import { useActions, type ActionItem } from './resource-view/use-actions'
+import { useDrawerGuard } from './resource-view/use-drawer-guard'
+import { readOne } from './resource-view/read-one'
+import { recordEyebrow, recordTitle } from './resource-view/record-text'
+import { requestIdOf } from './resource-view/write'
 
 /**
  * 详情页（ui-design §6 详情页）：主列放关键数值与分组信息，侧列放业务面板（流水、历史）；
@@ -31,44 +35,16 @@ const session = admin.session
 const router = useRouter()
 const format = { locale: admin.config.locale, timeZone: admin.config.timeZone }
 
-const resource = computed(() => {
-  const found = admin.model.resources.find((r) => r.id === props.resourceId)
-  if (!found) throw new Error(`[vsa] 未知资源 "${props.resourceId}"`)
-  return found
-})
+const resource = computed(() => findResource(admin, props.resourceId))
 const access = computed(() => applyAccess(resource.value, session.can))
-const provider = computed<DataProvider>(() => {
-  const found = admin.providers.get(resource.value.provider)
-  if (!found) throw new Error(`[vsa] 资源 "${props.resourceId}" 缺少数据提供器 "${resource.value.provider}"`)
-  return found
-})
+const provider = computed<DataProvider>(() => findProvider(admin, resource.value))
 const scope = computed(() => [...session.partition(), resource.value.id] as const)
 const listPath = computed(() => resource.value.menu.path)
 
-let lastRequestId = ''
 const one = useQuery(
   admin.queries,
   () => [...scope.value, 'one', props.recordId],
-  async ({ signal }) => {
-    const getOne = provider.value.getOne
-    if (!getOne) throw Object.assign(new Error(`数据提供器 ${resource.value.provider} 没有实现 getOne，无法显示详情`), { retryable: false })
-    const [, , generation] = session.partition()
-    lastRequestId = createId('req')
-    const result = await getOne.call(provider.value, props.recordId, {
-      appId: admin.appId,
-      workspace: session.state.workspace?.id ?? null,
-      generation,
-      request: admin.request,
-      locale: admin.config.locale,
-      timeZone: admin.config.timeZone,
-      signal,
-      requestId: lastRequestId,
-    })
-    if (typeof result !== 'object' || result === null || typeof result.record !== 'object' || result.record === null) {
-      throw Object.assign(new Error(`数据提供器 ${resource.value.provider} 的 getOne 必须返回 { record, version? }`), { retryable: false })
-    }
-    return result
-  },
+  ({ signal }) => readOne(provider.value, resource.value.provider, props.recordId, providerContext(admin, signal)),
   () => session.active && access.value.visible,
 )
 
@@ -84,19 +60,15 @@ const failure = computed(() => {
   return {
     notFound: error instanceof RequestError && error.kind === 'not-found',
     message: error instanceof Error ? error.message : String(error),
-    requestId: error instanceof RequestError ? error.requestId : lastRequestId,
+    requestId: requestIdOf(error, ''),
   }
 })
 watch(failure, (next) => {
   if (next && !next.notFound) console.error(`[vsa] ${resource.value.label}详情加载失败（请求 ${next.requestId}）`, state.value.error)
 })
 
-const titleField = computed(() => resource.value.fields.find((f) => f.kind === 'text' && f.id !== resource.value.identity))
-const title = computed(() => {
-  const name = titleField.value && record.value ? record.value[titleField.value.id] : undefined
-  return typeof name === 'string' && name !== '' ? name : props.recordId
-})
-const eyebrow = computed(() => [props.recordId, version.value !== null ? `版本 ${version.value}` : null].filter(Boolean).join(' · '))
+const title = computed(() => recordTitle(resource.value, record.value, props.recordId, access.value.hidden))
+const eyebrow = computed(() => recordEyebrow(props.recordId, version.value))
 
 const KEY_KINDS = new Set(['money', 'integer'])
 /** 关键数值：首组里的前三个金额或整数字段。 */
@@ -138,7 +110,7 @@ const otherActions = computed(() => actions.rowActions.value.filter((a) => a.id 
 
 async function run(action: ActionItem): Promise<void> {
   const failed = await actions.run(action, [props.recordId])
-  if (action.id === 'remove' && failed.length === 0 && !actions.unknown.value) void router.replace(listPath.value)
+  if (action.id === 'remove' && failed?.length === 0 && !actions.pending(action, props.recordId)) void router.replace(listPath.value)
 }
 
 function back(): void {
@@ -152,16 +124,11 @@ watch(
   () => {
     target.value = null
     panelTarget.value = null
-    actions.clearResults()
   },
 )
 
-async function guard(): Promise<boolean> {
-  if (!target.value || !drawer.value) return true
-  return drawer.value.requestClose()
-}
-onBeforeRouteLeave(guard)
-onBeforeRouteUpdate(guard)
+// 离开路由或切换工作区前，有未保存的更改先确认。
+useDrawerGuard(session, drawer, target)
 
 // 侧列面板：拿到同一份记录；写入完成后失效本资源查询，不关闭任何东西。
 const asideComponent = computed(() => (resource.value.aside ? (admin.panels.get(resource.value.aside) ?? null) : null))
@@ -212,13 +179,15 @@ provide(PANEL_HOST, asideHost)
         >
           {{ action.label }}
         </button>
-        <button v-if="editAction" type="button" class="vsa-btn vsa-btn--primary" @click="run(editAction)">编辑</button>
+        <!-- 主操作沿用模型声明的 edit 文案：业务可以把它改称「申请转移」等。 -->
+        <button v-if="editAction" type="button" class="vsa-btn vsa-btn--primary" @click="run(editAction)">{{ editAction.label }}</button>
       </div>
     </header>
 
-    <div v-if="actions.unknown.value" class="vsa-notice vsa-notice--warning" role="status">
-      「{{ actions.unknown.value.action.label }}」结果尚未确认（操作 <span class="vsa-num">{{ actions.unknown.value.operation }}</span>）。没有自动重试，请刷新后核实。
+    <div v-for="entry in actions.unknown.value" :key="entry.operation" class="vsa-notice vsa-notice--warning" role="status">
+      「{{ entry.action.label }}」结果尚未确认（操作 <span class="vsa-num">{{ entry.operation }}</span>）。没有自动重试，请刷新后核实。
       <button type="button" class="vsa-notice__action" @click="one.refetch()">刷新核实</button>
+      <button type="button" class="vsa-notice__action" @click="actions.acknowledge(entry)">确认核实</button>
     </div>
 
     <div v-if="!access.visible" class="vsa-state" role="alert">
@@ -268,7 +237,7 @@ provide(PANEL_HOST, asideHost)
       </aside>
     </div>
 
-    <EditDrawer ref="drawer" :target="target" :resource="resource" :provider="provider" :scope="scope" :confirm="confirm" @close="target = null" @saved="target = null" />
+    <EditDrawer ref="drawer" :target="target" :resource="resource" :provider="provider" :scope="scope" :confirm="confirm" @close="target = null" />
     <PanelDialog :target="panelTarget" :resource="resource" :provider="provider" :scope="scope" @close="panelTarget = null" @done="panelTarget = null" />
     <ConfirmDialog :confirm="confirm" />
   </section>

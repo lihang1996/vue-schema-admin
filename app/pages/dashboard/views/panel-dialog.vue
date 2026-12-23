@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, inject, provide, ref, shallowRef, watch } from 'vue'
 import type { CompiledResource } from '../../../../core/types'
-import { ADMIN_CONTEXT, createId } from '../../common/context'
+import { ADMIN_CONTEXT, providerContext } from '../../common/context'
 import { isCanceled } from '../../common/query'
 import { PANEL_HOST, type PanelHost } from '../../common/use-panel'
 import { useQuery } from '../../common/use-query'
 import type { DataProvider } from '../../provider'
 import OverlayPanel from '../../widgets/overlay/overlay-panel.vue'
+import { readOne } from './resource-view/read-one'
 import { messageOf, requestIdOf } from './resource-view/write'
 
 /**
@@ -33,12 +34,11 @@ const component = computed(() => (props.target ? (admin.panels.get(props.target.
 const record = useQuery(
   admin.queries,
   () => [...props.scope, 'one', props.target?.id ?? null],
+  // 与详情页、编辑抽屉同一套读取与校验：提供器返回的形状不对时按协议异常报告，不显示成空记录。
   async ({ signal }) => {
     const id = props.target?.id
-    const getOne = props.provider.getOne
-    if (!id || !getOne) return null
-    const [, , generation] = admin.session.partition()
-    return getOne.call(props.provider, id, { appId: admin.appId, workspace: admin.session.state.workspace?.id ?? null, generation, request: admin.request, locale: admin.config.locale, timeZone: admin.config.timeZone, signal, requestId: createId('req') })
+    if (!id || !props.provider.getOne) return null
+    return readOne(props.provider, props.resource.provider, id, providerContext(admin, signal))
   },
   () => props.target !== null && props.target.id !== null && admin.session.active,
   { staleTime: 0 },

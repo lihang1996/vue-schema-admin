@@ -1,0 +1,8 @@
+# pnpm 10 起不再读取 package.json 的 pnpm 字段（会警告 "pnpm.overrides" 被忽略）。
+# 这里与 package.json 的 npm overrides 固定同一组传递依赖版本：
+# N10 要求同一份 tgz 在 npm 与 pnpm 下构建产物逐文件一致，而 Element Plus 的
+# Floating UI 依赖是按范围解析的，registry 上出现新版本时两边会解析出不同结果。
+overrides:
+  '@floating-ui/core': 1.8.0
+  '@floating-ui/dom': 1.8.0
+  '@floating-ui/utils': 0.2.12

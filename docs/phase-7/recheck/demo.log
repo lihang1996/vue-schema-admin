@@ -1,0 +1,62 @@
+> vue-schema-admin-demo@0.0.0 check
+> vsa check
+
+[vsa] 检查：1 个资源（商品），未发现定义错误
+
+> vue-schema-admin-demo@0.0.0 typecheck
+> vue-tsc -p tsconfig.json && tsc -p tsconfig.server.json
+
+
+> vue-schema-admin-demo@0.0.0 build
+> vsa build
+
+[vsa] 构建前检查：1 个资源（商品），未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1621 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.20 kB │ gzip:   0.59 kB
+dist/assets/index-DgO2EV_B.css   89.74 kB │ gzip:  33.31 kB
+dist/assets/index-BGSd264c.js   479.22 kB │ gzip: 164.97 kB
+
+✓ built in 798ms
+[vsa] 构建完成：<WORKSPACE>/vue-schema-admin-demo/dist（部署路径 /admin/）
+
+> vue-schema-admin-demo@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <WORKSPACE>/vue-schema-admin-demo
+
+
+ Test Files  4 passed (4)
+      Tests  44 passed (44)
+   Start at  19:46:13
+   Duration  25.76s (tests 65%, transform 31%, import 3%, environment 1%)
+
+
+> vue-schema-admin-demo@0.0.0 check:isolation
+> node scripts/check-isolation.mjs
+
+通过  仓库里有 package-lock.json
+通过  锁文件里只有一个框架包，清单与锁文件都指向 vendor/ 里的同一个 tgz
+通过  tgz 的 SHA-512 与锁文件 integrity 一致
+        vendor/lh199.123-vue-schema-admin-0.1.0-alpha.2.tgz  202954 字节  SHA-256 d4a619b93e876b8ef2168d6abbb77d6bb6aaae9d534684fd276c3662d3c9abb8
+通过  框架包是 node_modules 里的真实目录，不经过软链，也不在仓库外
+通过  已安装的框架包与 vendor tgz 逐文件一致
+通过  依赖树里 vue、vue-router、element-plus 各一份
+通过  依赖树里的 fastify 与清单一致（只在接入接口服务时安装）
+通过  node_modules 里的软链都是仓库内的相对链接
+通过  公开入口与样式从项目根目录都解析到已安装的框架包
+通过  vsa 从框架包目录向上能找到 vue、vue-router、element-plus、vite 与 Vue 插件
+通过  清单、锁文件、tsconfig 与源码里没有 link:、workspace:、绝对路径或指向框架源码的写法
+通过  源码只从公开入口导入框架，不深入包内部
+通过  浏览器侧代码不引入服务端入口、Fastify、Node 模块或服务端文件；服务端代码不引入页面入口、样式或浏览器侧文件
+通过  没有路径别名，也没有 vite.config.*（vsa 使用框架生成的配置）
+通过  框架包与构建产物里没有本机绝对路径（没有把源码路径带进来）
+通过  构建页面引用的脚本与样式都在 dist/ 里，样式挂在 .vsa-app 上并带设计令牌，没有全局规则
+通过  浏览器产物里没有服务端配置、口令摘要或签名代码
+
+接入约束检查：17 项，全部通过
+PASS

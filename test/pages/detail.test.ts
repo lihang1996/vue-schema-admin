@@ -196,6 +196,15 @@ describe('框架提供的新建与编辑', () => {
     // Element Plus 的固定列会渲染两份，按文字去重。
     expect([...new Set([...document.querySelectorAll('.vsa-row-action')].map((b) => b.textContent?.trim()))]).toEqual(['编辑', '调整额度'])
   })
+
+  it('详情页的主操作沿用模型声明的 edit 文案，不写死「编辑」', async () => {
+    const declared = { ...customer, actions: [{ id: 'edit', label: '申请转移', scope: 'row', ability: 'customer.transfer' }, ...customer.actions] }
+    const provider = { list: async () => ({ rows, total: rows.length }), getOne: async () => ({ record: rows[0] }), update: async () => undefined }
+    const session = { load: async () => ({ user: { id: 'u1', name: '张三' }, abilities: ['customer.transfer', 'customer.adjust'] }) }
+    await open({ models: { '/model/customer/model.ts': { default: declared } }, providers: { '/app/api/customer.ts': { default: provider } }, session }, '/customers/00123')
+    expect(button('编辑')).toBeUndefined()
+    expect(button('申请转移')).toBeDefined()
+  })
 })
 
 describe('动作面板', () => {
@@ -219,6 +228,17 @@ describe('动作面板', () => {
     void app
   })
 
+  it('提供器的 getOne 返回的形状不对时，面板报告错误而不是显示成空记录', async () => {
+    await open({}, '/customers/00123')
+    // 详情读出来之后，再让提供器返回坏数据；面板每次都向服务端确认最新版本。
+    getOneSpy.current = async () => ({ record: null as unknown as Row, version: '1' })
+    button('调整额度')?.click()
+    await settle()
+    const dialog = document.querySelector('.vsa-overlay [role="dialog"]')
+    expect(dialog?.textContent).toContain('没能读取这条记录')
+    expect(dialog?.textContent).toContain('getOne 必须返回 { record, version? }')
+  })
+
   it('没有面板动作的能力时不出现按钮', async () => {
     await open({ session: { load: async () => ({ user: { id: 'u3', name: '外包' }, abilities: [] }) } }, '/customers/00123')
     expect(button('调整额度')).toBeUndefined()
@@ -231,4 +251,32 @@ describe('动作面板', () => {
     expect(app.diagnostics.map((d) => `${d.code} ${d.path}`)).toEqual(['VSA_E_PANEL_NOT_FOUND aside', 'VSA_E_PANEL_NOT_FOUND actions[0].panel'])
     expect(app.diagnostics[1]?.candidates).toEqual(['credt'])
   })
+})
+
+it('标题和抽屉不得使用未授权的首个文本字段', async () => {
+  const fields = customer.fields.map((field) => field.id === 'name' ? { ...field, ability: { read: 'view.name' } } : field)
+  await open({ models: { '/model/customer/model.ts': { default: { ...customer, fields } } } }, '/customers/00123')
+  expect(document.querySelector('.vsa-detail__title')?.textContent).toBe('00123')
+  expect(text()).not.toContain('前导零客户')
+  button('编辑')?.click()
+  await settle()
+  expect(document.querySelector('.vsa-overlay')).not.toBeNull()
+  expect(document.querySelector('.vsa-overlay')?.textContent).not.toContain('前导零客户')
+})
+
+it('动作面板和列表的可访问名称不透传未授权值', async () => {
+  const fields = customer.fields.map((field) => field.id === 'name' ? { ...field, ability: { read: 'view.name' } } : field)
+  const Probe = defineComponent({
+    setup() {
+      const panel = usePanel<Row>()
+      return () => h('p', { class: 'probe' }, JSON.stringify(panel.record.value))
+    },
+  })
+  await open({ models: { '/model/customer/model.ts': { default: { ...customer, fields } } }, panels: { credit: Probe, history: HistoryAside } }, '/customers')
+  expect(document.body.innerHTML).not.toContain('前导零客户')
+  button('调整额度')?.click()
+  await settle()
+  const probe = document.querySelector('.probe')?.textContent
+  expect(probe).toContain('00123')
+  expect(probe).not.toContain('前导零客户')
 })

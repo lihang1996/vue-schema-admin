@@ -17,7 +17,7 @@ const segments = computed(() => [
 </script>
 
 <template>
-  <div v-if="props.mode === 'filter'" :id="props.id" class="vsa-segment" role="radiogroup" :aria-labelledby="`${props.id}-label`">
+  <div v-if="props.mode === 'filter'" :id="props.id" class="vsa-segment" role="radiogroup" :aria-labelledby="`${props.id}-label`" :aria-describedby="props.describedby">
     <label v-for="segment in segments" :key="segment.key" class="vsa-choice" :class="{ 'is-on': props.value === segment.value }">
       <input type="radio" :name="props.id" :checked="props.value === segment.value" :disabled="props.disabled" @change="emit('update:value', segment.value)" />
       {{ segment.label }}

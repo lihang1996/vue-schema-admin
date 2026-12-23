@@ -66,7 +66,8 @@ export function prepareApp(input: {
 }
 
 function key(d: Diagnostic): string {
-  return `${d.code}|${d.file}|${d.path}`
+  // 不同项目在同一位置产生同码但说明不同的诊断时都要保留，所以把说明也算进键。
+  return `${d.code}|${d.file}|${d.path}|${d.message}`
 }
 
 function sortDiagnostics(list: Diagnostic[]): Diagnostic[] {

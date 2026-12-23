@@ -31,11 +31,11 @@ export function canFrom(abilities: Iterable<string>): Can {
   return set.has('*') ? () => true : (ability) => set.has(ability)
 }
 
-export function canRead(field: FieldDef, can: Can): boolean {
+function canRead(field: FieldDef, can: Can): boolean {
   return field.ability?.read === undefined || can(field.ability.read)
 }
 
-export function canWrite(field: FieldDef, can: Can): boolean {
+function canWrite(field: FieldDef, can: Can): boolean {
   return canRead(field, can) && (field.ability?.write === undefined || can(field.ability.write))
 }
 

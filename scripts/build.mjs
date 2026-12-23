@@ -2,7 +2,7 @@
  * 框架构建：Vite 库构建 → vue-tsc 生成类型声明 → 复制模板、图标与字体许可 → 校验产物齐全。
  */
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,6 +14,22 @@ const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit'
 rmSync(dist, { recursive: true, force: true })
 run(bin('vite'), ['build', '--logLevel', 'warn'])
 run(bin('vue-tsc'), ['-p', 'tsconfig.build.json'])
+
+// NodeNext 要求 ESM 的相对声明引用也有扩展名。只处理确实指向同包声明的路径。
+const types = path.join(dist, 'types')
+for (const file of readdirSync(types, { recursive: true })) {
+  if (!file.endsWith('.d.ts')) continue
+  const target = path.join(types, file)
+  const source = readFileSync(target, 'utf8')
+  const rewritten = source.replace(/(\bfrom\s+|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"\n]+)\2/g, (match, prefix, quote, specifier) => {
+    if (specifier.endsWith('.vue') || path.extname(specifier)) return match
+    const base = path.resolve(path.dirname(target), specifier)
+    const suffix = existsSync(base + '.d.ts') ? '.js' : existsSync(path.join(base, 'index.d.ts')) ? '/index.js' : null
+    if (!suffix) throw new Error('无法定位声明引用：' + file + ' → ' + specifier)
+    return prefix + quote + specifier + suffix + quote
+  })
+  if (source !== rewritten) writeFileSync(target, rewritten)
+}
 
 mkdirSync(path.join(dist, 'view'), { recursive: true })
 mkdirSync(path.join(dist, 'licenses'), { recursive: true })

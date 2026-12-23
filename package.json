@@ -1,7 +1,22 @@
 {
   "name": "@lh199.123/vue-schema-admin",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.3",
   "description": "用一份字段定义生成筛选、列表、表单与详情的 Vue 3 管理后台框架",
+  "keywords": [
+    "vue",
+    "vue3",
+    "admin",
+    "schema",
+    "element-plus",
+    "crud",
+    "typescript"
+  ],
+  "homepage": "https://github.com/lihang1996/vue-schema-admin#readme",
+  "bugs": "https://github.com/lihang1996/vue-schema-admin/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lihang1996/vue-schema-admin.git"
+  },
   "license": "MIT",
   "author": "lihang1996",
   "type": "module",
@@ -34,7 +49,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^22.18.0 || >=24.0.0"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -43,6 +58,7 @@
     "test": "vitest run",
     "pack:tgz": "node scripts/pack.mjs",
     "verify:consumers": "node scripts/verify-consumers.mjs",
+    "verify:access": "node scripts/verify-access.mjs",
     "bench:compile": "node scripts/bench-compile.mjs"
   },
   "peerDependencies": {

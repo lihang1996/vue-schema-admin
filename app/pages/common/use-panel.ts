@@ -5,7 +5,7 @@ import type { CompiledResource } from '../../../core/types'
 import { writeContext as createWriteContext } from '../dashboard/views/resource-view/write'
 import type { DataProvider, ProviderContext, WriteContext } from '../provider'
 import type { SessionStore } from '../store/session'
-import { ADMIN_CONTEXT, createId, type AdminContext } from './context'
+import { ADMIN_CONTEXT, findProvider, findResource, providerContext } from './context'
 import type { QueryKey } from './query'
 import type { RequestFn } from './request'
 import { useQuery, type UseQuery } from './use-query'
@@ -61,20 +61,6 @@ export interface PanelContext<T = Record<string, unknown>> {
   notify(text: string, tone?: 'success' | 'warning' | 'danger', operation?: string | null): void
 }
 
-function readContext(admin: AdminContext, signal: AbortSignal): ProviderContext {
-  const [, , generation] = admin.session.partition()
-  return {
-    appId: admin.appId,
-    workspace: admin.session.state.workspace?.id ?? null,
-    generation,
-    request: admin.request,
-    locale: admin.config.locale,
-    timeZone: admin.config.timeZone,
-    signal,
-    requestId: createId('req'),
-  }
-}
-
 /**
  * 动作面板与详情侧列里使用：拿到当前记录、provider、身份与写入上下文。
  *
@@ -89,26 +75,32 @@ export function usePanel<T = Record<string, unknown>>(): PanelContext<T> {
   const admin = inject(ADMIN_CONTEXT, null)
   const host = inject(PANEL_HOST, null)
   if (!admin || !host) throw new Error('[vsa] usePanel 只能在模型 panel / aside 指向的面板组件（及其子组件）中调用')
-  const resource = admin.model.resources.find((r) => r.id === host.resourceId)
-  if (!resource) throw new Error(`[vsa] 未知资源 "${host.resourceId}"`)
-  const provider = admin.providers.get(resource.provider) as DataProvider<T> | undefined
-  if (!provider) throw new Error(`[vsa] 资源 "${resource.id}" 缺少数据提供器 "${resource.provider}"`)
+  const resource = findResource(admin, host.resourceId)
+  const provider = findProvider(admin, resource) as DataProvider<T>
+  const access = computed(() => applyAccess(resource, admin.session.can))
+  const record = computed<T | null>(() => {
+    const row = host.record.value
+    if (!row || !admin.session.active || !access.value.visible) return null
+    // 侧栏与动作面板共用这条边界。不能在缓存对象上删除字段。
+    const hidden = new Set(access.value.hidden)
+    return (hidden.size ? Object.fromEntries(Object.entries(row).filter(([id]) => !hidden.has(id))) : row) as T
+  })
   const key = (...parts: readonly unknown[]): QueryKey => [...admin.session.partition(), resource.id, ...parts]
   return {
     resource,
     provider,
-    access: computed(() => applyAccess(resource, admin.session.can)),
+    access,
     session: admin.session,
     config: admin.config,
     request: admin.request,
     recordId: host.recordId,
-    record: computed(() => host.record.value as T | null),
+    record,
     version: computed(() => host.version.value),
     action: host.action,
-    context: (signal) => readContext(admin, signal),
+    context: (signal) => providerContext(admin, signal),
     writeContext: () => createWriteContext(admin),
     key,
-    useQuery: (parts, fn) => useQuery(admin.queries, () => key(...parts()), ({ signal }) => fn(readContext(admin, signal)), () => admin.session.active),
+    useQuery: (parts, fn) => useQuery(admin.queries, () => key(...parts()), ({ signal }) => fn(providerContext(admin, signal)), () => admin.session.active),
     invalidate: () => admin.queries.invalidate(key()),
     done: (input) => host.done(input),
     close: () => host.close(),

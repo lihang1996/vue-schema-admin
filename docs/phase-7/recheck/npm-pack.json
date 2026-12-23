@@ -1,0 +1,536 @@
+[
+  {
+    "id": "@lh199.123/vue-schema-admin@0.1.0-alpha.2",
+    "name": "@lh199.123/vue-schema-admin",
+    "version": "0.1.0-alpha.2",
+    "size": 202373,
+    "unpackedSize": 643836,
+    "shasum": "108d6115da553508303fcc31bcbfb92b3872dc14",
+    "integrity": "sha512-VRLdme6ps5GXxJItPC8IYaY8F271Orcl1KR+xIkNzYO4D2LXBKx6RlFbGbzwl3z/kmpwXXdyA2Kq6Gu1TGuDjg==",
+    "filename": "lh199.123-vue-schema-admin-0.1.0-alpha.2.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1067,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 28540,
+        "mode": 420
+      },
+      {
+        "path": "bin/vsa.mjs",
+        "size": 3216,
+        "mode": 493
+      },
+      {
+        "path": "dist/chunks/config-tmsmYNhw.js",
+        "size": 66638,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunks/form-S-QQppWW.js",
+        "size": 5461,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunks/model-CE5Q2UVd.js",
+        "size": 5571,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunks/prepare-DLlrPzA8.js",
+        "size": 7957,
+        "mode": 420
+      },
+      {
+        "path": "dist/cli.js",
+        "size": 12055,
+        "mode": 420
+      },
+      {
+        "path": "dist/favicon.svg",
+        "size": 319,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.js",
+        "size": 1970,
+        "mode": 420
+      },
+      {
+        "path": "dist/licenses/SpaceGrotesk-OFL.txt",
+        "size": 4401,
+        "mode": 420
+      },
+      {
+        "path": "dist/logo.svg",
+        "size": 541,
+        "mode": 420
+      },
+      {
+        "path": "dist/pages.js",
+        "size": 236108,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.js",
+        "size": 42811,
+        "mode": 420
+      },
+      {
+        "path": "dist/style.css",
+        "size": 75720,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/controller/base.d.ts",
+        "size": 634,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/boot.d.ts",
+        "size": 1169,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/auth.d.ts",
+        "size": 2711,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/context.d.ts",
+        "size": 2340,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/contrast.d.ts",
+        "size": 310,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/history.d.ts",
+        "size": 836,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/notify.d.ts",
+        "size": 1197,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/query.d.ts",
+        "size": 3812,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/request.d.ts",
+        "size": 3598,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/route-query.d.ts",
+        "size": 388,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/use-admin-page.d.ts",
+        "size": 2149,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/use-media.d.ts",
+        "size": 211,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/use-panel.d.ts",
+        "size": 3766,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/use-query.d.ts",
+        "size": 739,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/common/wiring.d.ts",
+        "size": 573,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/dashboard.vue.d.ts",
+        "size": 369,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/entry.dashboard.d.ts",
+        "size": 899,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/root.vue.d.ts",
+        "size": 369,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/detail-view.vue.d.ts",
+        "size": 825,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/diagnostics-view.vue.d.ts",
+        "size": 651,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/not-found-view.vue.d.ts",
+        "size": 369,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/page-host.vue.d.ts",
+        "size": 674,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/panel-dialog.vue.d.ts",
+        "size": 1237,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/edit-drawer.vue.d.ts",
+        "size": 1753,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/list-pager.vue.d.ts",
+        "size": 795,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/read-one.d.ts",
+        "size": 589,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/record-text.d.ts",
+        "size": 718,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/resource-view.vue.d.ts",
+        "size": 806,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/use-actions.d.ts",
+        "size": 3200,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/use-drawer-guard.d.ts",
+        "size": 726,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/use-list.d.ts",
+        "size": 2623,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/resource-view/write.d.ts",
+        "size": 779,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/dashboard/views/session-view.vue.d.ts",
+        "size": 369,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/index.d.ts",
+        "size": 5317,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/provider.d.ts",
+        "size": 5507,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/store/session.d.ts",
+        "size": 2312,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/contract.d.ts",
+        "size": 2120,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/datetime-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/multi-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/number-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/range-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/registry.d.ts",
+        "size": 486,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/select-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/switch-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/controls/text-control.vue.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/feedback/confirm-dialog.vue.d.ts",
+        "size": 563,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/feedback/notice-stack.vue.d.ts",
+        "size": 369,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/feedback/use-confirm.d.ts",
+        "size": 857,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/layout/brand-mark.vue.d.ts",
+        "size": 790,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/layout/nav-icon.vue.d.ts",
+        "size": 616,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/layout/workspace-switch.vue.d.ts",
+        "size": 369,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/overlay/focus.d.ts",
+        "size": 387,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/overlay/overlay-panel.vue.d.ts",
+        "size": 1824,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/overlay/panel-footer.vue.d.ts",
+        "size": 744,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/schema-form/schema-form.vue.d.ts",
+        "size": 2016,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/schema-form/sections.d.ts",
+        "size": 938,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/schema-search-bar/describe.d.ts",
+        "size": 398,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/schema-search-bar/schema-search-bar.vue.d.ts",
+        "size": 1145,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/pages/widgets/schema-table/schema-table.vue.d.ts",
+        "size": 2663,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/app/service/base.d.ts",
+        "size": 671,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/config/config.default.d.ts",
+        "size": 896,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/access.d.ts",
+        "size": 2087,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/compile.d.ts",
+        "size": 943,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/config.d.ts",
+        "size": 2233,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/define.d.ts",
+        "size": 2166,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/diagnostic.d.ts",
+        "size": 961,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/entries.d.ts",
+        "size": 1945,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/form.d.ts",
+        "size": 3926,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/format.d.ts",
+        "size": 2054,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/prepare.d.ts",
+        "size": 1237,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/project.d.ts",
+        "size": 1785,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/query.d.ts",
+        "size": 2953,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/rules.d.ts",
+        "size": 905,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/scene.d.ts",
+        "size": 1055,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/time.d.ts",
+        "size": 1136,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/types.d.ts",
+        "size": 19514,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/validate.d.ts",
+        "size": 2927,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/index.d.ts",
+        "size": 1314,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/model/index.d.ts",
+        "size": 3065,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/adapter/fastify.d.ts",
+        "size": 3456,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/http-error.d.ts",
+        "size": 835,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/index.d.ts",
+        "size": 3853,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/loader/config.d.ts",
+        "size": 1329,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/loader/files.d.ts",
+        "size": 1720,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/loader/registry.d.ts",
+        "size": 1750,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/loader/router.d.ts",
+        "size": 1499,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/server/types.d.ts",
+        "size": 3973,
+        "mode": 420
+      },
+      {
+        "path": "dist/view/entry.tpl",
+        "size": 495,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 2742,
+        "mode": 420
+      }
+    ],
+    "entryCount": 104,
+    "bundled": []
+  }
+]

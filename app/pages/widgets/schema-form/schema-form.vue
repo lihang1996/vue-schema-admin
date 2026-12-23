@@ -28,8 +28,6 @@ const props = withDefaults(
 )
 const emit = defineEmits<{
   'update:draft': [draft: Record<string, unknown>]
-  /** 依赖字段改变后被清空的字段，父组件据此重新加载候选。 */
-  cleared: [ids: string[]]
   'retry-options': [id: string]
 }>()
 
@@ -60,10 +58,9 @@ watch(
 )
 
 function update(item: FormPlanItem, value: unknown): void {
-  const { draft, cleared } = setField(props.plan, latest, item.id, value)
+  const { draft } = setField(props.plan, latest, item.id, value)
   latest = draft
   emit('update:draft', draft)
-  if (cleared.length > 0) emit('cleared', cleared)
 }
 
 function readonlyText(item: FormPlanItem) {
@@ -199,6 +196,10 @@ defineExpose({ focusFirstError, focusSection, sections })
 }
 
 @media (max-width: 767px) {
+  .vsa-form__readonly {
+    min-height: 44px;
+  }
+
   .vsa-form__grid {
     grid-template-columns: minmax(0, 1fr);
   }

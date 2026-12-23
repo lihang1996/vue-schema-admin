@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const artifacts = path.join(repo, 'artifacts')
-const tgzName = readdirSync(artifacts).find((f) => f.endsWith('.tgz'))
+const tgzName = 'lh199.123-vue-schema-admin-' + JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')).version + '.tgz'
 if (!tgzName) throw new Error('artifacts/ 中没有 tgz，请先运行 node scripts/pack.mjs')
 const tgz = path.join(artifacts, tgzName)
 const sha256 = createHash('sha256').update(readFileSync(tgz)).digest('hex')

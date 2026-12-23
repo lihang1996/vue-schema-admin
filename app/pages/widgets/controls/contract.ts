@@ -24,13 +24,18 @@ export interface ControlProps {
   readonly busy?: boolean | undefined
   /** 候选加载失败的提示；有值时控件显示重试入口，不把失败显示成「没有候选项」。 */
   readonly loadError?: string | null | undefined
+  /** 区域与业务时区（来自配置）：需要按本地习惯显示的控件可以用，内置控件用 timeZone 换算日期。 */
   readonly locale: string
   readonly timeZone: string
+  /** 当前工作区 id；没有工作区时为 null。候选值按工作区取数的控件可以用它拼请求参数。 */
   readonly workspace: string | null
 }
 
 export interface ControlEmits {
   (event: 'update:value', value: unknown): void
-  /** blur：离开控件；retry：用户要求重新加载候选。 */
+  /**
+   * blur：离开控件；retry：用户要求重新加载候选。
+   * 内置表单在提交时统一校验，目前不监听 blur；它是控件契约的一部分，自定义控件照常发出即可。
+   */
   (event: 'blur' | 'retry'): void
 }

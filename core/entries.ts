@@ -8,11 +8,12 @@ const PROVIDER_FILE = /^app\/api\/([a-z][a-z0-9-]*)\.ts$/
 const PAGE_FILE = /^app\/pages\/([a-z][a-z0-9-]*)\.vue$/
 
 /** 把 import.meta.glob 的键（/model/x/model.ts）或相对路径统一为 model/x/model.ts。 */
-export function normalizeFile(file: string): string {
+function normalizeFile(file: string): string {
   return file.replace(/\\/g, '/').replace(/^\.?\//, '')
 }
 
-function defaultExport(mod: unknown): unknown {
+/** 模块的默认导出；不是带 default 的对象时为 undefined。 */
+export function defaultExport(mod: unknown): unknown {
   if (typeof mod === 'object' && mod !== null && 'default' in mod) return (mod as { default: unknown }).default
   return undefined
 }
@@ -27,6 +28,17 @@ function defaultExport(mod: unknown): unknown {
  */
 export function collectModels(modules: Readonly<Record<string, unknown>>): ModelEntry[] {
   return Object.entries(modules).map(([key, mod]) => ({ file: normalizeFile(key), value: defaultExport(mod) }))
+}
+
+/** 数据提供器文件不在约定位置时的诊断。浏览器（import.meta.glob）与 Node（扫描目录）两侧共用。 */
+export function providerFileDiagnostic(file: string): Diagnostic {
+  return createDiagnostic({
+    code: 'VSA_E_PROVIDER_FILE',
+    file,
+    path: '',
+    message: '无法识别的数据提供器文件位置',
+    hint: '数据提供器放在 app/api/<键>.ts，文件名使用小写字母、数字与连字符',
+  })
 }
 
 /** 从文件路径得到 provider 键；不符合约定时返回 null。 */
@@ -45,15 +57,7 @@ export function collectProviders(modules: Readonly<Record<string, unknown>>): { 
     const file = normalizeFile(key)
     const providerKey = providerKeyOf(file)
     if (providerKey === null) {
-      diagnostics.push(
-        createDiagnostic({
-          code: 'VSA_E_PROVIDER_FILE',
-          file,
-          path: '',
-          message: '无法识别的数据提供器文件位置',
-          hint: '数据提供器放在 app/api/<键>.ts，文件名使用小写字母、数字与连字符',
-        }),
-      )
+      diagnostics.push(providerFileDiagnostic(file))
       continue
     }
     const value = defaultExport(mod)
@@ -75,7 +79,7 @@ export function collectProviders(modules: Readonly<Record<string, unknown>>): { 
 }
 
 /** 从文件路径得到自定义页面键；不符合约定时返回 null。 */
-export function pageKeyOf(file: string): string | null {
+function pageKeyOf(file: string): string | null {
   return PAGE_FILE.exec(normalizeFile(file))?.[1] ?? null
 }
 

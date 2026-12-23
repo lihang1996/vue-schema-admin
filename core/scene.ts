@@ -29,19 +29,19 @@ const FORM_CONTROL: Readonly<Record<FieldDef['kind'], ControlKey>> = {
 }
 
 /** 筛选控件由运算符决定：区间用 range，多选用 multi-select，其余同表单控件。 */
-export function filterControl(field: FieldDef, op: FilterOp): ControlKey {
+function filterControl(field: FieldDef, op: FilterOp): ControlKey {
   if (op === 'between') return 'range'
   if (op === 'in') return field.kind === 'enum' ? 'multi-select' : 'text'
   return formControl(field)
 }
 
 /** 表单控件：多选枚举用 multi-select，其余按类型分配。 */
-export function formControl(field: FieldDef): ControlKey {
+function formControl(field: FieldDef): ControlKey {
   return field.kind === 'enum' && field.multiple === true ? 'multi-select' : FORM_CONTROL[field.kind]
 }
 
 /** 默认区块标题。 */
-export const DEFAULT_GROUP = '基本信息'
+const DEFAULT_GROUP = '基本信息'
 
 export function listColumn(field: FieldDef, override?: { readonly width?: number; readonly align?: 'left' | 'right' }): CompiledColumn {
   const list = field.list === false || field.list === undefined ? {} : field.list

@@ -7,7 +7,7 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/
 
 /** 某一时刻在 timeZone 中相对 UTC 的偏移，单位分钟（东八区为 480）。 */
-export function offsetMinutes(time: number, timeZone: string): number {
+function offsetMinutes(time: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hourCycle: 'h23',

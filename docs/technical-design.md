@@ -213,12 +213,14 @@ vue-schema-admin/
 
 | 入口 | 内容 | 运行条件 |
 | --- | --- | --- |
-| `.` | 类型、`defineResource`、`defineView`、`defineProject`、`compileModel`、`checkValue` / `validateForm`、金额格式化与解析、错误码 | 零依赖，可在浏览器、Node、测试中运行 |
+| `.` | 类型、`defineResource`、`defineView`、`defineProject`、`compileModel`、`checkValue`、`validateForm`、金额格式化与解析、错误码 | 零依赖，可在浏览器、Node、测试中运行 |
 | `./pages` | `createAdminApp`、默认后台、五个界面部件（`schema-search-bar`、`schema-table`、`schema-form`、`resource-view`、`layout`）、请求与查询 | Vue、Vue Router、Element Plus |
 | `./server` | `createAdminServer`、七类 loader、Fastify 适配器 | Fastify（宿主提供工厂） |
 | `./style.css` | 设计变量与组件样式 | — |
 
 不新增公开入口，除非真实业务接入证明必需；新增时须同时提交依赖矩阵、类型解析证据与消费测试。
+
+**实现说明（阶段 7 接入复核）**：`./pages` 实际公开的是 `createAdminApp`、`useAdminPage`、`usePanel`、`PanelFooter`、`RequestError`、`classifyError`、`createRequestClient` 与 `createQueryClient`，全部导出见 [API 速查](api.md)。五个界面部件（`schema-search-bar`、`schema-table`、`schema-form`、`resource-view`、`layout`）没有单独导出，只在默认资源页内部使用；独立使用某一页时用 `createAdminApp({ urlKey })` 嵌入。若将来单独导出部件，按上表要求补依赖矩阵与消费测试。
 
 ### 4.3 目录依赖方向
 
@@ -606,6 +608,11 @@ interface DataProvider<T> {
 | 自定义页面 | 完整流程 | `model` 中声明 `page`，指向 `app/pages/` 的组件 |
 
 自定义页面替换默认视图后，不得残留旧查询与写入动作（验收用例 C04）。首版不提供插件安装器与版本仲裁，见第 18 章。
+
+**实现说明（阶段 7 接入复核）**：
+- **插槽**：默认列表没有单元格插槽，按字段类型渲染文本、标签与金额；资源页内部只有行内动作使用 `actions` 插槽。需要进度条一类的展示时写自定义页面。
+- **业务控件**：用 `form.control` 指定、在 `createAdminApp({ controls })` 中注册的自定义控件只用于新增与编辑表单。筛选栏的控件由字段类型与运算符决定（区间用 `range`，枚举多选用 `multi-select`，其余同该类型的内置控件）；要替换筛选栏里的控件，用内置控件键注册，此时控件会收到 `mode: 'filter'` 与 `op`。
+- 上面两项是首版的已知限制，接入文档 [customization.md](customization.md) 按此说明。
 
 ### 12.2 自定义控件契约
 

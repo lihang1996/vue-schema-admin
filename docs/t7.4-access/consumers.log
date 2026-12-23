@@ -1,0 +1,15 @@
+
+> @lh199.123/vue-schema-admin@0.1.0-alpha.1 verify:consumers /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin
+> node scripts/verify-consumers.mjs
+
+通过  E1 纯核心 · npm
+通过  E4 纯服务端 · npm
+通过  E2 零售前端 · npm
+通过  E2 零售前端 · pnpm
+通过  N10 npm 与 pnpm 构建产物逐文件一致
+通过  K04 开发热更新 · N11 非根路径深链接 · npm
+通过  N02 前端 + Fastify 4 · npm
+通过  E03 缺少 element-plus · npm
+通过  N04 补齐后构建 · 一份 Vue · 样式限定在实例内 · npm
+
+报告：/Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/artifacts/consumer-report.json

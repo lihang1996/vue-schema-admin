@@ -113,7 +113,7 @@ function matches(key: QueryKey, filter: QueryFilter): boolean {
 }
 
 /** 取消错误：与 fetch 的 AbortError 同名，调用方用 isCanceled 判断。 */
-export function abortError(): Error {
+function abortError(): Error {
   return new DOMException('请求已取消', 'AbortError')
 }
 

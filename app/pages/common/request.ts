@@ -117,7 +117,7 @@ export interface RequestClientOptions {
 
 const IDEMPOTENT = new Set(['GET', 'HEAD'])
 
-export function isAbort(error: unknown): boolean {
+function isAbort(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError'
 }
 

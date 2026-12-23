@@ -1,0 +1,17 @@
+A crm/perf.mjs
+A docs/t7.5-final/baseline/lh199.123-vue-schema-admin-0.1.0-alpha.1-t75.tgz
+A vendor/lh199.123-vue-schema-admin-0.1.0-alpha.2.tgz
+D vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1-t75.tgz
+M README.md
+M crm/README.md
+M crm/package-lock.json
+M crm/package.json
+M crm/src/Embedded.vue
+M crm/src/Host.vue
+M crm/verify.mjs
+M docs/t7.2-k08/clean-room.sh
+M docs/t7.5-final/README.md
+M docs/t7.5-final/browser.cjs
+M docs/t7.5-final/upgrade.mjs
+M package-lock.json
+M package.json

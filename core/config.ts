@@ -1,4 +1,4 @@
-import { createDiagnostic } from './diagnostic'
+import { createDiagnostic, suggest } from './diagnostic'
 import type { Diagnostic } from './types'
 
 /** 应用配置：框架默认值（config/config.default.ts）与业务 config/config.default.ts 合并后的结果。 */
@@ -55,7 +55,8 @@ export function resolveConfig(defaults: AppConfig, user: unknown): AppConfig {
   const input = user as Record<string, unknown>
   for (const key of Object.keys(input)) {
     if (!(KEYS as readonly string[]).includes(key)) {
-      const near = KEYS.find((known) => known.toLowerCase() === key.toLowerCase())
+      // 与模型诊断同一套“你是不是想写”：拼写相近的键也给出候选。
+      const near = [...suggest(key, [...KEYS]), ...KEYS.filter((known) => known.toLowerCase() === key.toLowerCase())][0]
       throw new ConfigError(`未知配置键 "${key}"${near ? `，你是不是想写 ${near}` : ''}。可用的键：${KEYS.join('、')}`)
     }
   }

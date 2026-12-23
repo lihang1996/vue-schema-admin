@@ -1,0 +1,1818 @@
+
+== 环境 ==
+   Node v24.14.0，npm 11.9.0，darwin 27.2.0
+   tgz：/Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/artifacts/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz（202074 字节，SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347）
+   工作目录（工作区之外）：/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG
+
+== 文档自身 ==
+09:43:28  通过  公开文档里的 139 个相对链接与锚点都有效
+09:43:28  通过  关键命令「vsa check」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「vsa dev」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「vsa build」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「vsa preview」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「vsa --help」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「--port」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「--host」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「--root」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「--api」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「npm install」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「npm run typecheck」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「npm start」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「npm run build」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「npm run dev」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「npx vue-tsc --noEmit」写在文档里，并且被验证脚本执行
+09:43:28  通过  关键命令「shasum -a 256」写在文档里，并且被验证脚本执行
+
+== 场景 A · 从零创建后台 · 阶段 1 快速开始 ==
+
+$ [sandbox] shasum -a 256 vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347  vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+[exit 0] 112ms
+09:43:28  通过  shasum -a 256 核对安装包摘要（期望退出码 0）
+        b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347  vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+09:43:28  通过  摘要与候选包一致
+        b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347  vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+        b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347
+
+$ [sandbox] npm install --no-audit --no-fund
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+added 74 packages in 56s
+[exit 0] 56357ms
+09:44:24  通过  按 package.json 安装依赖（期望退出码 0）
+        added 74 packages in 56s
+
+$ sandbox-exec -f /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-deny-98980.sb cat /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/package.json
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+cat: /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/package.json: Operation not permitted
+[exit 1] 26ms
+09:44:24  通过  沙箱内读取框架源码被拒绝（期望退出码 1）
+        cat: /Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/package.json: Operation not permitted
+09:44:24  通过  纯前端项目：清单与锁文件只指向 vendor/ 里的一个 tgz
+        清单：file:./vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+        锁文件：node_modules/@lh199.123/vue-schema-admin → file:vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+09:44:24  通过  纯前端项目：tgz 的 SHA-512 与锁文件 integrity 一致
+        vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz  SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347
+09:44:24  通过  纯前端项目：框架包是项目内的真实目录，不经过软链
+        /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/node_modules/@lh199.123/vue-schema-admin
+09:44:24  通过  纯前端项目：已安装的框架包与 tgz 逐文件一致（103 个文件）
+        不一致：无；多出：无
+09:44:25  通过  纯前端项目：node_modules 里的软链都在项目内（共 8 个）
+09:44:25  通过  纯前端项目：依赖树里没有 fastify
+        依赖树共 101 个包
+09:44:25  通过  纯前端项目：依赖树里有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue
+09:44:25  通过  纯前端项目：源码与配置里没有 link:、workspace:、绝对路径或指向框架源码的写法
+09:44:25  通过  纯前端项目：上级目录没有 node_modules（没有借用上级依赖）
+09:44:36  通过  隔离断言能发现指向项目外的软链（反例）
+        隔离：node_modules 里的软链都在项目内（共 9 个）
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：1 个资源（供应商），未发现定义错误
+[exit 0] 4136ms
+09:44:40  通过  vsa check（期望退出码 0）
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+09:44:40  通过  vsa check 报告 1 个资源
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+
+$ [sandbox] npx vue-tsc --noEmit
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+
+[exit 0] 3225ms
+09:44:43  通过  vue-tsc 类型检查（期望退出码 0）
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1604 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+dist/assets/index-Dz7Mp5ML.js   449.97 kB │ gzip: 156.17 kB
+
+✓ built in 1.79s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 3405ms
+09:44:47  通过  vsa build（期望退出码 0）
+        [vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1604 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+        dist/assets/index-Dz7Mp5ML.js   449.97 kB │ gzip: 156.17 kB
+        
+        ✓ built in 1.79s
+        [vsa] 构建完成：/private/var/fo…
+09:44:47  通过  vsa build 输出产物目录与部署路径
+        [vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1604 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+        dist/assets/index-Dz7Mp5ML.js   449.97 kB │ gzip: 156.17 kB
+        
+        ✓ built in 1.79s
+        [vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+09:44:47  通过  快速开始：页面引用的脚本与样式都在 dist/ 里，带部署路径
+        /admin/assets/index-Dz7Mp5ML.js、/admin/assets/index-BcqpGMxA.css
+09:44:47  通过  快速开始：样式限定在实例根节点，没有全局规则
+09:44:47  通过  快速开始：生产包是 Vue 生产版，不带源文件路径
+09:44:47  通过  快速开始：产物里没有服务端代码
+09:44:47  通过  mock 接口服务 已启动
+        mock api: http://127.0.0.1:7301/api/
+        
+09:44:51  通过  vsa preview（端口 7302，对接 mock） 已启动
+          ➜  Local:   http://localhost:7302/admin/
+        
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:45:14  通过  快速开始：不接身份也能看到列表
+09:45:14  通过  快速开始：只实现了 list，页面是只读的
+09:45:14  通过  快速开始：列与模型一致
+        编号|供应商名称|地区|状态
+09:45:14  通过  快速开始：列表请求带页码与页长
+        http://localhost:7302/api/suppliers?page=1&pageSize=20
+09:45:14  通过  快速开始：筛选随请求发出并写进地址栏
+        http://localhost:7302/api/suppliers?page=1&pageSize=20&region=east
+        http://localhost:7302/admin/suppliers?f.region=east
+09:45:15  通过  快速开始：翻页后刷新，页码保留
+09:45:15  通过  浏览器控制台没有报错，页面没有未处理的异常
+09:45:17  通过  mock 接口服务 已启动
+        mock api: http://127.0.0.1:7301/api/
+        
+09:45:22  通过  vsa dev 已启动
+        [vsa] 启动检查：1 个资源（供应商），未发现定义错误
+          ➜  Local:   http://localhost:7303/admin/
+        
+09:45:22  通过  vsa dev：深链接返回页面，入口是 app/main.ts
+09:45:22  通过  vsa dev --api：把接口请求转发给接口服务
+
+== 场景 A · 阶段 2 接入登录（auth.md） ==
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：1 个资源（供应商），未发现定义错误
+[exit 0] 2522ms
+09:45:25  通过  vsa check（接入会话后）（期望退出码 0）
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+
+$ [sandbox] npx vue-tsc --noEmit
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+
+[exit 0] 12217ms
+09:45:38  通过  vue-tsc 类型检查（接入会话后）（期望退出码 0）
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1606 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+dist/assets/index-DKGB2nhh.js   451.91 kB │ gzip: 156.82 kB
+
+✓ built in 2.03s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 4296ms
+09:45:42  通过  vsa build（接入会话后）（期望退出码 0）
+        [vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1606 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+        dist/assets/index-DKGB2nhh.js   451.91 kB │ gzip: 156.82 kB
+        
+        ✓ built in 2.03s
+        [vsa] 构建完成：/private/var/fo…
+09:45:42  通过  接入登录：页面引用的脚本与样式都在 dist/ 里，带部署路径
+        /admin/assets/index-DKGB2nhh.js、/admin/assets/index-BcqpGMxA.css
+09:45:42  通过  接入登录：样式限定在实例根节点，没有全局规则
+09:45:42  通过  接入登录：生产包是 Vue 生产版，不带源文件路径
+09:45:42  通过  接入登录：产物里没有服务端代码
+09:45:42  通过  mock 接口服务 已启动
+        mock api: http://127.0.0.1:7301/api/
+        
+09:45:50  通过  vsa preview（端口 7303，对接 mock） 已启动
+          ➜  Local:   http://localhost:7303/admin/
+        
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:46:00  通过  身份：未登录时不请求业务数据
+09:46:01  通过  身份：“去登录”跳到宿主的登录页并带回跳地址
+09:46:01  通过  身份：登录后回到原地址，会话由接口读取
+        http://localhost:7303/admin/suppliers
+09:46:01  通过  身份：页头显示当前工作区
+09:46:02  通过  身份：令牌失效时回到未登录，并清掉失效的令牌
+09:46:02  通过  身份：另一个账号登录后正常读取
+09:46:02  通过  浏览器控制台没有报错，页面没有未处理的异常
+
+== 场景 A · README 里的节选 ==
+09:46:06  通过  README 的配置与入口和快速开始里的完整文件一致（忽略注释与空白）
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：1 个资源（供应商），未发现定义错误
+[exit 0] 2360ms
+09:46:08  通过  vsa check（README 的模型节选）（期望退出码 0）
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+09:46:08  通过  README 的模型节选能通过检查
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+
+$ [sandbox] npx vue-tsc --noEmit
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+
+[exit 0] 4872ms
+09:46:13  通过  vue-tsc 类型检查（README 的模型与接口映射节选）（期望退出码 0）
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1606 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.58 kB
+dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+dist/assets/index-mWzjPovI.js   452.78 kB │ gzip: 157.07 kB
+
+✓ built in 1.33s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 3000ms
+09:46:16  通过  vsa build（README 的节选）（期望退出码 0）
+        [vsa] 构建前检查：1 个资源（供应商），未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1606 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.58 kB
+        dist/assets/index-BcqpGMxA.css   86.80 kB │ gzip:  33.39 kB
+        dist/assets/index-mWzjPovI.js   452.78 kB │ gzip: 157.07 kB
+        
+        ✓ built in 1.33s
+        [vsa] 构建完成：/private/var/fo…
+09:46:16  通过  README 的 serve.ts 节选逐行取自 server.md 的完整文件
+09:46:16  通过  README 的 app/router/api.ts 节选逐行取自 server.md 的完整文件
+
+== 场景 A · 阶段 3 完整示例（model.md、data-provider.md、customization.md） ==
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+[exit 0] 1995ms
+09:46:18  通过  vsa check（完整示例）（期望退出码 0）
+        [vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+09:46:18  通过  vsa check：两个资源，项目覆盖也检查了
+        [vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+
+$ [sandbox] npx vue-tsc --noEmit
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+
+[exit 0] 5401ms
+09:46:24  通过  vue-tsc 类型检查（完整示例）（期望退出码 0）
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+
+✓ built in 1.69s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 3881ms
+09:46:27  通过  vsa build（完整示例）（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+        dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+        
+        ✓ built in 1.69s
+        [vsa…
+09:46:27  通过  完整示例：页面引用的脚本与样式都在 dist/ 里，带部署路径
+        /admin/assets/index-Bs7rapWc.js、/admin/assets/index-cz_LAfbI.css
+09:46:27  通过  完整示例：样式限定在实例根节点，没有全局规则
+09:46:27  通过  完整示例：生产包是 Vue 生产版，不带源文件路径
+09:46:27  通过  完整示例：产物里没有服务端代码
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：发现 1 处定义错误
+
+[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+  联动引用了不存在的字段 "regin"
+  你是不是想写：region
+  修复：dependsOn 只能引用同一资源中声明过的字段
+[exit 1] 1436ms
+09:46:29  通过  模型写错时 vsa check 以非零状态退出（期望退出码 1）
+        [vsa] 检查：发现 1 处定义错误
+        
+        [VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+          联动引用了不存在的字段 "regin"
+          你是不是想写：region
+          修复：dependsOn 只能引用同一资源中声明过的字段
+09:46:29  通过  vsa check 的诊断与 model.md 里的样例逐字一致
+        [VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+          联动引用了不存在的字段 "regin"
+          你是不是想写：region
+          修复：dependsOn 只能引用同一资源中声明过的字段
+        
+        实际：
+        [vsa] 检查：发现 1 处定义错误
+        
+        [VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+          联动引用了不存在的字段 "regin"
+          你是不是想写：region
+          修复：dependsOn 只能引用同一资源中声明过的字段
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：发现 1 处定义错误
+
+[VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+  联动引用了不存在的字段 "regin"
+  你是不是想写：region
+  修复：dependsOn 只能引用同一资源中声明过的字段
+
+[vsa] 构建已停止：请先修正上面的定义错误
+[exit 1] 1716ms
+09:46:31  通过  模型写错时 vsa build 停止构建（期望退出码 1）
+        [vsa] 构建前检查：发现 1 处定义错误
+        
+        [VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+          联动引用了不存在的字段 "regin"
+          你是不是想写：region
+          修复：dependsOn 只能引用同一资源中声明过的字段
+        
+        [vsa] 构建已停止：请先修正上面的定义错误
+09:46:31  通过  vsa build 说明构建已停止
+        [vsa] 构建前检查：发现 1 处定义错误
+        
+        [VSA_E_UNKNOWN_REF] model/supplier/model.ts › fields[5].form.dependsOn[0]
+          联动引用了不存在的字段 "regin"
+          你是不是想写：region
+          修复：dependsOn 只能引用同一资源中声明过的字段
+        
+        [vsa] 构建已停止：请先修正上面的定义错误
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+[exit 0] 1259ms
+09:46:32  通过  面板没有注册时 vsa check 仍然通过（接线错误只在浏览器里报告）（期望退出码 0）
+        [vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+09:46:32  通过  vsa check 通过
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.58 kB
+dist/assets/index-CQD2SYdu.css   88.45 kB │ gzip:  33.71 kB
+dist/assets/index-D_B8p2Jb.js   461.49 kB │ gzip: 159.70 kB
+
+✓ built in 1.32s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 2756ms
+09:46:35  通过  vsa build（面板没有注册）（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.58 kB
+        dist/assets/index-CQD2SYdu.css   88.45 kB │ gzip:  33.71 kB
+        dist/assets/index-D_B8p2Jb.js   461.49 kB │ gzip: 159.70 kB
+        
+        ✓ built in 1.32s
+        [vsa…
+09:46:35  通过  mock 接口服务 已启动
+        mock api: http://127.0.0.1:7301/api/
+        
+09:46:37  通过  vsa preview（端口 7304，对接 mock） 已启动
+          ➜  Local:   http://localhost:7304/admin/
+        
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:46:43  通过  浏览器诊断页列出没有注册的动作面板与侧列
+        model/supplier/model.ts
+        ›
+        aside
+        VSA_E_PANEL_NOT_FOUND
+        详情侧列的面板 "supplier-notes" 没有注册
+        修复：在 createAdminApp({ panels: { 'supplier-notes': 组件 } }) 中注册
+        ---
+        model/supplier/model.ts
+        ›
+        actions[2].panel
+        VSA_E_PANEL_NOT_FOUND
+        动作「添加备注」的面板 "supplier-note" 没有注册
+        修复：在 createAdminApp({ panels: { 'supplier-note': 组件 } }) 中注册
+09:46:43  通过  诊断页的控制台输出与页面一致
+        console: [vsa] 后台没有启动，发现 2 处定义错误：
+        
+        [VSA_E_PANEL_NOT_FOUND] model/supplier/model.ts › aside
+          详情侧列的面板 "supplier-notes" 没有注册
+          修复：在 createAdminApp({ panels: { 'supplier-notes': 组件 } }) 中注册
+        
+        [VSA_E_PANEL_NOT_FOUND] model/supplier/model.ts › actions[2].panel
+          动作「添加备注」的面板 "supplier-note" 没有注册
+          修复：在 createAdminApp({ panels: { 'supplier-note': 组件 } }) 中注册
+09:46:43  通过  诊断页如实说明：模型与配置可以提前检查，控件与面板的注册只在页面里检查
+        修正下列位置后页面会自动刷新。模型与配置的错误可以用 npx vsa check 在终端提前发现；控件与面板的注册只在页面启动时检查。
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+
+✓ built in 2.46s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 9881ms
+09:46:55  通过  vsa build（完整示例，修正后）（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+        dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+        
+        ✓ built in 2.46s
+        [vsa…
+09:46:55  通过  mock 接口服务 已启动
+        mock api: http://127.0.0.1:7301/api/
+        
+09:46:59  通过  vsa preview（端口 7304，对接 mock） 已启动
+          ➜  Local:   http://localhost:7304/admin/
+        
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:47:10  通过  对接已有后端：未登录时不请求业务数据，显示“请先登录”
+09:47:11  通过  对接已有后端：“去登录”跳到宿主登录页并带上回跳地址
+        http://localhost:7304/admin/login.html?next=%2Fadmin%2Fsuppliers
+09:47:12  通过  对接已有后端：登录后进入第一个菜单，自定义页面渲染
+09:47:13  通过  对接已有后端：列表显示总数与页数，列与模型一致
+        |编号|供应商名称|地区|城市|供应商等级|年合作金额|状态|合作开始日期|备注数|操作
+09:47:13  通过  对接已有后端：列表请求带页码、页长与主键排序
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc
+09:47:13  通过  对接已有后端：写读请求都带工作区请求头
+09:47:14  通过  对接已有后端：文本筛选（contains）
+        http://localhost:7304/admin/suppliers?f.name=%E4%BA%91%E6%9D%89
+09:47:15  通过  对接已有后端：敏感条件随请求发出，但不写进地址栏
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&contact=%E8%81%94%E7%B3%BB%E4%BA%BA2
+        http://localhost:7304/admin/suppliers
+09:47:16  通过  对接已有后端：金额区间筛选（between），起点输入框按可访问名称定位
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&minAmount=1000000
+09:47:16  通过  对接已有后端：整数筛选（eq）
+09:47:17  通过  对接已有后端：枚举单选筛选（eq）
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&region=east
+09:47:17  通过  对接已有后端：多选筛选与“没有匹配”状态
+09:47:19  通过  对接已有后端：点击表头排序，条件写进地址栏
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=annualAmount.asc%2Cid.asc
+09:47:19  通过  对接已有后端：翻到第 3 页
+09:47:20  通过  对接已有后端：视图页签只保留子集的列与动作
+        编号|供应商名称|供应商等级|年合作金额|状态|操作
+09:47:21  通过  对接已有后端：空表单提交时汇总错误并定位到第一个字段
+        供应商名称必填|联系人必填|联系电话必填|地区必填|城市必填|年合作金额必填
+09:47:21  通过  对接已有后端：正则规则与自定义提示
+09:47:23  通过  对接已有后端：新建只提交可写字段，金额存为最小单位，自定义控件的值被提交
+        {"name":"测试供应商甲","contact":"张三","phone":"13900001111","region":"east","city":"上海","level":4,"annualAmount":128050}
+09:47:23  通过  对接已有后端：写入带操作标识
+09:47:24  通过  对接已有后端：编辑抽屉回读记录与版本
+        S-044 · 版本 1
+09:47:24  通过  对接已有后端：编辑只提交改过的字段与版本
+        {"name":"测试供应商甲（改）","version":1}
+09:47:26  通过  对接已有后端：准备冲突（抽屉打开后，另一会话先改了 S-002）
+09:47:27  通过  对接已有后端：版本冲突保留草稿并重新读取最新记录
+09:47:28  通过  对接已有后端：基于最新版本保存
+09:47:28  通过  对接已有后端：点击名称进入详情，按模型分组
+        http://localhost:7304/admin/suppliers/S-001
+09:47:29  通过  对接已有后端：动作面板打开并读到最新记录，未填写时不能提交
+09:47:30  通过  对接已有后端：面板提交后关闭、提示并刷新列表
+        请求：{"content":"已确认新的结算账号"}；备注数单元格：1
+09:47:30  通过  对接已有后端：详情侧列显示备注
+09:47:31  通过  对接已有后端：危险动作先确认，初始焦点在“取消”
+09:47:31  通过  对接已有后端：行动作带版本提交并刷新
+09:47:32  通过  对接已有后端：批量动作逐条执行并汇总结果
+09:47:33  通过  对接已有后端：删除返回 204，列表与接口一致
+09:47:33  通过  对接已有后端：切换工作区后按新工作区重新读取，旧数据不残留
+09:47:34  通过  对接已有后端：buyer 没有删除入口，有新建与添加备注
+09:47:34  通过  对接已有后端：可读不可写的字段在编辑时只读并写明所需能力
+09:47:35  通过  对接已有后端：无权写的字段在新增时不出现
+09:47:35  通过  对接已有后端：前端没有的权限，直接调接口也被后端拒绝（403）
+09:47:36  通过  对接已有后端：viewer 只有只读列表
+09:47:36  通过  对接已有后端：只读账号直接写入被后端拒绝（403）
+09:47:36  通过  对接已有后端：viewer 的详情页没有编辑入口
+09:47:36  通过  浏览器控制台没有报错，页面没有未处理的异常
+   Chrome 159.0.8154.113，视口 390 × 844
+09:47:41  通过  对接已有后端：窄屏改为卡片列表并保留主操作
+09:47:42  通过  浏览器控制台没有报错，页面没有未处理的异常
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:47:47  通过  对接已有后端：跟随系统的暗色主题生效
+09:47:47  通过  浏览器控制台没有报错，页面没有未处理的异常
+
+== 场景 A · 阶段 4 项目覆盖 ==
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误
+[exit 0] 2481ms
+09:47:51  通过  vsa check（选用 north 项目）（期望退出码 0）
+        [vsa] 检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误
+09:47:51  通过  vsa check 指出当前项目
+        [vsa] 检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.58 kB
+dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+dist/assets/index-COKpASzN.js   467.02 kB │ gzip: 161.52 kB
+
+✓ built in 2.94s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 4698ms
+09:47:56  通过  vsa build（north 项目）（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、合作方），当前项目 north；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.58 kB
+        dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+        dist/assets/index-COKpASzN.js   467.02 kB │ gzip: 161.52 kB
+        
+        ✓ built in…
+09:47:56  通过  mock 接口服务 已启动
+        mock api: http://127.0.0.1:7301/api/
+        
+09:47:58  通过  vsa preview（端口 7305，对接 mock） 已启动
+          ➜  Local:   http://localhost:7305/admin/
+        
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:48:04  通过  项目覆盖：资源改名、移除字段、移动字段，新字段排在末尾
+        |编号|合作方名称|城市|地区|供应商等级|年合作金额|状态|合作开始日期|备注数|结算方式|操作
+09:48:04  通过  项目覆盖：表单同步变化
+09:48:04  通过  项目覆盖：新字段随新建提交，被移除的字段不出现
+        {"name":"华北测试合作方","city":"北京","region":"north","level":3,"annualAmount":10000,"settlement":"monthly"}
+09:48:05  通过  项目覆盖：新建后列表重新加载，缺少被移除字段的记录可以正常显示
+        新建后：共 44 条；筛选后：共 1 条
+09:48:05  通过  浏览器控制台没有报错，页面没有未处理的异常
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+
+✓ built in 970ms
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 2098ms
+09:48:08  通过  vsa build（恢复基础配置，供全栈对接使用）（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+        dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+        
+        ✓ built in 970ms
+        [vsa…
+
+== vsa 命令与错误提示 ==
+
+$ [sandbox] npx vsa --help
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+用法：vsa <命令> [选项]
+
+命令：
+  dev       启动开发服务（默认端口 5173）
+  check     检查配置与模型，有错误时以非零状态退出
+  build     检查后构建生产产物到 dist/
+  preview   在本地预览 dist/ 中的生产产物
+
+选项：
+  --port <端口>   dev 与 preview 的端口
+  --host          dev 与 preview 监听所有网卡
+  --root <目录>   业务项目根目录，默认当前目录
+  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+  -h, --help      显示帮助
+[exit 0] 919ms
+09:48:09  通过  vsa --help（期望退出码 0）
+        用法：vsa <命令> [选项]
+        
+        命令：
+          dev       启动开发服务（默认端口 5173）
+          check     检查配置与模型，有错误时以非零状态退出
+          build     检查后构建生产产物到 dist/
+          preview   在本地预览 dist/ 中的生产产物
+        
+        选项：
+          --port <端口>   dev 与 preview 的端口
+          --host          dev 与 preview 监听所有网卡
+          --root <目录>   业务项目根目录，默认当前目录
+          --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+          -h, --help      显示帮助
+09:48:09  通过  帮助列出四个命令与四个选项
+        用法：vsa <命令> [选项]
+        
+        命令：
+          dev       启动开发服务（默认端口 5173）
+          check     检查配置与模型，有错误时以非零状态退出
+          build     检查后构建生产产物到 dist/
+          preview   在本地预览 dist/ 中的生产产物
+        
+        选项：
+          --port <端口>   dev 与 preview 的端口
+          --host          dev 与 preview 监听所有网卡
+          --root <目录>   业务项目根目录，默认当前目录
+          --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+          -h, --help      显示帮助
+
+$ [sandbox] npx vsa
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+用法：vsa <命令> [选项]
+
+命令：
+  dev       启动开发服务（默认端口 5173）
+  check     检查配置与模型，有错误时以非零状态退出
+  build     检查后构建生产产物到 dist/
+  preview   在本地预览 dist/ 中的生产产物
+
+选项：
+  --port <端口>   dev 与 preview 的端口
+  --host          dev 与 preview 监听所有网卡
+  --root <目录>   业务项目根目录，默认当前目录
+  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+  -h, --help      显示帮助
+[exit 1] 1263ms
+09:48:10  通过  不带命令时显示帮助并以 1 退出（期望退出码 1）
+        用法：vsa <命令> [选项]
+        
+        命令：
+          dev       启动开发服务（默认端口 5173）
+          check     检查配置与模型，有错误时以非零状态退出
+          build     检查后构建生产产物到 dist/
+          preview   在本地预览 dist/ 中的生产产物
+        
+        选项：
+          --port <端口>   dev 与 preview 的端口
+          --host          dev 与 preview 监听所有网卡
+          --root <目录>   业务项目根目录，默认当前目录
+          --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+          -h, --help      显示帮助
+
+$ [sandbox] npx vsa nope
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 未知命令 "nope"
+
+用法：vsa <命令> [选项]
+
+命令：
+  dev       启动开发服务（默认端口 5173）
+  check     检查配置与模型，有错误时以非零状态退出
+  build     检查后构建生产产物到 dist/
+  preview   在本地预览 dist/ 中的生产产物
+
+选项：
+  --port <端口>   dev 与 preview 的端口
+  --host          dev 与 preview 监听所有网卡
+  --root <目录>   业务项目根目录，默认当前目录
+  --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+  -h, --help      显示帮助
+[exit 1] 1259ms
+09:48:11  通过  未知命令（期望退出码 1）
+        [vsa] 未知命令 "nope"
+        
+        用法：vsa <命令> [选项]
+        
+        命令：
+          dev       启动开发服务（默认端口 5173）
+          check     检查配置与模型，有错误时以非零状态退出
+          build     检查后构建生产产物到 dist/
+          preview   在本地预览 dist/ 中的生产产物
+        
+        选项：
+          --port <端口>   dev 与 preview 的端口
+          --host          dev 与 preview 监听所有网卡
+          --root <目录>   业务项目根目录，默认当前目录
+          --api <地址>    dev 与 preview 把 apiBase 下的请求转发到该地址，例如 --api http://127.0.0.1:7001
+          -h, --help      显示帮助
+09:48:11  通过  未知命令给出帮助
+
+$ [sandbox] npx --prefix /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin vsa check --root /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG
+[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+[exit 0] 1142ms
+09:48:13  通过  vsa check --root 指定项目目录（期望退出码 0）
+        [vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+
+$ [sandbox] npx vsa dev --port abc
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] --port 必须是 1–65535 的整数，当前为 "abc"
+[exit 1] 1307ms
+09:48:14  通过  --port 不是端口（期望退出码 1）
+        [vsa] --port 必须是 1–65535 的整数，当前为 "abc"
+09:48:14  通过  --port 非法时给出说明
+
+$ [sandbox] npx vsa dev --api foo
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 启动检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+[vsa] --api 必须是完整地址，例如 http://127.0.0.1:7001，当前为 "foo"
+[exit 1] 1351ms
+09:48:15  通过  --api 不是地址（期望退出码 1）
+        [vsa] 启动检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        [vsa] --api 必须是完整地址，例如 http://127.0.0.1:7001，当前为 "foo"
+09:48:15  通过  --api 非法时给出说明
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 项目根目录存在 index.html，但页面模板由框架提供且不会读取它。请删除 index.html，标题与语言改在 config/config.default.ts 中设置
+[exit 1] 1000ms
+09:48:16  通过  项目里存在 index.html（期望退出码 1）
+        [vsa] 项目根目录存在 index.html，但页面模板由框架提供且不会读取它。请删除 index.html，标题与语言改在 config/config.default.ts 中设置
+09:48:16  通过  存在 index.html 时说明模板由框架提供
+
+$ [sandbox] npm install --no-audit --no-fund
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-missing-deps
+added 38 packages in 4s
+[exit 0] 4485ms
+09:48:21  通过  安装（不装 element-plus）（期望退出码 0）
+        added 38 packages in 4s
+09:48:21  通过  依赖树里确实没有 element-plus
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-missing-deps
+[vsa] 检查：1 个资源（供应商），未发现定义错误
+[exit 0] 5613ms
+09:48:26  通过  缺 UI 库时 vsa check 仍可运行（只需要 vite）（期望退出码 0）
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+09:48:26  通过  vsa check 报告 1 个资源
+        [vsa] 检查：1 个资源（供应商），未发现定义错误
+
+$ [sandbox] npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-missing-deps
+[vsa] 缺少 1 个依赖，无法运行 vsa build：
+  - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）
+
+请在项目根目录安装：
+  npm install element-plus@"^2.9.0"
+[exit 1] 842ms
+09:48:27  通过  缺 element-plus 时 vsa build 失败（期望退出码 1）
+        [vsa] 缺少 1 个依赖，无法运行 vsa build：
+          - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）
+        
+        请在项目根目录安装：
+          npm install element-plus@"^2.9.0"
+09:48:27  通过  错误指明缺少的包、需要它的入口与安装命令
+        [vsa] 缺少 1 个依赖，无法运行 vsa build：
+          - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）
+        
+        请在项目根目录安装：
+          npm install element-plus@"^2.9.0"
+
+$ [sandbox] npx vsa preview
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-missing-deps
+[vsa] 没有找到 dist/index.html，请先运行 vsa build
+[exit 1] 1147ms
+09:48:28  通过  没有 dist 时 vsa preview 失败（期望退出码 1）
+        [vsa] 没有找到 dist/index.html，请先运行 vsa build
+09:48:28  通过  提示先运行 vsa build
+
+$ [sandbox] npm install --no-audit --no-fund
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-no-vite
+added 1 package in 3s
+[exit 0] 2833ms
+09:48:31  通过  只安装框架（期望退出码 0）
+        added 1 package in 3s
+
+$ [sandbox] npx vsa dev
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-no-vite
+[vsa] 缺少 5 个依赖，无法运行 vsa dev：
+  - vite@^7.0.0 || ^8.0.0（vsa dev 需要）
+  - @vitejs/plugin-vue@^6.0.0（vsa dev 需要）
+  - vue@^3.5.0（@lh199.123/vue-schema-admin/pages 需要）
+  - vue-router@^4.4.0（@lh199.123/vue-schema-admin/pages 需要）
+  - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）
+
+请在项目根目录安装：
+  npm install vue@"^3.5.0" vue-router@"^4.4.0" element-plus@"^2.9.0"
+  npm install -D vite@"^7.0.0 || ^8.0.0" @vitejs/plugin-vue@"^6.0.0"
+[exit 1] 798ms
+09:48:32  通过  没有 vite 时 vsa dev 失败（期望退出码 1）
+        [vsa] 缺少 5 个依赖，无法运行 vsa dev：
+          - vite@^7.0.0 || ^8.0.0（vsa dev 需要）
+          - @vitejs/plugin-vue@^6.0.0（vsa dev 需要）
+          - vue@^3.5.0（@lh199.123/vue-schema-admin/pages 需要）
+          - vue-router@^4.4.0（@lh199.123/vue-schema-admin/pages 需要）
+          - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）
+        
+        请在项目根目录安装：
+          npm install vue@"^3.5.0" vue-router@"^4.4.0" element-plus@"^2.9.0"
+          npm install -D vite@"^7.0.0 || ^8…
+09:48:32  通过  一次列出全部缺口：vite、插件、三个运行库
+        [vsa] 缺少 5 个依赖，无法运行 vsa dev：
+          - vite@^7.0.0 || ^8.0.0（vsa dev 需要）
+          - @vitejs/plugin-vue@^6.0.0（vsa dev 需要）
+          - vue@^3.5.0（@lh199.123/vue-schema-admin/pages 需要）
+          - vue-router@^4.4.0（@lh199.123/vue-schema-admin/pages 需要）
+          - element-plus@^2.9.0（@lh199.123/vue-schema-admin/pages 需要）
+        
+        请在项目根目录安装：
+          npm install vue@"^3.5.0" vue-router@"^4.4.0" element-plus@"^2.9.0"
+          npm install -D vite@"^7.0.0 || ^8.0.0" @vitejs/plugin-vue@"^6.0.0"
+
+$ [sandbox] npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/cli-no-vite
+[vsa] 缺少 1 个依赖，无法运行 vsa check：
+  - vite@^7.0.0 || ^8.0.0（vsa check 需要）
+
+请在项目根目录安装：
+  npm install -D vite@"^7.0.0 || ^8.0.0"
+[exit 1] 410ms
+09:48:32  通过  没有 vite 时 vsa check 失败（期望退出码 1）
+        [vsa] 缺少 1 个依赖，无法运行 vsa check：
+          - vite@^7.0.0 || ^8.0.0（vsa check 需要）
+        
+        请在项目根目录安装：
+          npm install -D vite@"^7.0.0 || ^8.0.0"
+09:48:32  通过  指明 vite 由 vsa check 需要
+        [vsa] 缺少 1 个依赖，无法运行 vsa check：
+          - vite@^7.0.0 || ^8.0.0（vsa check 需要）
+        
+        请在项目根目录安装：
+          npm install -D vite@"^7.0.0 || ^8.0.0"
+
+== 场景 B · 纯服务端项目 ==
+
+$ [sandbox] npm install --no-audit --no-fund
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+added 52 packages in 13s
+[exit 0] 13040ms
+09:48:45  通过  安装依赖（框架与 Fastify）（期望退出码 0）
+        added 52 packages in 13s
+09:48:45  通过  纯服务端项目：清单与锁文件只指向 vendor/ 里的一个 tgz
+        清单：file:./vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+        锁文件：node_modules/@lh199.123/vue-schema-admin → file:vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+09:48:45  通过  纯服务端项目：tgz 的 SHA-512 与锁文件 integrity 一致
+        vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz  SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347
+09:48:45  通过  纯服务端项目：框架包是项目内的真实目录，不经过软链
+        /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin
+09:48:45  通过  纯服务端项目：已安装的框架包与 tgz 逐文件一致（103 个文件）
+        不一致：无；多出：无
+09:48:45  通过  纯服务端项目：node_modules 里的软链都在项目内（共 6 个）
+09:48:45  通过  纯服务端项目：依赖树里没有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue
+        依赖树共 51 个包
+09:48:45  通过  纯服务端项目：依赖树里有 fastify
+09:48:46  通过  纯服务端项目：源码与配置里没有 link:、workspace:、绝对路径或指向框架源码的写法
+09:48:46  通过  纯服务端项目：上级目录没有 node_modules（没有借用上级依赖）
+
+$ [sandbox] npm run typecheck
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> typecheck
+> tsc --noEmit
+[exit 0] 1597ms
+09:48:47  通过  npm run typecheck（没有 DOM 库，只引用 Node 类型）（期望退出码 0）
+        > typecheck
+        > tsc --noEmit
+
+$ [sandbox] node --input-type=module -e 
+    import { createAdminServer, HttpError, Controller, Service } from '@lh199.123/vue-schema-admin/server'
+    const missing = (name) => { try { import.meta.resolve(name); return false } catch { return true } }
+    const result = { entry: typeof createAdminServer, helpers: [typeof HttpError, typeof Controller, typeof Service], noBrowser: typeof globalThis.document === 'undefined', missing: ['vue', 'vue-router', 'element-plus', 'vite'].filter(missing) }
+    console.log(JSON.stringify(result))
+    if (result.entry !== 'function' || !result.noBrowser || result.missing.length !== 4) process.exit(1)
+  
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+{"entry":"function","helpers":["function","function","function"],"noBrowser":true,"missing":["vue","vue-router","element-plus","vite"]}
+[exit 0] 122ms
+09:48:47  通过  运行时：服务端入口可导入，解析不到 Vue、Vite 与 Element Plus（期望退出码 0）
+        {"entry":"function","helpers":["function","function","function"],"noBrowser":true,"missing":["vue","vue-router","element-plus","vite"]}
+09:48:47  通过  进程里没有 document，四个前端包都解析不到
+        {"entry":"function","helpers":["function","function","function"],"noBrowser":true,"missing":["vue","vue-router","element-plus","vite"]}
+09:48:48  通过  Fastify 接口服务 已启动
+        
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        接口服务已启动：http://127.0.0.1:7306
+        
+09:48:48  通过  HTTP：未登录返回 401 与统一错误体
+        {"code":"SUPPLIER_E_UNAUTHORIZED","message":"请先登录","requestId":"req_cd0bdcd5abab4efc9127498f7a1bd04a"}
+09:48:48  通过  HTTP：合法的 x-request-id 原样沿用
+        {"code":"SUPPLIER_E_UNAUTHORIZED","message":"请先登录","requestId":"req_t74_echo"}
+09:48:48  通过  HTTP：登录失败 401
+        {"code":"SUPPLIER_E_LOGIN_FAILED","message":"账号或密码不正确","requestId":"req_6230a0012bcb4dbfb7e845e82ebdf809"}
+09:48:48  通过  HTTP：会话返回能力与可切换的工作区
+        {"user":{"id":"u-admin","name":"采购管理员"},"abilities":["*"],"workspaces":[{"id":"east","label":"华东"},{"id":"north","label":"华北"}],"workspace":"east"}
+09:48:48  通过  HTTP：切换工作区由服务端确认
+        {"user":{"id":"u-admin","name":"采购管理员"},"abilities":["*"],"workspaces":[{"id":"east","label":"华东"},{"id":"north","label":"华北"}],"workspace":"north"}
+09:48:48  通过  HTTP：没有资格的工作区 403
+        {"code":"SUPPLIER_E_FORBIDDEN_WORKSPACE","message":"你不在这个工作区里","requestId":"req_dcd95e99c1d64919bf91d18829fc0f49"}
+09:48:48  通过  HTTP：分页与筛选
+        {"data":{"items":[{"id":"S-001","version":1,"name":"华东云杉商贸","contact":"联系人1","phone":"13900000000","region":"east","city
+09:48:48  通过  HTTP：排序按规则生效
+        {"data":{"items":[{"id":"S-043","version":1,"name":"华东合作供应商 43","contact":"联系人43","phone":"13900000042","region":"east","city":"上海","level":3,"annualAmount":1150000,"status":"active","noteCount":0,"cr
+09:48:48  通过  HTTP：未声明的查询参数被拒绝，字段路径带 query. 前缀
+        {"code":"VSA_E_VALIDATION","message":"请求参数不合法","fields":[{"path":"query.x","message":"不允许的字段"}],"requestId":"req_10c887449dd74814bf4f4ec9825a14e8"}
+09:48:48  通过  HTTP：城市候选
+        {"data":[{"value":"上海","label":"上海"},{"value":"杭州","label":"杭州"},{"value":"南京","label":"南京"}]}
+09:48:48  通过  HTTP：未知写入字段 400，字段路径直接写字段名
+        {"code":"VSA_E_VALIDATION","message":"请求参数不合法","fields":[{"path":"foo","message":"不允许的字段"}],"requestId":"req_204c1539e9b54a41a4be7ac5aea4f752"}
+09:48:48  通过  HTTP：缺少必填字段 400
+        {"code":"VSA_E_VALIDATION","message":"请求参数不合法","fields":[{"path":"name","message":"必填"}],"requestId":"req_e57d4277d3e643a082386b03dfa24541"}
+09:48:48  通过  HTTP：服务里的业务规则带出字段错误
+        {"code":"SUPPLIER_E_INVALID","message":"提交的内容有误","fields":[{"path":"city","message":"城市不属于所选地区"}],"requestId":"req_e896ba2b8a8840cf939e5181d0090c86"}
+09:48:48  通过  HTTP：新建返回 201 与编号
+        {"data":{"id":"S-1043"}}
+09:48:48  通过  HTTP：详情带版本，默认值已补齐
+        {"id":"S-1043","version":1,"status":"active","noteCount":0,"createdAt":"2026-12-22T09:48:48.978Z","annualAmount":100,"name":"接口测试供应商","contact":"李四","phone":"13900002222","region":"east","city":"上海","level":5}
+09:48:48  通过  HTTP：版本过期 409
+        {"code":"SUPPLIER_E_CONFLICT","message":"这条记录已被他人修改，请核对后再保存","requestId":"req_fad91cb323c04e4faded14f014fb7f10"}
+09:48:48  通过  HTTP：更新只改提交的字段并升版本
+        {"id":"S-1043","version":2,"status":"active","noteCount":0,"createdAt":"2026-12-22T09:48:48.978Z","annualAmount":100,"name":"接口测试供应商","contact":"王五","phone":"13900002222","region":"east","city":"上海","level":5}
+09:48:48  通过  HTTP：状态变更
+        {"id":"S-1043","version":3,"status":"inactive","noteCount":0,"createdAt":"2026-12-22T09:48:48.978Z","annualAmount":100,"name":"接口测试供应商","contact":"王五","phone":"13900002222","region":"east","city":"上海","level":5}
+09:48:48  通过  HTTP：添加备注 201 并可读取
+        {"data":{"id":"N-1","supplierId":"S-1043","content":"接口添加的备注","by":"采购管理员","at":"2026-12-22T09:48:48.987Z"}}
+        {"data":[{"id":"N-1","supplierId":"S-1043","content":"接口添加的备注","by":"采购管理员","at":"2026-12-22T09:48:48.987Z"}]}
+09:48:48  通过  HTTP：没有改金额能力的账号不填金额也能新建
+        {"data":{"id":"S-1044"}}
+09:48:48  通过  HTTP：没有能力的写入 403
+        {"code":"SUPPLIER_E_FORBIDDEN","message":"没有删除供应商的权限","requestId":"req_b1ea438718ee49bb80545038f66cb444"}
+09:48:48  通过  HTTP：只读账号写入 403
+        {"code":"SUPPLIER_E_FORBIDDEN","message":"没有修改供应商的权限","requestId":"req_840b0bfe28844ebd9ccb79ab34680cac"}
+09:48:48  通过  HTTP：删除 204 无正文，之后 404
+        204 ''
+        {"code":"SUPPLIER_E_NOT_FOUND","message":"记录不存在或已被删除","requestId":"req_7d1987d3553441b4836e780314832945"}
+09:48:49  通过  HTTP：未知接口 404 并带请求标识
+        {"code":"VSA_E_NOT_FOUND","message":"接口不存在：GET /api/nope","requestId":"req_a355765e58b44155bd6b94f4bc65d8c5"}
+09:48:49  通过  HTTP：非法 JSON 有明确分类
+        {"code":"VSA_E_BAD_JSON","message":"请求体不是合法的 JSON","requestId":"req_a5238fdc7d2a42f88c36edc3c68f2e8b"}
+09:48:49  通过  HTTP：close() 之后端口不再接受连接
+
+== 换一个 Node 版本（/Users/leon/.nvm/versions/node/v22.15.0/bin） ==
+
+$ node -v
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+v22.15.0
+[exit 0] 32ms
+09:48:49  通过  node -v（期望退出码 0）
+        v22.15.0
+09:48:49  通过  确实换成了另一个 Node 版本
+        当前 v24.14.0，切换后 v22.15.0
+
+$ npx vsa check
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+[exit 0] 1237ms
+09:48:50  通过  旧版 Node：vsa check 可用（期望退出码 0）
+        [vsa] 检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+
+$ npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+
+✓ built in 1.01s
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 1918ms
+09:48:52  通过  旧版 Node：vsa build 可用（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+        dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+        
+        ✓ built in 1.01s
+        [vsa…
+
+$ npm start
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> start
+> node --env-file-if-exists=.env serve.ts
+
+.env not found. Continuing without it.
+node:internal/modules/esm/get_format:219
+  throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);
+        ^
+
+TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts
+    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)
+    at defaultGetFormat (node:internal/modules/esm/get_format:245:36)
+    at defaultLoad (node:internal/modules/esm/load:120:22)
+    at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:580:32)
+    at async ModuleJob._link (node:internal/modules/esm/module_job:116:19) {
+  code: 'ERR_UNKNOWN_FILE_EXTENSION'
+}
+
+Node.js v22.15.0
+[exit 1] 330ms
+09:48:53  通过  旧版 Node：直接运行 .ts 入口失败（期望退出码 1）
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        node:internal/modules/esm/get_format:219
+          throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);
+                ^
+        
+        TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts
+            at Object.getFileProtocolModu…
+09:48:53  通过  Node 自己的报错指明是入口文件的 .ts 扩展名
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        node:internal/modules/esm/get_format:219
+          throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);
+                ^
+        
+        TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts
+            at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)
+            at defaultGetFormat (node:internal/modules/esm/get_format:245:36)
+            at defaultLoad (node:internal/modules/esm/load:120:22)
+            at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:580:32)
+            at async ModuleJob._link (node:internal/modules/esm/module_job:116:19) {
+          code: 'ERR_UNKNOWN_FILE_EXTENSION'
+        }
+        
+        Node.js v22.15.0
+
+$ node --input-type=module -e import Fastify from 'fastify'; import { createAdminServer } from '@lh199.123/vue-schema-admin/server'; const server = await createAdminServer({ fastify: Fastify, root: process.cwd(), env: 'local' }); await server.listen()
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+		      ^
+
+ServerLoadError: 服务端装配失败（2 个问题）：
+
+[VSA_E_SERVER_FILE] config/config.default.ts
+  文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器
+  修复：换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器
+
+[VSA_E_SERVER_FILE] config/config.local.ts
+  文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器
+  修复：换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器
+    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1152:23)
+    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/[eval1]:1:119 {
+  diagnostics: [
+    {
+      code: 'VSA_E_SERVER_FILE',
+      file: 'config/config.default.ts',
+      path: '',
+      message: '文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器',
+      hint: '换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器',
+      candidates: []
+    },
+    {
+      code: 'VSA_E_SERVER_FILE',
+      file: 'config/config.local.ts',
+      path: '',
+      message: '文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器',
+      hint: '换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器',
+      candidates: []
+    }
+  ]
+}
+
+Node.js v22.15.0
+[exit 1] 152ms
+09:48:53  通过  旧版 Node：.mjs 入口装配业务目录失败（期望退出码 1）
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（2 个问题）：
+        
+        [VSA_E_SERVER_FILE] config/config.default.ts
+          文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.1…
+09:48:53  通过  框架的诊断指向 Node 版本与 importModule，而不是业务文件的语法
+        var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/[eval1]:1:119 {
+          diagnostics: [
+            {
+              code: 'VSA_E_SERVER_FILE',
+              file: 'config/config.default.ts',
+              path: '',
+              message: '文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器',
+              hint: '换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器',
+              candidates: []
+            },
+            {
+              code: 'VSA_E_SERVER_FILE',
+              file: 'config/config.local.ts',
+              path: '',
+              message: '文件无法加载：当前 Node（v22.15.0）不能直接加载 TypeScript 文件。默认加载器用 Node 原生方式加载 .ts，需要 Node 22.18 及以上（22.x）或 24 及以上；也可以给 createAdminServer 或 loadModel 传入 importModule，改用 tsx、jiti 等加载器',
+              hint: '换用 Node 22.18 及以上或 24 及以上，或传入 importModule 改用 tsx、jiti 等加载器',
+              candidates: []
+            }
+          ]
+        }
+        
+        Node.js v22.15.0
+
+$ npx vsa build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin
+[vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1622 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.18 kB │ gzip:   0.57 kB
+dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+
+✓ built in 715ms
+[vsa] 构建完成：/private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-admin/dist（部署路径 /admin/）
+[exit 0] 1736ms
+09:48:54  通过  换回当前 Node：vsa build（期望退出码 0）
+        [vsa] 构建前检查：2 个资源（供应商概览、供应商）；项目覆盖 north 均已检查，未发现定义错误
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1622 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                   1.18 kB │ gzip:   0.57 kB
+        dist/assets/index-cz_LAfbI.css   89.17 kB │ gzip:  33.83 kB
+        dist/assets/index-Bs7rapWc.js   467.01 kB │ gzip: 161.51 kB
+        
+        ✓ built in 715ms
+        [vsa…
+
+== 场景 B · 全栈：场景 A 的前端对接可选服务端 ==
+09:48:55  通过  Fastify 接口服务 已启动
+        
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        接口服务已启动：http://127.0.0.1:7306
+        
+09:48:56  通过  vsa preview（端口 7304，对接 fastify） 已启动
+          ➜  Local:   http://localhost:7304/admin/
+        
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:48:58  通过  对接 Fastify 服务端：未登录时不请求业务数据，显示“请先登录”
+09:48:58  通过  对接 Fastify 服务端：“去登录”跳到宿主登录页并带上回跳地址
+        http://localhost:7304/admin/login.html?next=%2Fadmin%2Fsuppliers
+09:48:58  通过  对接 Fastify 服务端：登录后进入第一个菜单，自定义页面渲染
+09:48:59  通过  对接 Fastify 服务端：列表显示总数与页数，列与模型一致
+        |编号|供应商名称|地区|城市|供应商等级|年合作金额|状态|合作开始日期|备注数|操作
+09:48:59  通过  对接 Fastify 服务端：列表请求带页码、页长与主键排序
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc
+09:48:59  通过  对接 Fastify 服务端：写读请求都带工作区请求头
+09:48:59  通过  对接 Fastify 服务端：文本筛选（contains）
+        http://localhost:7304/admin/suppliers?f.name=%E4%BA%91%E6%9D%89
+09:48:59  通过  对接 Fastify 服务端：敏感条件随请求发出，但不写进地址栏
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&contact=%E8%81%94%E7%B3%BB%E4%BA%BA2
+        http://localhost:7304/admin/suppliers
+09:48:59  通过  对接 Fastify 服务端：金额区间筛选（between），起点输入框按可访问名称定位
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&minAmount=1000000
+09:49:00  通过  对接 Fastify 服务端：整数筛选（eq）
+09:49:00  通过  对接 Fastify 服务端：枚举单选筛选（eq）
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=id.asc&region=east
+09:49:00  通过  对接 Fastify 服务端：多选筛选与“没有匹配”状态
+09:49:00  通过  对接 Fastify 服务端：点击表头排序，条件写进地址栏
+        http://localhost:7304/api/suppliers?page=1&pageSize=20&sort=annualAmount.asc%2Cid.asc
+09:49:00  通过  对接 Fastify 服务端：翻到第 3 页
+09:49:00  通过  对接 Fastify 服务端：视图页签只保留子集的列与动作
+        编号|供应商名称|供应商等级|年合作金额|状态|操作
+09:49:01  通过  对接 Fastify 服务端：空表单提交时汇总错误并定位到第一个字段
+        供应商名称必填|联系人必填|联系电话必填|地区必填|城市必填|年合作金额必填
+09:49:01  通过  对接 Fastify 服务端：正则规则与自定义提示
+09:49:01  通过  对接 Fastify 服务端：新建只提交可写字段，金额存为最小单位，自定义控件的值被提交
+        {"name":"测试供应商甲","contact":"张三","phone":"13900001111","region":"east","city":"上海","level":4,"annualAmount":128050}
+09:49:01  通过  对接 Fastify 服务端：写入带操作标识
+09:49:01  通过  对接 Fastify 服务端：编辑抽屉回读记录与版本
+        S-1043 · 版本 1
+09:49:01  通过  对接 Fastify 服务端：编辑只提交改过的字段与版本
+        {"name":"测试供应商甲（改）","version":1}
+09:49:02  通过  对接 Fastify 服务端：准备冲突（抽屉打开后，另一会话先改了 S-002）
+09:49:02  通过  对接 Fastify 服务端：版本冲突保留草稿并重新读取最新记录
+09:49:02  通过  对接 Fastify 服务端：基于最新版本保存
+09:49:02  通过  对接 Fastify 服务端：点击名称进入详情，按模型分组
+        http://localhost:7304/admin/suppliers/S-001
+09:49:02  通过  对接 Fastify 服务端：动作面板打开并读到最新记录，未填写时不能提交
+09:49:03  通过  对接 Fastify 服务端：面板提交后关闭、提示并刷新列表
+        请求：{"content":"已确认新的结算账号"}；备注数单元格：1
+09:49:03  通过  对接 Fastify 服务端：详情侧列显示备注
+09:49:03  通过  对接 Fastify 服务端：危险动作先确认，初始焦点在“取消”
+09:49:03  通过  对接 Fastify 服务端：行动作带版本提交并刷新
+09:49:04  通过  对接 Fastify 服务端：批量动作逐条执行并汇总结果
+09:49:04  通过  对接 Fastify 服务端：删除返回 204，列表与接口一致
+09:49:04  通过  对接 Fastify 服务端：切换工作区后按新工作区重新读取，旧数据不残留
+09:49:05  通过  对接 Fastify 服务端：buyer 没有删除入口，有新建与添加备注
+09:49:05  通过  对接 Fastify 服务端：可读不可写的字段在编辑时只读并写明所需能力
+09:49:05  通过  对接 Fastify 服务端：无权写的字段在新增时不出现
+09:49:06  通过  对接 Fastify 服务端：前端没有的权限，直接调接口也被后端拒绝（403）
+09:49:06  通过  对接 Fastify 服务端：viewer 只有只读列表
+09:49:06  通过  对接 Fastify 服务端：只读账号直接写入被后端拒绝（403）
+09:49:06  通过  对接 Fastify 服务端：viewer 的详情页没有编辑入口
+09:49:06  通过  浏览器控制台没有报错，页面没有未处理的异常
+   Chrome 159.0.8154.113，视口 390 × 844
+09:49:09  通过  对接 Fastify 服务端：窄屏改为卡片列表并保留主操作
+09:49:09  通过  浏览器控制台没有报错，页面没有未处理的异常
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:49:11  通过  对接 Fastify 服务端：跟随系统的暗色主题生效
+09:49:12  通过  浏览器控制台没有报错，页面没有未处理的异常
+
+== 场景 B · 启动失败与文档一致 ==
+
+$ [sandbox] npm start
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> start
+> node --env-file-if-exists=.env serve.ts
+
+.env not found. Continuing without it.
+file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+		      ^
+
+ServerLoadError: 服务端装配失败（2 个问题）：
+
+[VSA_E_ROUTE_INVALID] app/router/api.ts › ["POST /api/suppliers"].schema
+  写接口 POST 没有声明 body 规则
+  修复：写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝
+
+[VSA_E_SCHEMA_UNUSED] app/router-schema/supplier-create.ts
+  规则 "supplierCreate" 没有被任何路由引用
+  修复：在路由里写 schema: 'supplierCreate'，或删除该文件；校验不允许“加载了但没有接线”
+    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)
+    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+  diagnostics: [
+    {
+      code: 'VSA_E_ROUTE_INVALID',
+      file: 'app/router/api.ts',
+      path: '["POST /api/suppliers"].schema',
+      message: '写接口 POST 没有声明 body 规则',
+      hint: "写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝",
+      candidates: []
+    },
+    {
+      code: 'VSA_E_SCHEMA_UNUSED',
+      file: 'app/router-schema/supplier-create.ts',
+      path: '',
+      message: '规则 "supplierCreate" 没有被任何路由引用',
+      hint: "在路由里写 schema: 'supplierCreate'，或删除该文件；校验不允许“加载了但没有接线”",
+      candidates: []
+    }
+  ]
+}
+
+Node.js v24.14.0
+[exit 1] 538ms
+09:49:13  通过  写接口没有声明请求体规则时启动失败（期望退出码 1）
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（2 个问题）：
+        
+        [VSA_E_ROUTE_INVALID] app/router/api.…
+09:49:13  通过  写接口没有声明请求体规则时启动失败：给出可定位的诊断
+        uter/api.ts › ["POST /api/suppliers"].schema
+          写接口 POST 没有声明 body 规则
+          修复：写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝
+        
+        [VSA_E_SCHEMA_UNUSED] app/router-schema/supplier-create.ts
+          规则 "supplierCreate" 没有被任何路由引用
+          修复：在路由里写 schema: 'supplierCreate'，或删除该文件；校验不允许“加载了但没有接线”
+            at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)
+            at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+          diagnostics: [
+            {
+              code: 'VSA_E_ROUTE_INVALID',
+              file: 'app/router/api.ts',
+              path: '["POST /api/suppliers"].schema',
+              message: '写接口 POST 没有声明 body 规则',
+              hint: "写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝",
+              candidates: []
+            },
+            {
+              code: 'VSA_E_SCHEMA_UNUSED',
+              file: 'app/router-schema/supplier-create.ts',
+              path: '',
+              message: '规则 "supplierCreate" 没有被任何路由引用',
+              hint: "在路由里写 schema: 'supplierCreate'，或删除该文件；校验不允许“加载了但没有接线”",
+              candidates: []
+            }
+          ]
+        }
+        
+        Node.js v24.14.0
+
+$ [sandbox] npm start
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> start
+> node --env-file-if-exists=.env serve.ts
+
+.env not found. Continuing without it.
+file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+		      ^
+
+ServerLoadError: 服务端装配失败（1 个问题）：
+
+[VSA_E_HANDLER_NOT_FOUND] app/router/api.ts › ["GET /api/suppliers/:id"].handler
+  找不到处理器 "supplier.getone"
+  你是不是想写：supplier.getOne、supplier.remove、supplier.addNote
+  修复：在控制器 supplier 上添加方法 getone
+    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)
+    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+  diagnostics: [
+    {
+      code: 'VSA_E_HANDLER_NOT_FOUND',
+      file: 'app/router/api.ts',
+      path: '["GET /api/suppliers/:id"].handler',
+      message: '找不到处理器 "supplier.getone"',
+      hint: '在控制器 supplier 上添加方法 getone',
+      candidates: [ 'supplier.getOne', 'supplier.remove', 'supplier.addNote' ]
+    }
+  ]
+}
+
+Node.js v24.14.0
+[exit 1] 444ms
+09:49:14  通过  处理器名字写错时启动失败并给出候选（期望退出码 1）
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（1 个问题）：
+        
+        [VSA_E_HANDLER_NOT_FOUND] app/router/…
+09:49:14  通过  处理器名字写错时启动失败并给出候选：给出可定位的诊断
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（1 个问题）：
+        
+        [VSA_E_HANDLER_NOT_FOUND] app/router/api.ts › ["GET /api/suppliers/:id"].handler
+          找不到处理器 "supplier.getone"
+          你是不是想写：supplier.getOne、supplier.remove、supplier.addNote
+          修复：在控制器 supplier 上添加方法 getone
+            at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)
+            at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+          diagnostics: [
+            {
+              code: 'VSA_E_HANDLER_NOT_FOUND',
+              file: 'app/router/api.ts',
+              path: '["GET /api/suppliers/:id"].handler',
+              message: '找不到处理器 "supplier.getone"',
+              hint: '在控制器 supplier 上添加方法 getone',
+              candidates: [ 'supplier.getOne', 'supplier.remove', 'supplier.addNote' ]
+            }
+          ]
+        }
+        
+        Node.js v24.14.0
+
+$ [sandbox] npm start
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> start
+> node --env-file-if-exists=.env serve.ts
+
+.env not found. Continuing without it.
+file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+		      ^
+
+ServerLoadError: 服务端装配失败（1 个问题）：
+
+[VSA_E_ENV_NOT_FOUND] config/config.prod.ts
+  找不到环境 "prod" 的配置文件
+  修复：可用的环境：local
+    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1152:23)
+    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+  diagnostics: [
+    {
+      code: 'VSA_E_ENV_NOT_FOUND',
+      file: 'config/config.prod.ts',
+      path: '',
+      message: '找不到环境 "prod" 的配置文件',
+      hint: '可用的环境：local',
+      candidates: []
+    }
+  ]
+}
+
+Node.js v24.14.0
+[exit 1] 354ms
+09:49:14  通过  未知环境名时启动失败并列出可用环境（期望退出码 1）
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（1 个问题）：
+        
+        [VSA_E_ENV_NOT_FOUND] config/config.p…
+09:49:14  通过  诊断列出可用的环境
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（1 个问题）：
+        
+        [VSA_E_ENV_NOT_FOUND] config/config.prod.ts
+          找不到环境 "prod" 的配置文件
+          修复：可用的环境：local
+            at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+            at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1152:23)
+            at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+          diagnostics: [
+            {
+              code: 'VSA_E_ENV_NOT_FOUND',
+              file: 'config/config.prod.ts',
+              path: '',
+              message: '找不到环境 "prod" 的配置文件',
+              hint: '可用的环境：local',
+              candidates: []
+            }
+          ]
+        }
+        
+        Node.js v24.14.0
+
+$ [sandbox] npm start
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> start
+> node --env-file-if-exists=.env serve.ts
+
+.env not found. Continuing without it.
+file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+		      ^
+
+ServerLoadError: 服务端装配失败（2 个问题）：
+
+[VSA_E_ROUTE_INVALID] app/router/api.ts › ["POST /api/suppliers/:id/notes"].schema
+  写接口 POST 没有声明 body 规则
+  修复：写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝
+
+[VSA_E_SCHEMA_UNUSED] app/router-schema/supplier-note.ts
+  规则 "supplierNote" 没有被任何路由引用
+  修复：在路由里写 schema: 'supplierNote'，或删除该文件；校验不允许“加载了但没有接线”
+    at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)
+    at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+  diagnostics: [
+    {
+      code: 'VSA_E_ROUTE_INVALID',
+      file: 'app/router/api.ts',
+      path: '["POST /api/suppliers/:id/notes"].schema',
+      message: '写接口 POST 没有声明 body 规则',
+      hint: "写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝",
+      candidates: []
+    },
+    {
+      code: 'VSA_E_SCHEMA_UNUSED',
+      file: 'app/router-schema/supplier-note.ts',
+      path: '',
+      message: '规则 "supplierNote" 没有被任何路由引用',
+      hint: "在路由里写 schema: 'supplierNote'，或删除该文件；校验不允许“加载了但没有接线”",
+      candidates: []
+    }
+  ]
+}
+
+Node.js v24.14.0
+[exit 1] 438ms
+09:49:15  通过  登记了却没有路由引用的规则文件（期望退出码 1）
+        > start
+        > node --env-file-if-exists=.env serve.ts
+        
+        .env not found. Continuing without it.
+        file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137
+        		throw new ServerLoadError(ctx.diagnostics.concat(errors.map((e) => ({
+        		      ^
+        
+        ServerLoadError: 服务端装配失败（2 个问题）：
+        
+        [VSA_E_ROUTE_INVALID] app/router/api.…
+09:49:15  通过  诊断指出未被引用的规则
+        .ts › ["POST /api/suppliers/:id/notes"].schema
+          写接口 POST 没有声明 body 规则
+          修复：写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝
+        
+        [VSA_E_SCHEMA_UNUSED] app/router-schema/supplier-note.ts
+          规则 "supplierNote" 没有被任何路由引用
+          修复：在路由里写 schema: 'supplierNote'，或删除该文件；校验不允许“加载了但没有接线”
+            at fail (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1137:9)
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async createAdminServer (file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/node_modules/@lh199.123/vue-schema-admin/dist/server.js:1196:38)
+            at async file:///private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api/serve.ts:5:16 {
+          diagnostics: [
+            {
+              code: 'VSA_E_ROUTE_INVALID',
+              file: 'app/router/api.ts',
+              path: '["POST /api/suppliers/:id/notes"].schema',
+              message: '写接口 POST 没有声明 body 规则',
+              hint: "写接口必须校验请求体，例如 schema: { body: { type: 'object', properties: { name: { type: 'string' } } } }；未声明的字段会被拒绝",
+              candidates: []
+            },
+            {
+              code: 'VSA_E_SCHEMA_UNUSED',
+              file: 'app/router-schema/supplier-note.ts',
+              path: '',
+              message: '规则 "supplierNote" 没有被任何路由引用',
+              hint: "在路由里写 schema: 'supplierNote'，或删除该文件；校验不允许“加载了但没有接线”",
+              candidates: []
+            }
+          ]
+        }
+        
+        Node.js v24.14.0
+
+$ [sandbox] npm run typecheck
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/supplier-api
+> typecheck
+> tsc --noEmit
+[exit 0] 1194ms
+09:49:16  通过  恢复后可以启动（类型检查）（期望退出码 0）
+        > typecheck
+        > tsc --noEmit
+
+== 场景 C · 嵌入已有的 Vue 系统 ==
+
+$ [sandbox] npm install --no-audit --no-fund
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/crm-host
+added 77 packages in 23s
+[exit 0] 23654ms
+09:49:39  通过  安装依赖（期望退出码 0）
+        added 77 packages in 23s
+09:49:39  通过  嵌入宿主：清单与锁文件只指向 vendor/ 里的一个 tgz
+        清单：file:./vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+        锁文件：node_modules/@lh199.123/vue-schema-admin → file:vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz
+09:49:39  通过  嵌入宿主：tgz 的 SHA-512 与锁文件 integrity 一致
+        vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz  SHA-256 b8238ea01b3dcc1ca794b054cd89ae69ef4b31b35765d7f6f30facb4609c1347
+09:49:39  通过  嵌入宿主：框架包是项目内的真实目录，不经过软链
+        /private/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/crm-host/node_modules/@lh199.123/vue-schema-admin
+09:49:40  通过  嵌入宿主：已安装的框架包与 tgz 逐文件一致（103 个文件）
+        不一致：无；多出：无
+09:49:40  通过  嵌入宿主：node_modules 里的软链都在项目内（共 12 个）
+09:49:40  通过  嵌入宿主：依赖树里没有 fastify
+        依赖树共 103 个包
+09:49:40  通过  嵌入宿主：依赖树里有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue
+09:49:40  通过  嵌入宿主：源码与配置里没有 link:、workspace:、绝对路径或指向框架源码的写法
+09:49:40  通过  嵌入宿主：上级目录没有 node_modules（没有借用上级依赖）
+09:49:40  通过  宿主沿用自己锁定的 UI 版本，不被框架替换
+        vue 3.5.47，vue-router 4.5.1，element-plus 2.11.7
+
+$ [sandbox] npm run build
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/crm-host
+> build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 1432 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       0.39 kB │ gzip:   0.28 kB
+dist/assets/index-SlIK5IK1.css        0.84 kB │ gzip:   0.46 kB
+dist/assets/Customers-DCbQciDH.css   84.53 kB │ gzip:  33.16 kB
+dist/assets/index-ClNIy403.js       110.98 kB │ gzip:  43.31 kB
+dist/assets/Customers-B36KC9N9.js   332.78 kB │ gzip: 111.51 kB
+
+✓ built in 1.27s
+[exit 0] 13661ms
+09:49:54  通过  npm run build（类型检查 + 宿主自己的 Vite 配置）（期望退出码 0）
+        > build
+        > vue-tsc --noEmit && vite build
+        
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1432 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                       0.39 kB │ gzip:   0.28 kB
+        dist/assets/index-SlIK5IK1.css        0.84 kB │ gzip:   0.46 kB
+        dist/assets/Customers-DCbQciDH.css   84.53 kB │ gzip:  33.16 kB
+        dist/assets/index-ClN…
+09:49:54  通过  构建没有无法解析的依赖
+        > build
+        > vue-tsc --noEmit && vite build
+        
+        vite v8.4.3 building client environment for production...
+        transforming...
+        ✓ 1432 modules transformed.
+        rendering chunks...
+        computing gzip size...
+        dist/index.html                       0.39 kB │ gzip:   0.28 kB
+        dist/assets/index-SlIK5IK1.css        0.84 kB │ gzip:   0.46 kB
+        dist/assets/Customers-DCbQciDH.css   84.53 kB │ gzip:  33.16 kB
+        dist/assets/index-ClNIy403.js       110.98 kB │ gzip:  43.31 kB
+        dist/assets/Customers-B36KC9N9.js   332.78 kB │ gzip: 111.51 kB
+        
+        ✓ built in 1.27s
+09:49:54  通过  框架样式单独产出且限定在实例根节点
+        样式文件：Customers-DCbQciDH.css、index-SlIK5IK1.css
+09:49:54  通过  npm run dev（宿主自己的开发服务） 已启动
+        
+        > dev
+        > vite --port 7309 --strictPort --host 127.0.0.1
+        
+        
+          VITE v8.4.3  ready in 268 ms
+        
+          ➜  Local:   http://127.0.0.1:7309/
+        
+09:49:54  通过  HTTP：宿主接口没有凭证时 401
+        {"message":"请重新登录"}
+   Chrome 159.0.8154.113，视口 1440 × 960
+09:50:02  通过  CRM：进入客户管理之前没有加载嵌入页面的代码，进入后只加载一次
+        http://127.0.0.1:7309/src/pages/Customers.vue
+09:50:02  通过  CRM：分页映射为 offset / limit，凭证由宿主客户端附加
+        http://127.0.0.1:7309/crm-api/customers?offset=0&limit=20&name=
+09:50:02  通过  CRM：宿主的顶栏样式在嵌入后不变
+        rgb(255, 255, 255)|rgb(16, 61, 56)|64px|system-ui, sans-serif
+        rgb(255, 255, 255)|rgb(16, 61, 56)|64px|system-ui, sans-serif
+09:50:02  通过  CRM：只渲染内容区，没有导航栏
+09:50:02  通过  CRM：html 的 color-scheme 不被修改
+        normal → normal
+09:50:02  通过  CRM：品牌色跟随宿主
+09:50:02  通过  CRM：列表总数
+09:50:02  通过  CRM：筛选与翻页映射到宿主接口，状态写进 vsa.customers 参数
+        http://127.0.0.1:7309/crm-api/customers?offset=20&limit=20&name=%E5%90%88%E4%BD%9C%E5%AE%A2%E6%88%B7
+        http://127.0.0.1:7309/?vsa.customers=%2Fcustomers%3Ff.name%3D%25E5%2590%2588%25E4%25BD%259C%25E5%25AE%25A2%25E6%2588%25B7%26page%3D2#/customers
+09:50:03  通过  CRM：00123 与 123 打开的是两条记录
+        http://127.0.0.1:7309/crm-api/customers/00123
+        http://127.0.0.1:7309/crm-api/customers/123
+09:50:03  通过  CRM：自定义控件切换小组时清空已选成员
+09:50:03  通过  CRM：必填校验通过前不发请求
+09:50:03  通过  CRM：保存走宿主的请求客户端，只提交改过的字段与版本
+        {"owner":"b1","version":"1"}
+09:50:04  通过  CRM：从宿主页面返回后恢复筛选与页码
+        http://127.0.0.1:7309/crm-api/customers?offset=20&limit=20&name=%E5%90%88%E4%BD%9C%E5%AE%A2%E6%88%B7
+        http://127.0.0.1:7309/?vsa.customers=%2Fcustomers%3Ff.name%3D%25E5%2590%2588%25E4%25BD%259C%25E5%25AE%25A2%25E6%2588%25B7%26page%3D2#/customers
+09:50:04  通过  CRM：离开后实例根节点清除，宿主外壳照常
+09:50:04  通过  CRM：卸载后不再有客户请求
+09:50:04  通过  CRM：换号后只显示新账号的数据
+09:50:04  通过  CRM：只读账号没有写入入口
+09:50:05  通过  CRM：只读账号的详情页没有编辑按钮
+09:50:05  通过  浏览器控制台没有报错，页面没有未处理的异常
+09:50:05  通过  HTTP：只读账号直接写入 403
+        {"message":"只读账号"}
+
+== 入口独立解析（N03） ==
+
+$ [sandbox] npm install --strict-peer-deps --no-audit --no-fund /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-root/vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz typescript@5.9.3
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-root
+added 2 packages in 9s
+[exit 0] 9066ms
+09:50:15  通过  根入口：严格安装（--strict-peer-deps），只装该入口需要的依赖（期望退出码 0）
+        added 2 packages in 9s
+09:50:15  通过  根入口：依赖树里没有 vue、vue-router、element-plus、fastify、vite、@vitejs/plugin-vue
+
+$ [sandbox] npx tsc --noEmit --strict --exactOptionalPropertyTypes --noUncheckedIndexedAccess --target es2022 --module esnext --moduleResolution bundler --verbatimModuleSyntax --allowImportingTsExtensions check.ts
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-root
+
+[exit 0] 2789ms
+09:50:17  通过  根入口：tsc 严格类型检查（期望退出码 0）
+
+$ [sandbox] node check.ts
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-root
+["编号","名称"]
+[exit 0] 162ms
+09:50:17  通过  根入口：Node 直接运行（期望退出码 0）
+        ["编号","名称"]
+09:50:17  通过  根入口：编译、格式化与金额解析的结果与文档一致
+        ["编号","名称"]
+
+$ [sandbox] npm install --strict-peer-deps --no-audit --no-fund /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-server/vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz typescript@5.9.3 @types/node@24.19.5 fastify@5.12.9
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-server
+added 52 packages in 2s
+[exit 0] 2667ms
+09:50:20  通过  服务端入口：严格安装（--strict-peer-deps），只装该入口需要的依赖（期望退出码 0）
+        added 52 packages in 2s
+09:50:20  通过  服务端入口：依赖树里没有 vue、vue-router、element-plus、vite、@vitejs/plugin-vue
+
+$ [sandbox] npx tsc --noEmit --strict --exactOptionalPropertyTypes --noUncheckedIndexedAccess --target es2022 --module esnext --moduleResolution bundler --verbatimModuleSyntax --allowImportingTsExtensions check.ts
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-server
+
+[exit 0] 2884ms
+09:50:23  通过  服务端入口：tsc 严格类型检查（期望退出码 0）
+
+$ [sandbox] node check.ts
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-server
+["GET /api/ping"]
+[exit 0] 128ms
+09:50:23  通过  服务端入口：Node 直接运行（期望退出码 0）
+        ["GET /api/ping"]
+09:50:23  通过  服务端入口：没有安装 Fastify 之外的东西也能导入
+        ["GET /api/ping"]
+
+$ [sandbox] npm install --strict-peer-deps --no-audit --no-fund /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-pages/vendor/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz typescript@5.9.3 vue@3.5.47 vue-router@4.6.5 element-plus@2.14.9
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-pages
+added 48 packages in 7s
+[exit 0] 7567ms
+09:50:31  通过  页面入口：严格安装（--strict-peer-deps），只装该入口需要的依赖（期望退出码 0）
+        added 48 packages in 7s
+09:50:31  通过  页面入口：依赖树里没有 fastify、vite、@vitejs/plugin-vue
+
+$ [sandbox] npx tsc --noEmit --strict --exactOptionalPropertyTypes --noUncheckedIndexedAccess --target es2022 --module esnext --moduleResolution bundler --verbatimModuleSyntax --allowImportingTsExtensions --skipLibCheck check.ts
+/var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG/entry-pages
+
+[exit 0] 1512ms
+09:50:32  通过  页面入口：tsc 严格类型检查（期望退出码 0）
+09:50:33  通过  页面入口：JS 与 CSS 都能产出，样式没有全局规则
+        assets/index-DHgoysdZ.js、assets/index-BffN7xeg.css、index.html
+09:50:33  通过  文档里的 62 个示例文件全部被提取并验证
+   工作目录保留在 /var/folders/tj/2pycn58d2q96d6crb697zjxm0000gn/T/vsa-access-9DVpPG，便于排查

@@ -12,7 +12,7 @@ import SelectControl from './select-control.vue'
 import SwitchControl from './switch-control.vue'
 import TextControl from './text-control.vue'
 
-export const BUILTIN_CONTROLS: Readonly<Record<ControlKey, Component>> = {
+const BUILTIN_CONTROLS: Readonly<Record<ControlKey, Component>> = {
   text: TextControl,
   integer: NumberControl,
   money: NumberControl,

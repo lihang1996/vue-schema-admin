@@ -5,7 +5,7 @@
  */
 import type { Router, RouterHistory } from 'vue-router'
 
-export function paramName(key: string): string {
+function paramName(key: string): string {
   return `vsa.${key}`
 }
 
@@ -34,11 +34,17 @@ export interface QueryParamHistory extends RouterHistory {
 export function createQueryParamHistory(key: string): QueryParamHistory {
   let location = readParam(key)
   let router: Router | null = null
+  const hostPath = window.location.pathname + window.location.hash
   const onPop = () => {
+    // 宿主路由离开由宿主守卫确认，避免同一次浏览器后退询问两次。
+    if (window.location.pathname + window.location.hash !== hostPath) return
     const next = readParam(key)
     if (next === location || !router) return
+    const previous = location
     location = next
-    void router.replace(next)
+    void router.replace(next).then((failure) => {
+      if (failure && location === next && readParam(key) === next) write(previous, 'replace')
+    })
   }
   window.addEventListener('popstate', onPop)
 

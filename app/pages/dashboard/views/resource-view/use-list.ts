@@ -11,7 +11,7 @@ import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from '
 import type { AccessPlan } from '../../../../../core/access'
 import { decodeFilters, decodeSort, encodeFilters, encodeSort, FILTER_PARAM, SORT_PARAM, stableSort, toConditions, type SortSpec } from '../../../../../core/query'
 import type { CompiledResource } from '../../../../../core/types'
-import { createId, type AdminContext } from '../../../common/context'
+import { providerContext, type AdminContext } from '../../../common/context'
 import { hashKey } from '../../../common/query'
 import { readPage } from '../../../common/route-query'
 import { useQuery } from '../../../common/use-query'
@@ -80,23 +80,13 @@ export function useList(admin: AdminContext, resource: ComputedRef<CompiledResou
     admin.queries,
     () => [...scope.value, 'list', { view: view.value?.id ?? 'main', filters: conditions.value, sort: sort.value, page: page.value, pageSize, cursor: cursor.value ?? null }],
     async ({ signal }) => {
-      const requestId = createId('req')
-      lastRequestId = requestId
-      const [, , generation] = session.partition()
+      const ctx = providerContext(admin, signal)
+      lastRequestId = ctx.requestId
       const id = queryId.value
       const at = page.value
       const next = await provider.value.list(
         { view: view.value?.id ?? 'main', page: at, pageSize, filters: conditions.value, sort: stableSort(sort.value, resource.value.identity), cursor: cursor.value ?? null },
-        {
-          appId: admin.appId,
-          workspace: session.state.workspace?.id ?? null,
-          generation,
-          request: admin.request,
-          locale: admin.config.locale,
-          timeZone: admin.config.timeZone,
-          signal,
-          requestId,
-        },
+        ctx,
       )
       if (typeof next !== 'object' || next === null || !Array.isArray(next.rows) || !(next.total === null || typeof next.total === 'number')) {
         throw Object.assign(new Error(`数据提供器 ${resource.value.provider} 的 list 必须返回 { rows: [], total: 数字或 null }`), { retryable: false })
@@ -222,5 +212,3 @@ export function useList(admin: AdminContext, resource: ComputedRef<CompiledResou
     },
   }
 }
-
-export type ListState = ReturnType<typeof useList>

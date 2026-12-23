@@ -1,0 +1,173 @@
+{
+  "tgz": "/Users/leon/Desktop/Vue-Schema-Admin-Workspace/vue-schema-admin/artifacts/lh199.123-vue-schema-admin-0.1.0-alpha.1.tgz",
+  "results": [
+    {
+      "node": "v20.20.2",
+      "strip": "undefined",
+      "entry": "纯核心",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v20.20.2",
+      "strip": "undefined",
+      "entry": "纯服务端",
+      "command": "node check.mjs",
+      "code": 1
+    },
+    {
+      "node": "v20.20.2",
+      "strip": "undefined",
+      "entry": "零售前端",
+      "command": "npx vsa check",
+      "code": 0
+    },
+    {
+      "node": "v20.20.2",
+      "strip": "undefined",
+      "entry": "零售前端",
+      "command": "npx vsa build",
+      "code": 0
+    },
+    {
+      "node": "v22.15.0",
+      "strip": "false",
+      "entry": "纯核心",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v22.15.0",
+      "strip": "false",
+      "entry": "纯服务端",
+      "command": "node check.mjs",
+      "code": 1
+    },
+    {
+      "node": "v22.15.0",
+      "strip": "false",
+      "entry": "零售前端",
+      "command": "npx vsa check",
+      "code": 0
+    },
+    {
+      "node": "v22.15.0",
+      "strip": "false",
+      "entry": "零售前端",
+      "command": "npx vsa build",
+      "code": 0
+    },
+    {
+      "node": "v22.18.0",
+      "strip": "strip",
+      "entry": "纯核心",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v22.18.0",
+      "strip": "strip",
+      "entry": "纯服务端",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v22.18.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa check",
+      "code": 0
+    },
+    {
+      "node": "v22.18.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa build",
+      "code": 0
+    },
+    {
+      "node": "v22.24.0",
+      "strip": "strip",
+      "entry": "纯核心",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v22.24.0",
+      "strip": "strip",
+      "entry": "纯服务端",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v22.24.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa check",
+      "code": 0
+    },
+    {
+      "node": "v22.24.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa build",
+      "code": 0
+    },
+    {
+      "node": "v24.14.0",
+      "strip": "strip",
+      "entry": "纯核心",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v24.14.0",
+      "strip": "strip",
+      "entry": "纯服务端",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v24.14.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa check",
+      "code": 0
+    },
+    {
+      "node": "v24.14.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa build",
+      "code": 0
+    },
+    {
+      "node": "v24.24.0",
+      "strip": "strip",
+      "entry": "纯核心",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v24.24.0",
+      "strip": "strip",
+      "entry": "纯服务端",
+      "command": "node check.mjs",
+      "code": 0
+    },
+    {
+      "node": "v24.24.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa check",
+      "code": 0
+    },
+    {
+      "node": "v24.24.0",
+      "strip": "strip",
+      "entry": "零售前端",
+      "command": "npx vsa build",
+      "code": 0
+    }
+  ]
+}

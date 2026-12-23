@@ -15,7 +15,9 @@ const NODE = ['node:*', 'fs', 'path', 'url', 'http']
 const pattern = (group, message) => ({ group, message })
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'test/fixtures/**', 'test/consumers/**', 'coverage/**', 'artifacts/**'] },
+  // docs/ 只有文档与阶段 1 的静态设计原型（HTML 加跨文件共享全局变量的脚本，不是框架源码，也不参与构建）；
+  // test/fixtures、test/consumers 是消费测试用的业务样例，按各自的方式验证。
+  { ignores: ['dist/**', 'node_modules/**', 'docs/**', 'test/fixtures/**', 'test/consumers/**', 'coverage/**', 'artifacts/**'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...vue.configs['flat/recommended'],

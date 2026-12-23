@@ -3,6 +3,8 @@ dist/
 coverage/
 *.tgz
 *.log
+# 接入复核的命令日志要随仓库提交
+!docs/**/*.log
 .DS_Store
 artifacts/
 .env

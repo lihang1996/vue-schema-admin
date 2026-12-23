@@ -39,14 +39,15 @@ export { default as PanelFooter } from './widgets/overlay/panel-footer.vue'
 export type { PanelContext } from './common/use-panel'
 export type { AdminPage } from './common/use-admin-page'
 export type { FieldError, RequestErrorKind, RequestFn, RequestOptions } from './common/request'
-export type { SessionStore } from './store/session'
+export type { SessionState, SessionStatus, SessionStore } from './store/session'
+export type { UseQuery } from './common/use-query'
 export { createQueryClient } from './common/query'
 export { classifyError, createRequestClient } from './common/request'
 
 export interface AdminAppOptions {
   /** config/config.default.ts 的默认导出；不传时全部使用框架默认值。 */
   readonly config?: unknown
-  /** import.meta.glob('/model/**\/*.ts', { eager: true }) 的结果。 */
+  /** `import.meta.glob` 收集的 `/model` 目录下全部 `.ts` 文件（加 `{ eager: true }`）的结果。 */
   readonly models: Readonly<Record<string, unknown>>
   /** import.meta.glob('/app/api/*.ts', { eager: true }) 的结果；文件名即 provider 键。 */
   readonly providers: Readonly<Record<string, unknown>>
@@ -104,8 +105,9 @@ export interface AdminApp {
  *
  * createAdminApp({
  *   config,
- *   models: import.meta.glob('/model/**\/*.ts', { eager: true }),
- *   providers: import.meta.glob('/app/api/*.ts', { eager: true }),
+ *   models,        // import.meta.glob 收集的 /model 下的 .ts
+ *   providers,     // import.meta.glob 收集的 /app/api 下的 .ts
+ *   // 两者都加 { eager: true }
  *   session: { load: () => fetch('/api/session').then((r) => (r.ok ? r.json() : null)) },
  * }).mount('#app')
  */

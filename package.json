@@ -1,6 +1,6 @@
 {
   "name": "@lh199.123/elpis",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "模型驱动的后台管理框架：用一份字段配置生成搜索、列表、新增、编辑和详情页面",
   "keywords": [
     "vue3",

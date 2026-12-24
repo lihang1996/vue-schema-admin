@@ -41,11 +41,14 @@ const props = defineProps({
     model: Number,
 })
 const { schemaKey, schema } = props
+const emit = defineEmits(['change'])
 const { model } = toRefs(props)
 
 const name = ref('inputNumber')
 // 当前的值
 const dtoValue = ref()
+// 值变了告诉表单
+watch(dtoValue, (value) => emit('change', { key: schemaKey, value }))
 const placeholder = ref('') 
 // 错误提示，空就是没错
 const validTips = ref(null)

@@ -64,9 +64,13 @@ const searchComList = ref([])
 // 每个条件当前的值，visibleWhen 要用
 const fieldValues = ref({})
 
-// 取出所有条件
+// 取出所有条件，visibleWhen 不成立的不算
 const getValue = ()=>{
-    return searchComList.value.reduce((dtoObj, component) => ({ ...dtoObj, ...component?.getValue() }), {})
+    const values = searchComList.value.reduce((dtoObj, component) => ({ ...dtoObj, ...component?.getValue() }), {})
+    const { properties } = schema.value
+    // 日期范围会拆成 xxx_start 和 xxx_end 两个值
+    const ruleOf = (key) => (properties[key] ?? properties[key.replace(/_(start|end)$/, '')])?.option?.visibleWhen
+    return Object.fromEntries(Object.entries(values).filter(([key]) => matchRule(ruleOf(key), values)))
 }
 
 // 某个条件变了

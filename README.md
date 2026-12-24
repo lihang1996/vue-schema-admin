@@ -146,7 +146,8 @@ model
 | `tableOption` / `detailPanelOption` | 不写为文字，`tag` 状态标签，`amount` 金额 |
 
 - `enumList: [{ label, value, type }]` 是选项列表。在列表和详情里会把值换成文字，`type` 是标签颜色。
-- `visibleWhen: { field, value, operator }` 控制搜索字段和行按钮何时显示。`operator` 默认 `eq`，可选 `ne`、`gt`、`gte`、`lt`、`lte`、`in`。例如只有待发货的订单显示「发货」：`visibleWhen: { field: 'status', value: 'paid' }`。
+- `visibleWhen: { field, value, operator }` 控制搜索字段、表单字段和行按钮何时显示。`operator` 默认 `eq`，可选 `ne`、`gt`、`gte`、`lt`、`lte`、`in`。例如只有待发货的订单显示「发货」：`visibleWhen: { field: 'status', value: 'paid' }`。
+- 表单联动也用它：类型选了「折扣」才要填折扣，写 `createFormOption: { comType: 'inputNumber', visibleWhen: { field: 'type', value: 'discount' } }`。没显示的字段不校验，也不提交；接口那边要按类型判断必填。`field` 只能是同一个表单里的字段。
 - 地址栏参数与搜索字段同名时会带入搜索栏，`&status=paid` 打开就是待发货列表；点「重置」回到配置里的默认条件。
 
 ### 配置校验
@@ -189,6 +190,8 @@ model
 | 列表页的弹窗、抽屉 | `dashboard/complex-view/schema-view/components/component-config.js` |
 | 表单控件 | `widgets/schema-form/form-item-config.js` |
 | 搜索控件 | `widgets/schema-search-bar/search-item-config.js` |
+
+自己写的表单控件要当 `visibleWhen` 的条件时，值变了发一个事件：`emit('change', { key: schemaKey, value })`。
 
 页面里可以直接 `import` 框架自带的 `vue`、`element-plus`、`pinia`、`vue-router`，不用重复安装。框架内置的模块用别名引用，如 `$elpisCurl`（请求）、`$elpisHeaderContainer`（页头布局）。
 

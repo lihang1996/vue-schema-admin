@@ -20,6 +20,8 @@ const MODULE_TYPES = ['schema', 'custom', 'iframe', 'sider']
 const EVENT_KEYS = ['showComponent', 'remove']
 const OPERATORS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in']
 const SHOW_TYPES = ['tag', 'amount']
+// 这几处的字段可以写 visibleWhen
+const VISIBLE_OPTIONS = ['searchOption', 'createFormOption', 'editFormOption']
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
@@ -84,9 +86,12 @@ const checkProject = (project, report) => {
             if (option.comType === 'select' && !Array.isArray(option.enumList)) add(`${where}${name} 用了 select，缺少 enumList`)
         })
 
-        const rule = field.searchOption?.visibleWhen
-        checkVisibleWhen(rule, where, add)
-        if (rule?.field && !properties[rule.field]?.searchOption) add(`${where}visibleWhen 里的 ${rule.field} 不是搜索字段`)
+        // 显示条件只能看同一个表单里的字段
+        VISIBLE_OPTIONS.forEach(name => {
+            const rule = field[name]?.visibleWhen
+            checkVisibleWhen(rule, `${where}${name} 的 `, add)
+            if (rule?.field && !properties[rule.field]?.[name]) add(`${where}${name} 的 visibleWhen 用到了 ${rule.field}，但 ${rule.field} 没有写 ${name}`)
+        })
     }
 
     // 检查一个按钮

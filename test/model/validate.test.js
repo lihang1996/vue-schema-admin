@@ -31,8 +31,8 @@ describe('测试模型配置校验', function(){
             schema: {
                 type: 'object',
                 properties: {
-                    status: { type: 'string', label: '状态', searchOption: { comType: 'select', enumList: [] }, tableOption: { comType: 'tag', enumList: [], width: 90 } },
-                    price: { type: 'number', label: '售价', minimum: 0, icon: '自己加的键', searchOption: { comType: 'input', visibleWhen: { field: 'status', value: 'on' } }, editFormOption: { comType: 'inputNumber' } },
+                    status: { type: 'string', label: '状态', searchOption: { comType: 'select', enumList: [] }, tableOption: { comType: 'tag', enumList: [], width: 90 }, editFormOption: { comType: 'select', enumList: [] } },
+                    price: { type: 'number', label: '售价', minimum: 0, icon: '自己加的键', searchOption: { comType: 'input', visibleWhen: { field: 'status', value: 'on' } }, editFormOption: { comType: 'inputNumber', visibleWhen: { field: 'status', value: 'on' } } },
                 },
                 required: ['price'],
             },
@@ -60,7 +60,9 @@ describe('测试模型配置校验', function(){
         ['用了没声明的弹窗配置', ({ price })=>{ price.createFormOption = {} }, 'componentConfig 里没有 createForm，createFormOption 不会生效'],
         ['列表的 comType 写错', ({ status })=>{ status.tableOption.comType = 'tga' }, 'tableOption 的 comType 不能是 tga，可以写 tag、amount'],
         ['select 没有选项', ({ status })=>{ delete status.searchOption.enumList }, 'searchOption 用了 select，缺少 enumList'],
-        ['搜索条件依赖的字段不存在', ({ price })=>{ price.searchOption.visibleWhen.field = 'type' }, 'visibleWhen 里的 type 不是搜索字段'],
+        ['搜索条件依赖的字段不存在', ({ price })=>{ price.searchOption.visibleWhen.field = 'type' }, 'searchOption 的 visibleWhen 用到了 type，但 type 没有写 searchOption'],
+        ['表单字段依赖的字段不在同一个表单里', ({ status })=>{ delete status.editFormOption }, 'editFormOption 的 visibleWhen 用到了 status，但 status 没有写 editFormOption'],
+        ['表单字段的 operator 写错', ({ price })=>{ price.editFormOption.visibleWhen.operator = '=' }, 'editFormOption 的 visibleWhen 的 operator 不能是 ='],
         ['required 里有不存在的字段', ({ schemaConfig })=>{ schemaConfig.schema.required = ['prices'] }, 'required 里有不存在的字段 prices'],
         ['按钮的 eventKey 写错', ({ button })=>{ button.eventKey = 'show' }, 'rowButtons 第 1 个按钮：eventKey 不能是 show'],
         ['按钮打开的弹窗没有声明', ({ button })=>{ button.eventOption.comName = 'detailPanel' }, 'componentConfig 里没有 detailPanel，现有 editForm'],

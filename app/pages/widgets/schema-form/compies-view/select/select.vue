@@ -45,11 +45,14 @@ const props = defineProps({
     model: null,
 })
 const { schemaKey, schema } = props
+const emit = defineEmits(['change'])
 const { model } = toRefs(props)
 
 const name = ref('select')
 // 当前的值
 const dtoValue = ref()
+// 值变了告诉表单
+watch(dtoValue, (value) => emit('change', { key: schemaKey, value }))
 // 错误提示，空就是没错
 const validTips = ref(null)
 // 填上初始值，没有就用默认值

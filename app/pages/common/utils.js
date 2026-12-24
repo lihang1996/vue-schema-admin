@@ -1,6 +1,6 @@
 // 公共小工具
 /**
- * 判断 visibleWhen 条件是否成立，搜索栏字段与表格行按钮共用
+ * 判断 visibleWhen 条件是否成立，搜索栏、表单字段和表格行按钮共用
  * @param rule { field, value, operator } operator 默认 eq，可选 ne / gt / gte / lt / lte / in
  * @param values 当前的数据，从中取 field 对应的值
  */

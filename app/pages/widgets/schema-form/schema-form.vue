@@ -2,7 +2,7 @@
 <template>
     <div v-if="schema && schema.properties" class="schema-form">
         <component
-         v-for="(itemSchema,key) in schema.properties"
+         v-for="(itemSchema,key) in shownFields"
          :key="key"
          v-show="itemSchema && itemSchema.option && itemSchema.option.visible !== false"
          ref="formComList"
@@ -10,14 +10,16 @@
          :schemaKey="key"
          :schema="itemSchema"
          :model="model ? model[key] : null"
+         @change="handleFieldChange"
          />
     </div>
 
 </template>
 
 <script setup>
-import { ref,toRefs , provide } from 'vue'
+import { ref,toRefs , provide, computed, watch } from 'vue'
 import Ajv from 'ajv'
+import { matchRule } from '$elpisCommon/utils.js'
 import FormItemConfig from './form-item-config.js'
 const ajv = new Ajv()
 // 校验工具，给里面的控件用
@@ -37,6 +39,7 @@ const props = defineProps({
          *              ...eleComponentConfig,// 标准 el-component 配置
          *              comType:'', // 用哪个控件，见 form-item-config.js
          *              visible:true, // 是否展示 默认为 true (false 表示不在表单中显示)
+         *              visibleWhen:{ field, value, operator }, // 满足条件才显示，如 类型选了折扣才填折扣
          *              disabled:false, // 是否禁用 默认为 false (true 表示禁用)
          *              default:'', //默认值
          *              // 当 comType === select 时生效
@@ -55,6 +58,20 @@ const props = defineProps({
 const { schema } = toRefs(props)
 
 const formComList = ref([])
+// 每个字段当前的值，visibleWhen 要用
+const fieldValues = ref({})
+// 某个字段变了。自己写的控件可能发出别的 change，没带 key 的不管
+const handleFieldChange = (field) => {
+    if(field?.key) fieldValues.value[field.key] = field.value
+}
+// 当前要填的字段。visibleWhen 不成立的不渲染，也就不校验、不提交
+const shownFields = computed(() => Object.fromEntries(
+    Object.entries(schema.value?.properties ?? {}).filter(([, item]) => matchRule(item?.option?.visibleWhen, fieldValues.value))
+))
+// 字段隐藏后值就作废，依赖它的字段也跟着隐藏
+watch(shownFields, (fields) => {
+    Object.keys(fieldValues.value).filter(key => !(key in fields)).forEach(key => delete fieldValues.value[key])
+})
 // 检查所有字段
 const validate= ()=>{
     // 每一项都要校验，一次把所有错误标出来

@@ -10,3 +10,9 @@ artifacts/
 !.env.example
 .idea/
 *.tsbuildinfo
+
+# elpis
+logs/
+config.local.js
+app/public/dist/
+package-lock.json

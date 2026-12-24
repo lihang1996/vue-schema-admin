@@ -1,0 +1,1 @@
+module.exports = { name: '二号店', desc: '改名并新增菜单', homePage: '/product', menu: [{ key: 'product', name: '货品管理' }, { key: 'order', name: '订单管理', menuType: 'module', moduleType: 'custom', customConfig: { path: '/order' } }] }

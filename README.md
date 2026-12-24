@@ -1,132 +1,225 @@
-# Vue Schema Admin
+# Elpis
 
-**用 Vue 3 和 TypeScript 开发管理后台。目标是让业务团队只写一次字段定义，就能在筛选、列表、新增、编辑和详情中复用。**
+模型驱动的后台管理框架。把一个业务对象的字段写成一份配置，框架据此生成搜索栏、列表、新增、编辑和详情页面；相似的系统之间用继承复用配置，只写不同的部分。
 
-[使用示例](#usage) · [技术设计](docs/technical-design.md) · [开发进度](docs/development-plan.md#overview) · [MIT 许可证](LICENSE)
+- 前端：Vue 3、Element Plus、Pinia、Vue Router，用 Vite 开发和打包
+- 服务端：Koa，按目录约定自动加载路由、控制器、服务和中间件
 
-> **项目进度**　架构评审已完成，下一步是 UI 设计和高保真原型。当前仓库提供设计文档和开发计划，尚无可运行的框架或 Demo。下文介绍新版的目标能力和预期用法，示例暂不可直接运行。
+完整的业务项目见 [vue-schema-admin-demo](https://github.com/lihang1996/vue-schema-admin-demo)：一个管理京东、淘宝、拼多多三家店铺的运营后台。
 
-## 为什么做这个框架？
+## 解决什么问题
 
-做商品管理时，一个“售价”字段通常要写好几遍。筛选区需要价格范围，列表要显示货币，新建时要检查精度，编辑时还要判断当前用户能否改价。如果这些规则分散在多个组件里，改一次金额单位就可能漏掉一个页面。
+后台系统里大部分页面是增删改查。同一个「售价」字段，搜索、列表、新增、编辑、详情各写一遍，改一次要动五个地方。Elpis 把它收成一处：
 
-Vue Schema Admin 计划把这些规则集中在一份 TypeScript 模型（Schema）中。模型描述字段的含义和使用场景，接口映射负责与真实后端交换数据。框架根据两者生成标准管理页面。
-
-项目借鉴了 Elpis 的目录约定，把通用能力集中到 **一个 npm 包** `@lh199.123/vue-schema-admin`。零售后台、ERP 和 CRM 可以各自维护业务代码、锁定框架版本，独立部署和升级。
-
-## 适合哪些项目？
-
-| 场景 | 框架计划提供 | 业务项目自己掌握 |
-| --- | --- | --- |
-| 从零搭建后台 | 默认布局、菜单、路由、资源管理页 | 品牌、登录、业务模型、接口 |
-| 给现有 Vue 3 系统增加一页 | 可单独嵌入的资源页和控件 | 原有布局、路由、请求客户端和登录流程 |
-| 后台已有 Java、Go 等服务 | 前端请求与数据映射约定，无需 Fastify | 现有 API、数据库和服务端授权 |
-| 同时开发 Node 服务 | 可选的 Fastify 适配、路由装配、校验和错误处理 | 身份来源、业务规则、事务和持久化 |
-
-## 首版规划
-
-| 能力 | 开发者可以做什么 |
-| --- | --- |
-| 模型与页面 | 由模型生成菜单和页面，为同一资源配置不同视图。定义写错时定位到文件与字段 |
-| 表格、搜索与表单 | 配置分页、排序、筛选、联动校验、详情、批量操作和自定义单元格 |
-| 请求与异常恢复 | 取消过期查询，处理并发登录续期、版本冲突和保存后刷新失败，保留未提交的草稿 |
-| 权限与工作区 | 控制页面、记录、字段与操作的访问范围，切换账号或工作区后丢弃旧请求结果 |
-| 主题与扩展 | 定制品牌和明暗主题，注册业务控件，或用手写 Vue 页面实现复杂流程 |
-| 开发工具 | 通过统一命令启动 Vite、检查模型并生成生产构建 |
-
-前端权限控制决定用户能看到什么、能发起哪些操作。**后端仍须独立校验每次读写权限**，并在分页、统计和导出前限定数据范围。
-
-<a id="usage"></a>
-## 将来如何使用？
-
-以一个已有登录和商品 API 的零售后台为例。项目初始化时接入一次应用配置、身份和请求客户端。之后新增标准管理页，主要写两个文件。
-
-### 1. 准备业务项目
-
-新版发布后，完整后台计划安装 `@lh199.123/vue-schema-admin` 以及兼容的 Vue 3、Vue Router 和 Element Plus。已有依赖可以复用，具体版本以发布时的兼容矩阵为准。
-
-```text
-retail-admin/
-├── package.json
-├── config/
-│   └── config.default.ts      应用名称、首页、身份与请求配置
-├── app/
-│   ├── main.ts                应用入口，只需初始化一次
-│   └── api/product.ts         ① 商品接口映射
-└── model/
-    └── product/
-        └── model.ts           ② 商品字段、菜单、权限与动作
+```js
+price: {
+  type: 'number',
+  label: '售价',
+  minimum: 0.01,
+  tableOption: { width: 100, align: 'right', comType: 'amount' },
+  createFormOption: { comType: 'inputNumber', precision: 2 },
+  editFormOption: { comType: 'inputNumber', precision: 2 },
+  detailPanelOption: { comType: 'amount' },
+}
 ```
 
-### 2. 在应用入口注册模型和接口
+写了哪个 `xxxOption`，字段就出现在哪个地方。配置覆盖不到的页面和控件，直接写 Vue 组件接进来。
 
-以下示例展示计划中的 API。Vite 收集约定目录下的文件，框架根据模型中的 `provider` 键找到对应的接口映射。
+## 快速开始
 
-```ts
-// app/main.ts
-import { createAdminApp } from '@lh199.123/vue-schema-admin/pages'
-import '@lh199.123/vue-schema-admin/style.css'
-import config from '../config/config.default'
-
-createAdminApp({
-  config,
-  models: import.meta.glob('/model/**/*.ts', { eager: true }),
-  providers: import.meta.glob('/app/api/*.ts', { eager: true }),
-}).mount('#app')
-```
-
-### 3. 定义商品管理页
-
-在 `app/api/product.ts` 中，将 `list`、`getOne` 等操作映射到现有商品 API。只读页面只提供读取操作。后端使用不同的分页参数或响应格式时，转换逻辑也放在这里。
-
-在 `model/product/model.ts` 中声明商品主键、菜单、权限和字段规则。下表展示三个字段在不同场景下的用法。
-
-| 字段 | 筛选 | 列表 | 新增与编辑 | 详情 |
-| --- | --- | --- | --- | --- |
-| 商品名称 | 关键词搜索 | 显示名称，点击查看详情 | 必填 | 完整名称 |
-| 售价 | 最低价至最高价 | 将 4990 分显示为 ¥49.90 | 校验精度，仅有权限者可改价 | 按权限展示 |
-| 库存 | 数量区间 | 标出低库存 | 新增可填初始值，后续通过独立动作调整 | 显示数量与更新时间 |
-
-如果仓库主管还需要一张“库存巡检”页，可以在 `model/product/view/` 中增加视图，复用商品字段和接口。调整库存时需要填写原因、预览剩余数量，这部分交互可以用业务组件实现。
-
-### 4. 检查、启动和构建
-
-框架计划随包提供 `vsa` 命令行工具。安装提供该命令的新版后，可在业务项目根目录运行以下命令。
+需要 Node.js 20.19 以上（20.x）或 22.12 以上。
 
 ```bash
-npx vsa check   # 检查模型、字段引用和配置
-npx vsa dev     # 启动本地开发服务
-npx vsa build   # 生成生产环境静态资源
+npm install @lh199.123/elpis
 ```
 
-## 一个包，按需使用
+业务项目只需要两个入口文件：
 
-以下是同一个 npm 包的公开导入路径，无需分别安装或同步多个框架包的版本。
+```js
+// serve.js —— 启动 Koa 服务
+const { serverStart } = require('@lh199.123/elpis')
+serverStart({ name: '运营后台', homePage: '/view/dashboard/schema?proj_key=shop&key=product' })
+```
 
-| 计划中的导入路径 | 用途 |
+```js
+// build.js —— 前端：local 启动开发服务，prod 打包
+const { frontendBuild } = require('@lh199.123/elpis')
+frontendBuild(process.argv[2] || 'local')
+```
+
+本地开发时两个都要启动，页面从 Koa 的地址打开：
+
+```bash
+node build.js local
+```
+
+```bash
+NODE_ENV=local node serve.js
+```
+
+访问 `http://localhost:8080`。改动页面代码会热更新。端口用环境变量 `PORT` 修改。
+
+## 目录约定
+
+```text
+├── app
+│   ├── controller        控制器，继承 Controller.Bass
+│   ├── service           服务，继承 Service.Bass
+│   ├── router            接口路由
+│   ├── router-schema     接口参数校验（JSON Schema）
+│   ├── middleware        自定义中间件
+│   ├── middleware.js     注册全局中间件
+│   ├── pages             业务页面与扩展组件
+│   ├── public            静态文件，打包结果在 public/dist
+│   └── vite.config.js    可选，覆盖默认的 Vite 配置
+├── config                config.default.js 加 config.{local,beta,prod}.js
+└── model                 模型
+```
+
+文件名里的短横线会转成驼峰，`app/controller/order-item.js` 对应 `app.controller.orderItem`。运行环境由 `NODE_ENV` 决定：`local`、`beta`、`production`。
+
+## 模型
+
+```text
+model
+└── business
+    ├── model.js          通用模型
+    └── project
+        ├── jd.js         继承 model.js，只写自己的差异
+        └── taobao.js
+```
+
+项目与通用模型按 `key` 合并：`key` 相同则覆盖，没有则新增，其余保留。`rowButtons`、`enumList`、`required` 这类没有 `key` 的数组不逐项合并，项目里写了就整个替换。
+
+### 菜单
+
+| 配置 | 页面内容 |
 | --- | --- |
-| `@lh199.123/vue-schema-admin` | 定义资源、视图和模型，执行纯逻辑校验 |
-| `@lh199.123/vue-schema-admin/pages` | 启动完整后台，或在已有 Vue 应用中使用页面与组件 |
-| `@lh199.123/vue-schema-admin/server` | 接入可选 Node 服务，纯服务端项目无需 Vue、Vue Router 或 Element Plus |
-| `@lh199.123/vue-schema-admin/style.css` | 加载默认组件和主题样式 |
+| `menuType: 'group'` | 分组，子菜单写在 `subMenu` |
+| `moduleType: 'schema'` | 由 `schemaConfig` 生成的增删改查页面 |
+| `moduleType: 'custom'` | 自己写的页面，`customConfig.path` 是路由地址 |
+| `moduleType: 'iframe'` | 嵌入 `iframeConfig.path` 指向的网页 |
+| `moduleType: 'sider'` | 带侧边栏，子菜单写在 `siderConfig.menu` |
 
-## 开发路线
+### schemaConfig
 
-- **阶段 0 · 已完成**　确定产品范围、框架与业务边界、单包架构。
-- **阶段 1 · 下一步**　设计登录、工作台、商品列表、编辑和详情的高保真原型。
-- **阶段 2～3**　在仓库外安装真实 tgz，跑通第一张列表，再完善模型校验与项目配置覆盖。
-- **阶段 4～6**　实现请求、权限、工作区隔离、通用组件、默认后台和可选服务端。
-- **阶段 7**　用独立 Demo 验证零售后台与已有 CRM 两种接入方式，完成全量验收。
+```js
+{
+  api: '/api/proj/product',   // 见下方「接口约定」
+  schema: {
+    type: 'object',
+    properties: {
+      product_name: {
+        type: 'string',
+        label: '商品标题',
+        maxLength: 60,
+        tableOption: { 'min-width': 260 },     // 列表，其余参数传给 el-table-column
+        searchOption: { comType: 'input' },    // 搜索栏
+        createFormOption: { comType: 'input' },
+        editFormOption: { comType: 'input' },
+        detailPanelOption: {},
+      },
+    },
+    required: ['product_name'],
+  },
+  tableConfig: {
+    headerButtons: [
+      { label: '新增商品', type: 'primary', eventKey: 'showComponent', eventOption: { comName: 'createForm' } },
+    ],
+    rowButtons: [
+      { label: '编辑', type: 'primary', eventKey: 'showComponent', eventOption: { comName: 'editForm' } },
+      { label: '删除', type: 'danger', eventKey: 'remove', eventOption: { params: { product_id: 'schema::product_id' } } },
+    ],
+  },
+  componentConfig: {
+    createForm: { title: '新增商品', saveBtnText: '保存' },
+    editForm: { mainKey: 'product_id', title: '编辑商品', saveBtnText: '保存' },
+    detailPanel: { mainKey: 'product_id', title: '商品详情' },
+  },
+}
+```
 
-独立 Demo 将验证页面操作的实际结果。例如，库存从 12 减至 9 后，即使网络中断或重复提交，也应能核实第一次操作的结果，避免再次扣减。详细用例见[业务场景与验收设计](docs/technical-design.md#s14)。
+| 位置 | 可用的 `comType` |
+| --- | --- |
+| `searchOption` | `input`、`select`、`dynamicSelect`、`dateRange` |
+| `createFormOption` / `editFormOption` | `input`、`inputNumber`、`select` |
+| `tableOption` / `detailPanelOption` | 不写为文字，`tag` 状态标签，`amount` 金额 |
 
-## 深入阅读
+- `enumList: [{ label, value, type }]` 是选项列表。在列表和详情里会把值换成文字，`type` 是标签颜色。
+- `visibleWhen: { field, value, operator }` 控制搜索字段和行按钮何时显示。`operator` 默认 `eq`，可选 `ne`、`gt`、`gte`、`lt`、`lte`、`in`。例如只有待发货的订单显示「发货」：`visibleWhen: { field: 'status', value: 'paid' }`。
+- 地址栏参数与搜索字段同名时会带入搜索栏，`&status=paid` 打开就是待发货列表；点「重置」回到配置里的默认条件。
 
-- [技术设计书](docs/technical-design.md) · 目录约定、模型协议、公开入口和服务端边界
-- [开发与验收计划](docs/development-plan.md) · 各阶段交付物和通过条件
-- [UI 设计任务书](docs/ui-design.md) · 页面场景、交互要求和原型评审方式
-- [编码规范](docs/coding-standards.md) · 代码组织、类型约束和测试要求
+### 配置校验
+
+配置写错时会直接说明错在哪里，不用对着缺了一块的页面猜。
+
+- **启动时**检查菜单、字段、按钮的写法，有错就停止启动：
+
+  ```text
+  Error: 模型配置有误，请修改后重新启动
+
+  model/business/schemas/order.js
+    菜单 order 的字段 status：不认识 searchOptoin，是不是想写 searchOption？
+  ```
+
+- **打开页面时**检查搜索控件、表单控件和弹窗有没有注册，错误显示在页面顶部。
+
+传给 Element Plus 的参数和你自己加的配置项不检查。
+
+### 接口约定
+
+`api` 写 `/api/proj/product` 时，页面会请求：
+
+| 操作 | 请求 |
+| --- | --- |
+| 列表 | `GET /api/proj/product/list?page=1&size=20` |
+| 详情 | `GET /api/proj/product?product_id=…` |
+| 新增 | `POST /api/proj/product` |
+| 编辑 | `PUT /api/proj/product` |
+| 删除 | `DELETE /api/proj/product` |
+
+`/api/proj/` 下的请求会带上当前项目，控制器里用 `ctx.projKey` 读取。返回值用 `this.success(ctx, data, metadata)` 和 `this.fail(ctx, message, code)`，列表的总数放在 `metadata.total`。
+
+## 扩展
+
+| 要扩展的内容 | 文件（位于业务项目的 `app/pages`） |
+| --- | --- |
+| 新页面 | `<页面>/entry.<页面>.js`，访问地址 `/view/<页面>` |
+| 后台里的自定义页面 | `dashboard/router.js` |
+| 列表页的弹窗、抽屉 | `dashboard/complex-view/schema-view/components/component-config.js` |
+| 表单控件 | `widgets/schema-form/form-item-config.js` |
+| 搜索控件 | `widgets/schema-search-bar/search-item-config.js` |
+
+页面里可以直接 `import` 框架自带的 `vue`、`element-plus`、`pinia`、`vue-router`，不用重复安装。框架内置的模块用别名引用，如 `$elpisCurl`（请求）、`$elpisHeaderContainer`（页头布局）。
+
+## 主题
+
+默认浅色，`serverStart({ theme: 'dark' })` 切换为深色。颜色、圆角、间距都是 CSS 变量，定义在 [custom.css](app/pages/asserts/custom.css)，业务项目覆盖同名变量即可。
+
+## 安全说明
+
+`apiSignVerify` 中间件校验的签名由前端生成，密钥在页面代码里可见，只能挡住误调用，不能代替登录。上线前请在业务中间件里接入自己的登录和权限校验，前端用 `$elpisCommon/auth-token.js` 的 `setAuthToken` 保存登录凭证，请求会自动带上 `Authorization`。
+
+## 从 webpack 版本升级
+
+- `app/webpack.config.js` 不再读取，改为 `app/vite.config.js`，写法同 Vite 配置文件。
+- `app/pages` 里的代码使用 ES 模块，把 `module.exports`、`require` 改成 `export default`、`import`。
+- 模型、接口和页面目录不用改。
+
+## 参与开发
+
+```bash
+npm install
+```
+
+```bash
+npm run lint
+```
+
+```bash
+npm test
+```
 
 ## 许可证
 
-[MIT](LICENSE) © lihang1996
+[MIT](LICENSE)
